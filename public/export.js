@@ -1,6 +1,6 @@
 // Saves the board as a PNG, and a lesson as a narrated video. All of it happens in this browser.
-import { kokoro, audioContext, sentences, spoken, seconds } from './voice.js';
-import { render } from './board.js';
+import { animate, follow, parts } from './board.js';
+import { captions, schedule } from './timing.js';
 
 const dataUrl = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
 
@@ -19,10 +19,10 @@ async function inlineCss() {
   })());
 }
 
-async function toImage(node, width, height, pad) {
+async function toImage(node, width, height, pad, clear = false) {
   const html = document.createElement('div');
   html.className = 'board still';
-  html.setAttribute('style', `width:${width}px;height:${height}px;padding:${pad}px;box-sizing:border-box;overflow:hidden;border:0;border-radius:0;max-height:none`);
+  html.setAttribute('style', `width:${width}px;height:${height}px;padding:${pad}px;box-sizing:border-box;overflow:hidden;border:0;border-radius:0;max-height:none${clear ? ';background:none' : ''}`);
   html.append(node);
   const doc = new XMLSerializer().serializeToString(html);
   const style = (await inlineCss()).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -66,88 +66,189 @@ export async function savePng(blocks, name) {
   save(await new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('The picture was too large.'))), 'image/png')), name);
 }
 
-const FORMATS = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm'];
+// ---- Video. Every frame is painted from the same plan the live board uses, so voice and chalk stay together.
+// Nothing plays while it is made: the frames are encoded as fast as this computer can.
+const FPS = 30, RATE = 48000;
 
-// Plays the lesson onto a hidden canvas and records it, so it takes as long as the lesson itself.
-export async function saveVideo(steps, { name, narrated, onProgress, signal }) {
-  const type = globalThis.MediaRecorder && FORMATS.find(t => MediaRecorder.isTypeSupported(t));
-  if (!type) throw new Error('This browser cannot record video. Try Chrome or Edge.');
-  const W = 1280, H = 720, areaH = 590, scale = 1.2;
-  const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = canvas.getContext('2d');
-  const look = getComputedStyle(document.documentElement), bg = look.getPropertyValue('--board').trim(), chalk = look.getPropertyValue('--chalk').trim();
+// A shape as points, so any part of it can be drawn. Jumps between separate lines are kept as jumps.
+function trace(e, origin) {
+  const m = e.getScreenCTM(), n = e.getTotalLength(), step = Math.max(1.5, n / 600), pts = [];
+  let last = null;
+  for (let d = 0; ; d = Math.min(n, d + step)) {
+    const p = e.getPointAtLength(d);
+    pts.push([p.x * m.a + p.y * m.c + m.e - origin.left, p.x * m.b + p.y * m.d + m.f - origin.top, !last || Math.hypot(p.x - last.x, p.y - last.y) > step * 2.2]);
+    last = p;
+    if (d >= n) break;
+  }
+  return { pts, width: parseFloat(getComputedStyle(e).strokeWidth) * Math.hypot(m.a, m.b) };
+}
+
+async function makeScene({ step, board }, clip, last, width) {
+  const scene = { clip, lines: captions(step.say ?? '', clip.duration, clip.quiet), strokes: [], inks: [], block: last };
+  const data = await board;
+  if (!data) return scene;
+  const { block, old } = await follow(data, last);
+  const box = document.createElement('div');
+  box.className = 'board still measure'; box.style.width = `${width}px`;
+  box.append(block); document.body.append(box);
+  try {
+    animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet), clip.duration);
+    const o = box.getBoundingClientRect(), when = e => ({ at: Number(e.dataset.at ?? 0), for: Number(e.dataset.for ?? 0) });
+    for (const e of block.querySelectorAll('.stroke, .ink')) {
+      const css = getComputedStyle(e);
+      if (e.matches('.stroke')) scene.strokes.push({ ...trace(e, o), ...when(e), color: css.stroke, glow: css.filter !== 'none' });
+      else if (e.matches('.wash')) { const m = e.getScreenCTM(); scene.strokes.push({ wash: new Path2D(e.getAttribute('d')), m: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...when(e), color: css.fill }); }
+      else { const r = e.getBoundingClientRect(); if (r.width) scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - 4, w: r.width + 4, h: r.height + 8, ...when(e) }); }
+    }
+    scene.w = width; scene.h = Math.ceil(block.getBoundingClientRect().height) + 12;
+    // The part that holds something, so a short equation fills the frame like a large picture does.
+    const rects = [...block.querySelectorAll('svg, table, .key, .ink')].map(x => x.getBoundingClientRect()).filter(r => r.width);
+    const l = Math.min(...rects.map(r => r.left)) - o.left, r = Math.max(...rects.map(r => r.right)) - o.left;
+    scene.view = rects.length ? { x: (l + r) / 2, w: r - l + 24 } : { x: width / 2, w: width };
+    block.classList.remove('writing');
+    const layer = cls => { const c = document.createElement('div'); c.className = cls; c.append(block.cloneNode(true)); return toImage(c, width, scene.h, 0, true).then(img => {
+      const big = new OffscreenCanvas(width * 2.5, scene.h * 2.5); // painted once, in high resolution, then only copied
+      big.getContext('2d').drawImage(img, 0, 0, big.width, big.height);
+      return big;
+    }); };
+    [scene.base, scene.ink] = await Promise.all([layer('only-base'), layer('only-ink')]);
+    Object.assign(scene, { block, same: !!old });
+  } finally { box.remove(); }
+  return scene;
+}
+
+function paintScene(g, scene, t) {
+  g.drawImage(scene.base, 0, 0, scene.w, scene.h);
+  let tip = null;
+  const part = s => (s.for ? Math.min(1, Math.max(0, (t - s.at) / s.for)) : 1);
+  g.lineCap = g.lineJoin = 'round';
+  for (const s of scene.strokes) {
+    const p = part(s);
+    if (!p) continue;
+    g.save();
+    if (s.wash) { g.transform(...s.m); g.globalAlpha = 0.2 * p; g.fillStyle = s.color; g.fill(s.wash); g.restore(); continue; }
+    const end = Math.max(2, Math.ceil(s.pts.length * p));
+    g.beginPath();
+    for (let i = 0; i < end && i < s.pts.length; i++) { const [x, y, jump] = s.pts[i]; if (jump) g.moveTo(x, y); else g.lineTo(x, y); }
+    g.strokeStyle = s.color; g.lineWidth = s.width;
+    if (s.glow) { g.shadowColor = s.color; g.shadowBlur = 10; }
+    g.stroke(); g.restore();
+    if (p < 1) tip = s.pts[Math.min(end, s.pts.length) - 1];
+  }
+  const kx = scene.ink.width / scene.w, ky = scene.ink.height / scene.h;
+  for (const s of scene.inks) {
+    const p = part(s), w = s.w * p, x = Math.max(0, s.x), y = Math.max(0, s.y), h = Math.min(s.h, scene.h - y);
+    if (w < 0.5 || h <= 0) continue;
+    g.drawImage(scene.ink, x * kx, y * ky, w * kx, h * ky, x, y, w, h);
+    if (p < 1) tip = [s.x + w, s.y + s.h * 0.75];
+  }
+  return tip;
+}
+
+const rows = (g, text, max) => text.split(' ').reduce((r, w) => { const joined = r.at(-1) ? `${r.at(-1)} ${w}` : w; if (r.at(-1) && g.measureText(joined).width > max) r.push(w); else r[r.length - 1] = joined; return r; }, ['']);
+const breathe = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); }); // keeps going in a background tab
+
+export async function saveVideo(items, { name, title, tall, speech, onProgress, signal }) {
+  if (!globalThis.VideoEncoder || !globalThis.AudioEncoder) throw new Error('This browser cannot make videos. Try a current Chrome, Edge or Safari.');
+  const { ArrayBufferTarget, Muxer } = await import('/vendor/mp4/mp4-muxer.mjs');
+  const [W, H] = tall ? [1080, 1920] : [1920, 1080], wide = tall ? 620 : 980, foot = tall ? 420 : 190, head = tall ? 210 : 40;
+  const canvas = new OffscreenCanvas(W, H), g = canvas.getContext('2d', { alpha: false });
+  const look = getComputedStyle(document.documentElement), bg = look.getPropertyValue('--board').trim(), chalk = look.getPropertyValue('--chalk').trim(), gold = look.getPropertyValue('--yellow').trim();
+  await document.fonts.ready;
 
   const scenes = [];
-  for (const [i, s] of steps.entries()) {
-    signal.throwIfAborted();
-    onProgress(`Preparing ${i + 1} of ${steps.length}`);
-    const scene = { lines: [], pic: null };
-    if (s.board) {
-      const box = still([await render(s.board)]), w = 940, h = measure(box, w) + 8;
-      scene.pic = await toImage(box, w, h, 0);
-      scene.k = Math.min(scale, (areaH - 60) / h);
+  let last = null, patience = 180;
+  // The free voice allows only so many sentences a minute. A video can wait for it, so it does.
+  items.forEach(i => speech(i.step)); // several voices are made side by side
+  const voiced = async step => {
+    for (;;) {
+      const clip = await speech(step);
+      await clip.whole;
+      if (clip.buffer || !clip.text || !(clip.temporary || clip.broken) || patience <= 0) return clip;
+      for (let s = 10; s > 0; s--) { signal.throwIfAborted(); onProgress(`The free voice needs a short rest. Trying again in ${s} s`); await new Promise(ok => setTimeout(ok, 1000)); }
+      patience -= 10;
     }
-    for (const text of sentences(spoken(s.say))) {
-      const audio = narrated ? await kokoro.make(text) : null;
-      scene.lines.push({ text, audio, dur: audio ? audio.duration + 0.15 : seconds(text) });
-    }
-    if (!scene.lines.length) scene.lines.push({ text: '', dur: 2 });
-    scenes.push(scene);
-  }
-
-  const actx = audioContext();
-  await actx.resume();
-  const out = actx.createMediaStreamDestination();
-  const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...(narrated ? out.stream.getAudioTracks() : [])]);
-  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4_000_000 }), chunks = [];
-  rec.ondataavailable = e => chunks.push(e.data);
-  const total = scenes.reduce((t, s) => t + s.lines.reduce((a, l) => a + l.dur, 0) + 0.4, 0);
-
-  const paint = (scene, line, p) => {
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    if (scene.pic) {
-      const w = scene.pic.width * scene.k, h = scene.pic.height * scene.k, x = (W - w) / 2, y = 30 + (areaH - 60 - h) / 2;
-      // Reveal in bands from the top, each one written left to right.
-      const bands = Math.max(1, Math.round(h / 90)), at = p * bands, full = Math.floor(at), bh = h / bands;
-      g.save(); g.beginPath();
-      g.rect(x, y, w, full * bh); g.rect(x, y + full * bh, w * (at - full), bh);
-      g.clip(); g.drawImage(scene.pic, x, y, w, h); g.restore();
-    }
-    g.fillStyle = chalk; g.font = '26px "Atkinson Hyperlegible", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const rows = [''];
-    for (const word of line.text.split(' ')) {
-      if (rows.at(-1) && g.measureText(rows.at(-1) + ' ' + word).width > W - 160) rows.push(word);
-      else rows[rows.length - 1] += (rows.at(-1) ? ' ' : '') + word;
-    }
-    rows.slice(0, 3).forEach((r, i, a) => g.fillText(r, W / 2, areaH + 62 + (i - (a.length - 1) / 2) * 33));
   };
-
-  let clock = 0;
-  const run = (scene, line, before, sceneDur) => new Promise((ok, no) => {
-    const start = performance.now();
-    let src;
-    if (line.audio) { src = new AudioBufferSourceNode(actx, { buffer: line.audio }); src.connect(out); src.start(); }
-    const timer = setInterval(() => {
-      if (signal.aborted) { clearInterval(timer); src?.stop(); return no(signal.reason); }
-      const t = (performance.now() - start) / 1000;
-      paint(scene, line, Math.min(1, (before + t) / (sceneDur * 0.8)));
-      onProgress(`Recording ${Math.min(99, Math.round((clock + t) / total * 100))}%. Keep this tab open.`);
-      if (t >= line.dur) { clearInterval(timer); clock += line.dur; ok(); }
-    }, 1000 / 30);
-  });
-
-  paint(scenes[0], scenes[0].lines[0], 0);
-  rec.start(1000);
-  try {
-    for (const s of scenes) {
-      const dur = s.lines.reduce((a, l) => a + l.dur, 0);
-      let before = 0;
-      for (const l of s.lines) { await run(s, l, before, dur); before += l.dur; }
-      await run(s, { text: s.lines.at(-1).text, dur: 0.4 }, dur, dur);
-    }
-  } finally {
-    const stopped = new Promise(ok => { rec.onstop = ok; });
-    rec.stop(); await stopped;
-    stream.getTracks().forEach(t => t.stop());
+  for (const [i, item] of items.entries()) {
+    signal.throwIfAborted();
+    onProgress(`Preparing the voice and pictures: ${i + 1} of ${items.length}`);
+    const s = await makeScene(item, await voiced(item.step), last, wide);
+    last = s.block; scenes.push(s);
   }
-  save(new Blob(chunks, { type: type.split(';')[0] }), `${name}.${type.includes('mp4') ? 'mp4' : 'webm'}`);
+  // A step without a picture keeps the one before it on screen.
+  for (const [i, s] of scenes.entries()) if (!s.base && i) { const p = scenes[i - 1]; Object.assign(s, { base: p.base, ink: p.ink, w: p.w, h: p.h, view: p.view, same: true, strokes: p.strokes.map(x => ({ ...x, for: 0, glow: false })), inks: p.inks.map(x => ({ ...x, for: 0 })) }); }
+  let total = 0.3;
+  for (const s of scenes) { s.start = total; total += s.clip.duration + 0.35; }
+  total += 0.8;
+
+  const mix = new OfflineAudioContext(1, Math.ceil(total * RATE), RATE);
+  for (const s of scenes) if (s.clip.buffer) { const n = new AudioBufferSourceNode(mix, { buffer: s.clip.buffer }); n.connect(mix.destination); n.start(s.start); }
+  const sound = await mix.startRendering();
+
+  let failure = null;
+  const error = e => { failure = e; };
+  const aac = (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 1, bitrate: 128_000 }).catch(() => ({}))).supported;
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), fastStart: 'in-memory', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, audio: { codec: aac ? 'aac' : 'opus', sampleRate: RATE, numberOfChannels: 1 } });
+  const video = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error }), audio = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error });
+  try {
+    video.configure({ codec: 'avc1.640028', width: W, height: H, framerate: FPS, bitrate: 5_000_000 });
+    audio.configure({ codec: aac ? 'mp4a.40.2' : 'opus', sampleRate: RATE, numberOfChannels: 1, bitrate: 128_000 });
+    const pcm = sound.getChannelData(0);
+    for (let i = 0; i < pcm.length; i += RATE) {
+      const data = pcm.slice(i, i + RATE), chunk = new AudioData({ format: 'f32-planar', sampleRate: RATE, numberOfFrames: data.length, numberOfChannels: 1, timestamp: i / RATE * 1e6, data });
+      audio.encode(chunk); chunk.close();
+    }
+
+    const area = H - foot - head, frames = Math.ceil(total * FPS);
+    let now = 0, cam = null;
+    const put = (s, t, alpha) => {
+      if (!s.base) return;
+      const k = Math.min((W - (tall ? 40 : 160)) / s.view.w, (area - 40) / s.h, tall ? 2.4 : 2.6);
+      g.save(); g.globalAlpha = alpha;
+      g.beginPath(); g.rect(0, head, W, area); g.clip();
+      // The camera leans gently towards whatever is being drawn.
+      const x = W / 2, y = head + area / 2;
+      g.translate(x, y); g.scale(k * cam.z, k * cam.z); g.translate(-s.view.x - cam.x, -s.h / 2 - cam.y);
+      const tip = paintScene(g, s, t);
+      if (tip) {
+        g.save(); g.translate(tip[0], tip[1]); g.rotate(0.56); g.fillStyle = chalk; g.shadowColor = '#f4f1e666'; g.shadowBlur = 12;
+        g.beginPath(); g.roundRect(-4, -28, 9, 28, 3); g.fill(); g.restore();
+      }
+      g.restore();
+      // It never leans so far that a label leaves the frame.
+      const z = tip ? Math.max(1, Math.min(1.07, (W - 30) / (k * s.view.w), area / (k * s.h))) : 1;
+      const room = (want, slack) => Math.max(-slack, Math.min(slack, want)), sx = Math.max(0, ((W - 30) / (k * z) - s.view.w) / 2), sy = Math.max(0, (area / (k * z) - s.h) / 2);
+      const goal = tip ? { x: room((tip[0] - s.view.x) * 0.16, sx), y: room((tip[1] - s.h / 2) * 0.16, sy), z } : { x: 0, y: 0, z: 1 };
+      for (const c of ['x', 'y', 'z']) cam[c] += (goal[c] - cam[c]) * 0.035;
+    };
+    for (let f = 0; f < frames; f++) {
+      signal.throwIfAborted();
+      if (failure) throw failure;
+      const t = f / FPS;
+      while (scenes[now + 1] && t >= scenes[now + 1].start) now++;
+      const s = scenes[now], local = t - s.start, prev = scenes[now - 1];
+      if (!cam || (local < 1 / FPS && !s.same)) cam = { x: 0, y: 0, z: 1 };
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      const fade = s.same || !prev ? 1 : Math.min(1, Math.max(0, local) / 0.35);
+      if (fade < 1) put(prev, prev.clip.duration, 1 - fade);
+      put(s, local, fade);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (tall) { g.fillStyle = gold; g.font = '700 52px Kalam, cursive'; const r = rows(g, title, W - 120).slice(0, 2); r.forEach((x, i) => g.fillText(x, W / 2, 130 + i * 62 - (r.length - 1) * 20)); }
+      const text = local <= s.clip.duration + 0.35 ? s.lines.findLast(l => l.at <= local + 0.05)?.text : '';
+      if (text) {
+        g.font = `${tall ? 46 : 40}px "Atkinson Hyperlegible", sans-serif`;
+        const r = rows(g, text, W - (tall ? 120 : 360)).slice(0, 5), lh = tall ? 60 : 52, w = Math.max(...r.map(x => g.measureText(x).width)) + 56, h = r.length * lh + 26, y = tall ? H - foot + 30 : H - 36 - h;
+        g.fillStyle = '#0b151bcc'; g.beginPath(); g.roundRect((W - w) / 2, y, w, h, 16); g.fill();
+        g.fillStyle = chalk; r.forEach((x, i) => g.fillText(x, W / 2, y + 13 + lh * (i + 0.5)));
+      }
+      const frame = new VideoFrame(canvas, { timestamp: t * 1e6, duration: 1e6 / FPS });
+      video.encode(frame, { keyFrame: f % (FPS * 3) === 0 }); frame.close();
+      if (f % 5 === 0) { onProgress(`Making the video: ${Math.round(f / frames * 100)}%`); do await breathe(); while (video.encodeQueueSize > 12 && !failure); }
+    }
+    await Promise.all([video.flush(), audio.flush()]);
+    if (failure) throw failure;
+    muxer.finalize();
+  } finally { for (const e of [video, audio]) if (e.state !== 'closed') e.close(); }
+  save(new Blob([muxer.target.buffer], { type: 'video/mp4' }), `${name}${tall ? '-tall' : ''}.mp4`);
+  return { narrated: scenes.every(s => s.clip.buffer || !s.clip.text), seconds: total };
 }

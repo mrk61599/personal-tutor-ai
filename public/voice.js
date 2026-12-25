@@ -1,4 +1,7 @@
-// Two voices: the one built into the browser (instant, any language) and Kokoro (natural, English, optional download).
+import * as store from './store.js';
+import { pauses, unmark } from './timing.js';
+
+// Three voices: a hosted teacher voice (natural, needs a free key), Kokoro (natural, English, on this device) and the browser's own.
 export const LANGS = {
   English: 'en-US', 'Spanish': 'es-ES', French: 'fr-FR', German: 'de-DE', Italian: 'it-IT', Portuguese: 'pt-BR', Hindi: 'hi-IN', Gujarati: 'gu-IN',
   Chinese: 'zh-CN', Japanese: 'ja-JP', Korean: 'ko-KR', Arabic: 'ar-SA', Malay: 'ms-MY', Indonesian: 'id-ID', Russian: 'ru-RU', Turkish: 'tr-TR',
@@ -11,7 +14,6 @@ export const seconds = (text, rate = 1) => {
   return Math.max(0.8, (text.length - wide) / 14 + wide / 4.5) / rate;
 };
 
-let stopCurrent = null;
 let ctx;
 export const audioContext = () => (ctx ??= new AudioContext());
 
@@ -54,58 +56,201 @@ class Kokoro {
 }
 export const kokoro = new Kokoro();
 
-function speakBrowser(text, lang, rate) {
-  return new Promise(resolve => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate;
-    const voices = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
-    u.voice = voices.find(v => /natural|premium|enhanced|siri/i.test(v.name)) ?? voices.find(v => v.default) ?? voices.find(v => v.lang === lang) ?? voices[0] ?? null;
-    // Some browsers never report the end of speech.
-    const timer = setTimeout(() => finish(true), seconds(text, rate) * 2500 + 4000);
-    const finish = done => { clearTimeout(timer); stopCurrent = null; u.onend = u.onerror = null; resolve(done); };
-    u.onend = () => finish(true);
-    // Browsers refuse to speak before the first click on a page: keep the pace with captions instead.
-    u.onerror = () => { clearTimeout(timer); stopCurrent = null; u.onend = u.onerror = null; wait(seconds(text, rate)).then(resolve); };
-    stopCurrent = () => { finish(false); speechSynthesis.cancel(); };
-    speechSynthesis.speak(u);
-  });
+// ---- One clip per step, made before the step is shown. The clip's own clock drives the drawing.
+const clips = new Map();
+let restUntil = 0; // the free voice ran out: leave it alone for a while
+let wanted = new AbortController();
+// Forget speech that is still being made, for example after an interruption.
+export const drop = () => { wanted.abort(); wanted = new AbortController(); };
+let slots = 2; const line = [];
+const slot = async () => { if (slots > 0) slots--; else await new Promise(ok => line.push(ok)); };
+const free = () => { const n = line.shift(); if (n) n(); else slots++; };
+
+async function fromBlob(blob) {
+  const buffer = await audioContext().decodeAudioData(await blob.arrayBuffer());
+  return { kind: 'audio', url: URL.createObjectURL(blob), buffer, duration: buffer.duration, quiet: pauses(buffer.getChannelData(0), buffer.sampleRate) };
 }
 
-function wait(sec) {
-  return new Promise(resolve => {
-    const t = setTimeout(() => { stopCurrent = null; resolve(true); }, sec * 1000);
-    stopCurrent = () => { clearTimeout(t); stopCurrent = null; resolve(false); };
-  });
+function wav(buffer) {
+  const s = buffer.getChannelData(0), v = new DataView(new ArrayBuffer(44 + s.length * 2)), put = (o, x) => [...x].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  put(0, 'RIFF'); v.setUint32(4, 36 + s.length * 2, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, buffer.sampleRate, true); v.setUint32(28, buffer.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, 'data'); v.setUint32(40, s.length * 2, true);
+  s.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  return new Blob([v], { type: 'audio/wav' });
 }
 
-function play(buffer, rate) {
-  return new Promise(resolve => {
-    const src = new AudioBufferSourceNode(audioContext(), { buffer, playbackRate: rate });
-    src.connect(audioContext().destination);
-    src.onended = () => { stopCurrent = null; resolve(true); };
-    stopCurrent = () => { src.onended = null; src.stop(); stopCurrent = null; resolve(false); };
-    src.start();
-  });
+const fromPcm = bytes => {
+  const s = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >> 1), buffer = audioContext().createBuffer(1, Math.max(1, s.length), 24000), out = buffer.getChannelData(0);
+  for (let i = 0; i < s.length; i++) out[i] = s[i] / 32768;
+  return buffer;
+};
+
+let pace = 12; // characters a second, learned from the clips so far
+
+// The clip is handed over at the first sound and goes on arriving, even while it plays. `whole` settles when all of it is here.
+async function teacher(text, language) {
+  const id = `3|${language}|${text}`;
+  const saved = await Promise.race([store.get('voice', id), new Promise(ok => setTimeout(ok, 400))]).catch(() => null);
+  if (saved) return fromBlob(saved.blob);
+  const { signal } = wanted;
+  if (Date.now() < restUntil) throw new Error('resting');
+  await slot();
+  let handed = false;
+  try {
+    signal.throwIfAborted();
+    const res = await fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, stream: true }), signal });
+    if (!res.ok) { restUntil = Date.now() + 15_000; throw new Error((await res.json().catch(() => ({}))).error ?? 'The voice did not answer.'); }
+    const reader = res.body.getReader(), clip = { kind: 'stream', duration: text.length / pace + 0.4, quiet: [], chunks: [], ended: false };
+    let odd = null;
+    const read = async () => {
+      const { value, done } = await reader.read();
+      if (done) return false;
+      let b = odd ? new Uint8Array([...odd, ...value]) : value; // samples are two bytes: never split one
+      odd = b.length % 2 ? b.slice(-1) : null; if (odd) b = b.slice(0, -1);
+      if (b.length) clip.chunks.push(fromPcm(b.byteOffset % 2 ? b.slice() : b));
+      return true;
+    };
+    const rest = async () => {
+      while (await read());
+      const n = clip.chunks.reduce((t, c) => t + c.length, 0), whole = audioContext().createBuffer(1, Math.max(1, n), 24000);
+      let at = 0;
+      for (const c of clip.chunks) { whole.copyToChannel(c.getChannelData(0), 0, at); at += c.length; }
+      const blob = wav(whole);
+      store.put('voice', { id, blob }).catch(() => {});
+      if (text.length > 30) pace += (text.length / whole.duration - pace) * 0.3;
+      Object.assign(clip, { kind: 'audio', url: URL.createObjectURL(blob), buffer: whole, duration: whole.duration, quiet: pauses(whole.getChannelData(0), 24000) });
+    };
+    while (!clip.chunks.length && await read());
+    if (!clip.chunks.length) throw new Error('The voice sent no sound.');
+    handed = true;
+    clip.whole = rest().catch(() => { clip.broken = true; }).finally(() => { clip.ended = true; free(); });
+    return clip;
+  } finally { if (!handed) free(); }
 }
 
-// Resolves true when finished and false when stopped part-way.
-export async function speak(text, { language, rate, engine, muted }) {
-  if (muted) return wait(seconds(text, rate));
-  if (engine === 'kokoro' && language === 'English') {
-    let stopped = false;
-    stopCurrent = () => { stopped = true; stopCurrent = null; };
-    try {
-      const buf = await kokoro.make(text);
-      if (stopped) return false;
-      await audioContext().resume();
-      if (stopped) return false;
-      return play(buf, rate);
-    } catch { if (stopped) return false; }
+async function natural(text) {
+  const lines = await Promise.all(sentences(text).map(s => kokoro.make(s)));
+  const rate = lines[0].sampleRate, gap = Math.round(rate * 0.2), total = lines.reduce((t, b) => t + b.length + gap, 0);
+  const buffer = audioContext().createBuffer(1, total, rate);
+  let at = 0;
+  for (const b of lines) { buffer.copyToChannel(b.getChannelData(0), 0, at); at += b.length + gap; }
+  return { kind: 'audio', url: URL.createObjectURL(wav(buffer)), buffer, duration: buffer.duration, quiet: pauses(buffer.getChannelData(0), rate) };
+}
+
+const timed = (text, kind) => ({ kind, duration: seconds(text), quiet: [] });
+export let onFallback = () => {};
+export const whenFallback = fn => { onFallback = fn; };
+
+// Never fails: the best voice that works is used, down to captions alone.
+export function prepare(say, { language, engine }) {
+  const text = spoken(unmark(say));
+  if (!text) return Promise.resolve({ text, ...timed(text, 'silent'), duration: 1.6 });
+  const id = `${engine}|${language}|${text}`;
+  if (!clips.has(id)) {
+    const work = (async () => {
+      if (engine === 'off') return timed(text, 'silent');
+      if (engine === 'teacher') try { return await teacher(text, language); } catch (e) {
+        if (e.name === 'AbortError') return { ...timed(text, 'silent'), temporary: true };
+        if (e.message !== 'resting') onFallback(e.message);
+      }
+      if (language === 'English' && kokoro.ready && engine !== 'browser') try { return await natural(text); } catch { /* next voice */ }
+      const has = 'speechSynthesis' in window && speechSynthesis.getVoices().length;
+      return { ...timed(text, has ? 'browser' : 'silent'), temporary: engine !== 'browser' };
+    })().then(c => Object.assign(c, { text, lang: LANGS[language] ?? 'en-US' }));
+    clips.set(id, work);
+    work.then(async c => { await c.whole; if (c.temporary || c.broken) clips.delete(id); });
+    if (clips.size > 80) { const [k, old] = clips.entries().next().value; clips.delete(k); old.then(c => c.url && setTimeout(() => URL.revokeObjectURL(c.url), 120_000)); }
   }
-  if (!('speechSynthesis' in window) || !speechSynthesis.getVoices().length) return wait(seconds(text, rate));
-  return speakBrowser(text, LANGS[language] ?? 'en-US', rate);
+  return clips.get(id);
 }
-export const stop = () => stopCurrent?.();
+
+let now = null; // what is being said
+export const stop = () => now?.stop();
+export const pause = () => now?.pause();
+export const resume = () => now?.resume();
+
+// Plays a clip. onTick gets the position in the clip, in seconds. Resolves false when stopped part-way.
+export function perform(clip, { rate = 1, onTick }) {
+  return new Promise(resolve => {
+    let timer;
+    const finish = done => { clearInterval(timer); if (now === me) now = null; if (done) onTick(clip.duration); resolve(done); };
+    const watch = time => { clearInterval(timer); timer = setInterval(() => onTick(Math.min(clip.duration, time())), 25); };
+    // A plain clock, for captions without sound.
+    const silent = (from = 0) => {
+      let t = from, last = performance.now(), going = true;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        const n = performance.now(); if (going) t += (n - last) / 1000 * rate; last = n;
+        if (t >= clip.duration) finish(true); else onTick(t);
+      }, 25);
+      return { stop: () => finish(false), pause: () => { going = false; }, resume: () => { going = true; } };
+    };
+    const speech = () => {
+      const lines = sentences(clip.text), perChar = clip.duration / clip.text.length;
+      let i = 0, base = 0, at = 0, seen = performance.now(), live = false, u;
+      const say = () => {
+        if (i >= lines.length) return finish(true);
+        base = Math.max(base, clip.text.indexOf(lines[i], base)); at = base; live = false;
+        u = new SpeechSynthesisUtterance(lines[i]);
+        u.lang = clip.lang; u.rate = rate;
+        const voices = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith(clip.lang.slice(0, 2)));
+        u.voice = voices.find(v => /natural|premium|enhanced|siri/i.test(v.name)) ?? voices.find(v => v.default) ?? voices.find(v => v.lang === clip.lang) ?? voices[0] ?? null;
+        const mine = u;
+        // Some browsers never report the end of speech.
+        const guard = setTimeout(() => next(), seconds(lines[i], rate) * 2500 + 4000);
+        const next = () => { clearTimeout(guard); if (u !== mine) return; base += lines[i].length; i++; say(); };
+        u.onstart = () => { live = true; seen = performance.now(); };
+        u.onboundary = e => { at = base + e.charIndex; seen = performance.now(); };
+        u.onend = next;
+        // Browsers refuse to speak before the first click on a page: keep the pace with captions instead.
+        u.onerror = () => { clearTimeout(guard); if (u !== mine) return; u = null; now = me = silent(at * perChar); };
+        speechSynthesis.speak(u);
+      };
+      watch(() => (at + (live ? Math.min(12, (performance.now() - seen) / 1000 * rate / perChar) : 0)) * perChar);
+      const cut = () => { u = null; speechSynthesis.cancel(); live = false; };
+      queueMicrotask(say);
+      return { stop: () => { cut(); finish(false); }, pause: cut, resume: say };
+    };
+    // Plays a clip that is still arriving. Its length is a guess until the end is in.
+    const stream = () => {
+      const c = audioContext(), nodes = [];
+      const plan = clip.duration, chunks = clip.chunks;
+      let next = 0, from = 0, n = 0, known = null;
+      // Once the real length is known, the rest of the drawing is stretched or squeezed to end with the voice.
+      const place = t => {
+        if (!clip.ended) return Math.min(plan * 0.97, t);
+        const real = next - from;
+        known ??= { t, at: Math.min(plan * 0.97, t) };
+        return real > known.t ? known.at + (t - known.t) * (plan - known.at) / (real - known.t) : plan;
+      };
+      const feed = () => {
+        for (; n < chunks.length; n++) {
+          if (!n) from = next = c.currentTime + 0.25;
+          const s = new AudioBufferSourceNode(c, { buffer: chunks[n] });
+          s.connect(c.destination);
+          if (next < c.currentTime) { from += c.currentTime - next; next = c.currentTime; } // it ran dry for a moment
+          s.start(next); next += chunks[n].duration; nodes.push(s);
+        }
+        if (clip.ended && c.currentTime >= next) { onTick(plan); finish(true); }
+        else onTick(place(Math.max(0, c.currentTime - from)));
+      };
+      c.resume(); timer = setInterval(feed, 25);
+      return { stop: () => { nodes.forEach(s => s.stop()); c.resume(); finish(false); }, pause: () => c.suspend(), resume: () => c.resume() };
+    };
+    const audio = () => {
+      const a = new Audio(clip.url);
+      a.playbackRate = rate; a.preservesPitch = true;
+      let ended = false;
+      a.onended = () => { ended = true; finish(true); };
+      watch(() => a.currentTime);
+      const go = () => a.play().catch(e => { if (e.name !== 'AbortError' && !ended && now === me) now = me = silent(a.currentTime); });
+      queueMicrotask(go);
+      return { stop: () => { ended = true; a.pause(); finish(false); }, pause: () => a.pause(), resume: go };
+    };
+    let me = clip.kind === 'audio' ? audio() : clip.kind === 'stream' ? stream() : clip.kind === 'browser' ? speech() : silent();
+    now = me;
+  });
+}
 
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 export const canListen = !!Recognition;

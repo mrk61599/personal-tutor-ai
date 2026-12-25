@@ -1,0 +1,60 @@
+// Works out when each part of a drawing should appear, from marks such as {2} inside the spoken text.
+const MARK = /\{(\d{1,2})\}/g;
+export const unmark = say => say.replace(MARK, ' ').replace(/\s+([.,!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
+
+// Quiet stretches in the audio, as [start, end] in seconds. They fall between sentences and clauses.
+export function pauses(samples, rate, min = 0.16) {
+  const hop = Math.round(rate / 100), out = [];
+  let peak = 0, start = -1;
+  for (let i = 0; i < samples.length; i += 7) peak = Math.max(peak, Math.abs(samples[i]));
+  const level = peak * 0.035;
+  for (let i = 0; i <= samples.length; i += hop) {
+    let m = 0;
+    for (let j = i; j < Math.min(i + hop, samples.length); j += 3) m = Math.max(m, Math.abs(samples[j]));
+    const quiet = i < samples.length && m < level;
+    if (quiet && start < 0) start = i;
+    if (!quiet && start >= 0) { if ((i - start) / rate >= min) out.push([start / rate, i / rate]); start = -1; }
+  }
+  return out;
+}
+
+// Pins the end of each sentence to a real pause, and spreads the words evenly between those pins.
+export function clock(say, duration, quiet = []) {
+  const text = unmark(say), n = text.length || 1, pins = [[0, 0]];
+  const inner = quiet.filter(([a, b]) => a > 0.1 && b < duration - 0.05);
+  for (const m of text.matchAll(/[.!?。！？](?=\s)/g)) {
+    const at = m.index + 1, guess = at / n * duration;
+    const best = inner.filter(q => q[0] > pins.at(-1)[1]).sort((p, q) => Math.abs(p[0] - guess) - Math.abs(q[0] - guess))[0];
+    if (best && Math.abs(best[0] - guess) < Math.max(0.8, duration * 0.12)) pins.push([at, best[1]]);
+  }
+  pins.push([n, duration]);
+  return char => {
+    const i = Math.max(1, pins.findIndex(p => p[0] >= char)), [c0, t0] = pins[i - 1], [c1, t1] = pins[i];
+    return t0 + (t1 - t0) * (c1 > c0 ? (char - c0) / (c1 - c0) : 0);
+  };
+}
+
+// Start and length for every part. Parts without a mark share the time around the ones that have one.
+export function schedule(say, parts, duration, quiet) {
+  const at = clock(say, duration, quiet), known = new Map();
+  for (const m of say.matchAll(MARK)) {
+    const k = Number(m[1]) - 1;
+    if (k >= 0 && k < parts && !known.has(k)) known.set(k, at(unmark(say.slice(0, m.index)).length));
+  }
+  const starts = Array.from({ length: parts }, (_, i) => known.get(i));
+  if (parts) starts[0] = 0; // the chalk moves from the first word: an empty board feels broken
+  for (let i = 1; i < parts; i++) {
+    if (starts[i] !== undefined) { starts[i] = Math.max(starts[i], starts[i - 1]); continue; }
+    let j = i; while (j < parts && starts[j] === undefined) j++;
+    const end = Math.max(j < parts ? starts[j] : duration * 0.9, starts[i - 1]);
+    starts[i] = starts[i - 1] + (end - starts[i - 1]) / (j - i + 1);
+  }
+  return starts.map((s, i) => ({ at: s, for: Math.min(5, Math.max(0.35, ((starts[i + 1] ?? duration) - s) * 0.85)) }));
+}
+
+// The sentence being spoken at each moment, for captions.
+export function captions(say, duration, quiet) {
+  const text = unmark(say), at = clock(say, duration, quiet);
+  let from = 0;
+  return (text.match(/[^.!?。！？।]+(?:[.!?。！？।]+|$)/g) ?? [text]).map(s => { const line = { text: s.trim(), at: at(from) }; from += s.length; return line; }).filter(l => l.text);
+}

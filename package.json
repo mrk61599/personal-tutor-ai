@@ -6,7 +6,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=20.12"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node server.js",
@@ -19,6 +19,7 @@
     "d3-geo": "^3.1.2",
     "fflate": "^0.8.4",
     "katex": "^0.19.1",
+    "mp4-muxer": "^5.2.2",
     "pdfjs-dist": "^6.5.438",
     "smiles-drawer": "^2.4.2",
     "topojson-client": "^3.1.0",

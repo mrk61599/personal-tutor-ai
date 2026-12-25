@@ -1,10 +1,10 @@
 # Personal Tutor AI
 
-A free, open source tutor that talks you through a problem while it draws on a chalkboard. Interrupt it whenever you like, and it changes course. Runs on your own computer, with a local model or any API key you choose. No account, no limits, no tracking.
+A free, open source tutor that talks you through a problem while it draws on a chalkboard. Interrupt it whenever you like, and it changes course. Runs on your own computer, with a local model or any API key you choose. No account, no tracking.
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 20.12 or newer.
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
 git clone https://github.com/mrk61599/personal-tutor-ai.git
@@ -15,32 +15,36 @@ npm start
 
 Open http://localhost:4321. **Watch a sample** works straight away. For your own lessons, connect a model.
 
+**Best free result, Google Gemini:** get a free key at [Google AI Studio](https://aistudio.google.com/apikey), copy `.env.example` to `.env`, and fill in the Gemini lines. This gives the fastest lessons and the natural teacher voice. Google sets daily limits, and may use what you send on the free tier to improve its products. When one model is busy or used up, the app moves to the next, and finally to Ollama if you have it.
+
 **Free and private, on your computer:** install [Ollama](https://ollama.com), then run `ollama pull gemma4:e2b`. That model wants about 8 GB of *free* memory. On a computer with 8 GB in total it runs, but slowly: the first answer can take a minute or more.
 
-**Any OpenAI-compatible service** (OpenRouter, Groq, Gemini, LM Studio, vLLM and others): copy `.env.example` to `.env`, then set `LLM_PROVIDER=openai`, `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. Some have free tiers. Your questions and files are then sent to that service.
+**Any OpenAI-compatible service** (OpenRouter, Groq, LM Studio, vLLM and others): copy `.env.example` to `.env`, then set `LLM_PROVIDER=openai`, `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. Some have free tiers. Your questions and files are then sent to that service.
 
 Larger models teach noticeably better. Small ones keep to the format but sometimes draw an unhelpful picture or get a fact wrong.
 
 ## What it does
 
 - **Explain it, Homework, Exam, Course.** Homework mode gives hints and is told to hold back the answer. Course plans a series of lessons.
-- **Works the problem out first.** Before speaking, the tutor writes itself a worked solution, the usual mistakes and a teaching order.
+- **Draws in time with the voice.** The speech is the clock: each part of a picture appears as it is mentioned, and the tutor goes back to a picture to trace and label more of it.
+- **Works the problem out.** The tutor writes itself a worked solution, the usual mistakes and a teaching order. Homework and exams wait for it; other lessons start at once and use it from the second turn.
 - **Uses your material:** photos, PDFs, `.pptx`, `.docx`, text files and web links. Photos need a model that can see images.
 - **Draws by subject:**
 
   | Subject | On the board |
   |---|---|
   | Maths | typeset formulas, plotted functions, worked arithmetic |
-  | Physics | labelled sketches and force arrows |
+  | Physics | atoms, waves, projectiles, ramps with forces, circuits, lenses |
   | Chemistry | molecule structures |
-  | Biology | Punnett squares, cycles, trees |
+  | Biology | heart, lungs, eye, nerve cell, animal and plant cells, DNA, photosynthesis, Punnett squares |
+  | Earth and space | volcano, water cycle, layers of the Earth, solar system |
   | History, geography | timelines, maps with present-day borders |
   | Economics, statistics | bar charts, tables |
 
-  Graphs, arithmetic, Punnett squares and maps are computed by the app. The model only says what to draw.
-- **Voice in and out**, in 16 languages where your browser has a voice for them. **Natural** is a better English voice that runs on your device after one 92 MB download.
+  Fourteen pictures were drawn for this project (`public/art.js`). For other subjects the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
+- **Voice in and out**, in 16 languages. **Teacher** is a natural voice that needs a Gemini key. **On this device** is a good English voice after one 92 MB download. **Built-in** is whatever your browser has.
 - **Recap, quiz and flashcards** after each lesson, and full replay.
-- **Export** as PNG, PDF, video or a lesson file others can open. Video is narrated with the Natural voice and has captions only otherwise.
+- **Export** as PNG, PDF, video or a lesson file others can open. Video is Full HD, wide or tall, with captions and the Teacher or On this device voice.
 
 ## Privacy
 
@@ -51,7 +55,7 @@ The server listens only on your own computer. It has no login, so do not set `HO
 ## Known limits
 
 - You interrupt by typing or pressing **Speak**. It does not listen while it is talking.
-- Video is recorded in real time, so it takes as long as the lesson, and the tab must stay open.
+- The browser's built-in voice cannot be put in a video.
 - The interface is in English. Lessons can be in any listed language.
 - YouTube links and old `.ppt` or `.doc` files are not supported.
 - It can be wrong. Check anything important.
@@ -62,11 +66,15 @@ No build step.
 
 | Path | Job |
 |---|---|
-| `server.js` | web server and the five API routes |
+| `server.js` | web server and the API routes |
 | `lib/prompts.js`, `lib/schema.js` | how the tutor teaches, and the lesson format |
 | `lib/llm.js` | talks to Ollama or an OpenAI-compatible API |
+| `lib/speech.js` | the Teacher voice, with fallbacks |
 | `lib/source.js` | fetches links safely, picks the relevant parts of long material |
 | `public/board.js` | draws every kind of board step |
+| `public/art.js` | the ready-made pictures |
+| `public/timing.js` | matches drawing to speech |
+| `public/export.js` | pictures and videos |
 | `public/parse.js` | cleans model output before anything is drawn |
 | `public/app.js` | screens and lesson player |
 
@@ -74,6 +82,6 @@ To add a kind of drawing, touch four places: a cleaner in `parse.js`, a renderer
 
 ## Credits
 
-[KaTeX](https://katex.org), [PDF.js](https://mozilla.github.io/pdf.js/), [fflate](https://github.com/101arrowz/fflate), [SmilesDrawer](https://github.com/reymond-group/smilesDrawer), [d3-geo](https://github.com/d3/d3-geo), [TopoJSON](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (map data from Natural Earth), [Kokoro](https://github.com/hexgrad/kokoro), and the Kalam and Atkinson Hyperlegible fonts.
+[KaTeX](https://katex.org), [PDF.js](https://mozilla.github.io/pdf.js/), [fflate](https://github.com/101arrowz/fflate), [SmilesDrawer](https://github.com/reymond-group/smilesDrawer), [d3-geo](https://github.com/d3/d3-geo), [TopoJSON](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (map data from Natural Earth), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [Kokoro](https://github.com/hexgrad/kokoro), and the Kalam and Atkinson Hyperlegible fonts.
 
 An independent project, not affiliated with any commercial tutoring service. [MIT licence](LICENSE).

@@ -161,3 +161,16 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
   #lesson, #board { display: block; height: auto !important; overflow: visible; padding: 0; }
   .block { break-inside: avoid; } .writing * { animation: none !important; }
 }
+
+.c-dim { stroke: var(--dim); stroke-width: 1.4; }
+.wash { stroke: none; fill-opacity: .2; } .w-chalk { fill: var(--chalk); } .w-yellow { fill: var(--yellow); } .w-blue { fill: var(--blue); } .w-pink { fill: var(--pink); } .w-green { fill: var(--green); }
+.f-green { fill: var(--green); } .electron { fill: var(--blue); }
+.board .caption { text-align: center; color: var(--yellow); }
+.chalk { position: fixed; left: 0; top: 0; width: 11px; height: 34px; margin: -34px 0 0 0; border-radius: 4px 4px 3px 3px; background: var(--chalk); box-shadow: 0 0 14px #f4f1e666; transform-origin: 50% 100%; pointer-events: none; z-index: 4; }
+
+#board .drawing { max-height: max(300px, calc(100dvh - 330px)); }
+.writing .done * { animation: none; }
+.again .stroke:not(.c-dim) { stroke-width: 4.6; filter: drop-shadow(0 0 5px currentColor); }
+.board .maths .math { width: fit-content; margin-inline: auto; }
+.only-base .ink, .only-base .ink *, .only-base .stroke, .only-ink * { visibility: hidden; }
+.only-ink .ink:not(.wash), .only-ink .ink:not(.wash) * { visibility: visible; }

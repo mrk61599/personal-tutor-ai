@@ -62,3 +62,44 @@ test('other websites, private links and path tricks are refused', async () => {
   for (const path of ['/..%2fpackage.json', '/vendor/katex/..%2f..%2f..%2f..%2fpackage.json', '/vendor/constructor/x', '/%2e%2e/.env']) assert.equal((await fetch(base + path)).status, 404, path);
   assert.equal((await fetch(base + '/')).status, 200);
 });
+
+test('busy and used-up models are replaced, ending with the one on this computer', async () => {
+  const { chat } = await import('../lib/llm.js');
+  const http = await import('node:http');
+  const seen = [];
+  const fake = http.createServer(async (q, r) => {
+    let b = ''; for await (const c of q) b += c;
+    const { model } = JSON.parse(b); seen.push(model);
+    if (q.url.startsWith('/api/chat')) return r.end('{"message":{"content":"local"},"done":true}\n');
+    if (model === 'good') return r.end('data: {"choices":[{"delta":{"content":"good"}}]}\n\ndata: [DONE]\n\n');
+    r.writeHead(model === 'spent' ? 429 : 503); r.end('{}');
+  }).listen(0, '127.0.0.1');
+  await new Promise(ok => fake.once('listening', ok));
+  const url = `http://127.0.0.1:${fake.address().port}`;
+  const ask = async o => { let s = ''; for await (const x of chat({ provider: 'openai', baseUrl: url, localUrl: url, apiKey: 'k', ...o }, [{ role: 'user', content: 'x' }])) s += x; return s; };
+  try {
+    assert.equal(await ask({ model: 'busy', fallbacks: ['good'], local: 'mine' }), 'good');
+    assert.ok(!seen.includes('mine'));
+    assert.equal(await ask({ model: 'busy', fallbacks: ['spent'], local: 'mine' }), 'local');
+    await assert.rejects(ask({ model: 'spent', fallbacks: ['busy'], local: '' }), /free limit/);
+  } finally { fake.close(); }
+});
+
+test('a stalled or used-up voice model is replaced by the next one', async () => {
+  const { faithful, speech } = await import('../lib/speech.js');
+  const http = await import('node:http');
+  const fake = http.createServer((q, r) => {
+    if (q.url.includes('stall')) return; // never answers
+    if (q.url.includes('spent')) { r.writeHead(429); return r.end('{"error":{"details":[{"retryDelay":"30s"}]}}'); }
+    r.end(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/l16; rate=24000', data: Buffer.alloc(480).toString('base64') } }] } }] })}\n\n`);
+  }).listen(0, '127.0.0.1');
+  await new Promise(ok => fake.once('listening', ok));
+  const cfg = { baseUrl: `http://127.0.0.1:${fake.address().port}/openai`, apiKey: 'k', speechPatienceMs: 50 };
+  try {
+    assert.equal((await speech({ ...cfg, speechModels: ['stall', 'spent', 'fine'] }, { text: 'hi' })).length, 480);
+    await assert.rejects(speech({ ...cfg, speechModels: ['spent'] }, { text: 'hi' }), /free voice limit/);
+    assert.equal((await speech({ ...cfg, speechModels: ['some-live', 'fine'] }, { text: 'hi' })).length, 480); // the live line is refused
+  } finally { fake.closeAllConnections(); fake.close(); }
+  assert.ok(faithful('Why does ice float?', ' Why does ice float?'));
+  assert.ok(!faithful('Why does ice float?', 'Ice floats because it is less dense than the liquid water around it, which is unusual.'));
+});

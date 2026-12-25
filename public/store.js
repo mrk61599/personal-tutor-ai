@@ -1,12 +1,15 @@
-// Lessons and courses live in this browser only.
-const open = new Promise((resolve, reject) => {
-  const r = indexedDB.open('personal-tutor', 1);
-  r.onupgradeneeded = () => { r.result.createObjectStore('lessons', { keyPath: 'id' }); r.result.createObjectStore('courses', { keyPath: 'id' }); };
-  r.onsuccess = () => resolve(r.result);
+// Lessons and courses live in this browser only. Speech is kept in its own database, so it can never block them.
+const connect = (name, stores) => new Promise((resolve, reject) => {
+  const r = indexedDB.open(name);
+  r.onupgradeneeded = () => { for (const s of stores) r.result.createObjectStore(s, { keyPath: 'id' }); };
+  r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); resolve(r.result); };
   r.onerror = () => reject(r.error);
+  r.onblocked = () => reject(new Error('The app is open in another tab.'));
 });
+const lessons = connect('personal-tutor', ['lessons', 'courses']), speech = connect('personal-tutor-voice', ['voice']);
+speech.catch(() => {});
 const run = async (store, mode, fn) => {
-  const db = await open;
+  const db = await (store === 'voice' ? speech : lessons);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(store, mode), req = fn(tx.objectStore(store));
     tx.oncomplete = () => resolve(req.result);

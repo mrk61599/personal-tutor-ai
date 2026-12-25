@@ -1,4 +1,5 @@
 // Turns a model's messy text stream into clean lesson steps.
+import { fromSet, guess } from './art.js';
 
 // LaTeX commands that begin with a letter JSON also uses as an escape (\n, \t).
 const N_CMDS = /^(abla|eq|e|u|ot|otin|eg|i|mid|parallel|rightarrow|leftarrow)(?![a-z])/;
@@ -58,6 +59,12 @@ export class ObjectStream {
   }
 }
 
+// Accepts {"parts":[...]}, a bare list of parts, or the parts one after another.
+export function artParts(text) {
+  const found = new ObjectStream().push(text);
+  return found.find(o => Array.isArray(o.parts))?.parts ?? found.filter(o => Array.isArray(o.strokes));
+}
+
 export function firstObject(text) {
   return new ObjectStream().push(text)[0] ?? null;
 }
@@ -113,6 +120,28 @@ const boards = {
         h: Math.min(100, Math.max(1, num(s.h, 20))), text: str(s.text, 50),
       }));
     return shapes.length && { shapes };
+  },
+  // The tutor names the subject and its parts. The illustrator adds the strokes: plain path data, never markup.
+  drawing: b => {
+    const color = c => (['chalk', 'yellow', 'blue', 'pink', 'green'].includes(c) ? c : 'chalk');
+    const at = (v, max) => Math.min(max, Math.max(0, num(v, max / 2)));
+    const parts = arr(b.parts, 9).map(p => (typeof p === 'string' ? { name: p } : p)).filter(p => p && typeof p === 'object').map(p => ({
+      name: str(p.name, 40),
+      strokes: arr(p.strokes, 14).map(s => ({ d: str(s?.d, 1600), color: color(s?.color), fill: s?.fill === true }))
+        .filter(s => /^[Mm][\d\s.,+\-eMmLlHhVvCcSsQqTtAaZz]+$/.test(s.d)),
+      ...(p.label && typeof p.label === 'object' && { label: { x: at(p.label.x, 600), y: at(p.label.y, 400), tx: at(p.label.tx, 600), ty: at(p.label.ty, 400) } }),
+    })).filter(p => p.name || p.strokes.length);
+    const names = parts.map(p => p.name).filter(Boolean), done = parts.some(p => p.strokes.length);
+    const own = fromSet(str(b.ready, 40), names) ?? (done ? null : guess(str(b.subject, 160), names));
+    return own ?? (str(b.subject) && parts.length && { subject: str(b.subject, 160), parts });
+  },
+  atom: b => { const z = Math.round(num(b.protons, 0)); return z > 0 && z <= 36 && { protons: z, neutrons: Math.max(0, Math.min(60, Math.round(num(b.neutrons, z)))), charge: Math.max(-4, Math.min(4, Math.round(num(b.charge, 0)))), name: str(b.name, 30) }; },
+  wave: b => ({ amplitude: Math.min(100, Math.max(0.01, num(b.amplitude, 1))), wavelength: Math.min(1000, Math.max(0.01, num(b.wavelength, 2))), unit: str(b.unit, 8) || 'm' }),
+  projectile: b => ({ speed: Math.min(1000, Math.max(1, num(b.speed, 20))), angle: Math.min(89, Math.max(0, num(b.angle, 45))), height: Math.min(1000, Math.max(0, num(b.height, 0))) }),
+  incline: b => ({ angle: Math.min(60, Math.max(5, num(b.angle, 30))), mass: Math.min(1e5, Math.max(0.01, num(b.mass, 5))), friction: b.friction === true }),
+  triangle: b => {
+    const [p, q, r] = ['a', 'b', 'c'].map(k => num(b[k], 0));
+    return p > 0 && q > 0 && r > 0 && p + q > r && p + r > q && q + r > p && { a: p, b: q, c: r, labels: arr(b.labels, 3).map(l => str(l, 16)) };
   },
   calc: b => str(b.expr) && { expr: str(b.expr, 160), label: str(b.label, 60), unit: str(b.unit, 20) },
   chart: b => {

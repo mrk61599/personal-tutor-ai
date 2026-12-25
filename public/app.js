@@ -1,4 +1,5 @@
-import { animate, render, rich } from './board.js';
+import { animate, chalkAt, follow, parts, render, rich } from './board.js';
+import { captions, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
 import { readFile, readLink } from './sources.js';
 import { sample } from './sample.js';
@@ -35,7 +36,7 @@ async function keep(l = lesson) {
 }
 
 /* ---------- settings ---------- */
-const prefs = { voice: 'browser', rate: '1', level: 'high school', language: 'English', ...JSON.parse(localStorage.getItem('prefs') ?? '{}') };
+const prefs = { voice: 'teacher', rate: '1', level: 'high school', language: 'English', ...JSON.parse(localStorage.getItem('prefs') ?? '{}') };
 $('#language').append(...Object.keys(voice.LANGS).map(l => make('option', l)));
 for (const k of Object.keys(prefs)) {
   $(`#${k}`).value = prefs[k];
@@ -56,13 +57,14 @@ function setPaused(v) {
   paused = v;
   $('#pause').textContent = v ? 'Resume' : 'Pause';
   $('#board').classList.toggle('paused', v);
-  if (v) voice.stop(); else { const r = resume; resume = null; r?.(); }
+  if (v) voice.pause(); else { voice.resume(); const r = resume; resume = null; r?.(); }
 }
 function halt() {
   turn++;
   request?.abort(); request = null;
   playing = false;
-  voice.stop();
+  voice.stop(); voice.drop();
+  chalk.hidden = true;
   setPaused(false);
   $('#board .waiting')?.remove();
 }
@@ -77,27 +79,69 @@ function addToBoard(node) {
 function waiting(text) { $('#board .waiting')?.remove(); if (text) addToBoard(make('p', text, 'block waiting')); }
 function studentLine(text) { addToBoard(make('p', text, 'block student')); }
 
-async function playStep(step, my) {
-  const lines = voice.sentences(voice.spoken(step.say));
-  const rate = Number(prefs.rate), dur = lines.reduce((t, s) => t + voice.seconds(s, rate), 0);
-  if (step.board) {
-    const block = await render(step.board);
-    if (my !== turn) return;
-    block.dataset.about = JSON.stringify(step.board).slice(0, 300);
-    animate(block, Math.min(9, Math.max(1, dur * 0.8)));
-    addToBoard(block);
+const chalk = make('div', undefined, 'chalk'); chalk.hidden = true; document.body.append(chalk);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Freehand pictures are drawn by a second request, started as soon as the tutor mentions one.
+async function finishBoard(board) {
+  if (board?.type === 'drawing' && !board.parts.some(p => p.strokes.length)) {
+    try { Object.assign(board, await post('/api/draw', { subject: board.subject, parts: board.parts.map(p => p.name) }, AbortSignal.timeout(25_000))); } catch { /* the part names are shown instead */ }
   }
-  for (let i = 0; i < lines.length;) {
-    await gate();
+  return board;
+}
+// Voice and picture are made together, ahead of time, so nothing waits once the step begins.
+const ready = step => ({ step, clip: null, board: finishBoard(step.board) });
+const speakSoon = item => { if (item) item.clip ??= voice.prepare(item.step.say ?? '', { language: lesson.language, engine: prefs.voice }); };
+const AHEAD = 2; // steps voiced early: enough to never wait, few enough not to waste the free limit
+
+// Draws a step, or goes back to the same picture if it is still close by on the board.
+async function draw(data) {
+  const last = data.ready && [...$('#board').querySelectorAll('.block:not(.waiting)')].slice(-4).findLast(n => n.dataset.ready === data.ready);
+  const up = await follow(data, last);
+  up.block.dataset.about = JSON.stringify(data).slice(0, 300);
+  return up;
+}
+const putUp = ({ block, old }) => { if (old?.isConnected) { old.replaceWith(block); block.scrollIntoView({ block: 'center' }); } else addToBoard(block); };
+
+async function playStep(item, my) {
+  speakSoon(item);
+  const { step, board } = item;
+  let [clip, data] = await Promise.all([item.clip, board]);
+  if (prefs.rate !== '1') await clip.whole; // only a finished clip can be sped up without changing the pitch
+  if (clip.broken) { item.clip = null; speakSoon(item); clip = await item.clip; }
+  if (my !== turn) return;
+  let block = null, up = null, moves = [];
+  if (data) {
+    up = await draw(data);
+    block = up.block;
     if (my !== turn) return;
-    $('#caption').textContent = lines[i];
-    if (prefs.voice === 'kokoro' && lesson.language === 'English' && lines[i + 1]) voice.kokoro.make(lines[i + 1]).catch(() => {});
-    const done = await voice.speak(lines[i], { language: lesson.language, rate, engine: prefs.voice, muted: prefs.voice === 'off' });
-    if (my !== turn) return;
-    if (done) i++;                    // finished: next sentence
-    else if (!paused) return;         // stopped for good. When paused, the same sentence is said again.
   }
-  if (!lines.length) await new Promise(ok => setTimeout(ok, 1500));
+  await gate();
+  if (my !== turn) return;
+  waiting('');
+  if (block) {
+    putUp(up);
+    animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet), clip.duration);
+    moves = block.getAnimations({ subtree: true });
+    moves.forEach(m => m.pause());
+  }
+  const lines = captions(step.say ?? '', clip.duration, clip.quiet);
+  let shown = null;
+  const done = await voice.perform(clip, {
+    rate: Number(prefs.rate),
+    onTick(t) {
+      if (my !== turn) return;
+      for (const m of moves) m.currentTime = t * 1000; // the voice is the clock
+      const text = lines.findLast(l => l.at <= t + 0.05)?.text ?? '';
+      if (text !== shown) $('#caption').textContent = shown = text;
+      const tip = block && !calm.matches ? chalkAt(block, t) : null, box = $('#board').getBoundingClientRect();
+      chalk.hidden = !tip || tip.y < box.top || tip.y > box.bottom;
+      if (tip) chalk.style.transform = `translate(${tip.x}px, ${tip.y}px) rotate(32deg)`;
+    },
+  });
+  if (my !== turn || !done) return;
+  chalk.hidden = true;
+  moves.forEach(m => m.finish());
 }
 
 async function* readSteps(res) {
@@ -121,33 +165,48 @@ async function tutorTurn() {
   const { signal } = request;
   $('#caption').textContent = '';
   try {
-    if (!l.notes) {
+    // Homework and exams are worked out first. Other lessons start at once, and the notes arrive in the background.
+    const think = () => (l.notes ? null : post('/api/notes', payload(l), signal).then(r => { l.notes = r.notes; return keep(l); }));
+    if (!l.notes && l.mode !== 'topic') {
       waiting('Working it through first…');
-      l.notes = (await post('/api/notes', payload(l), signal)).notes;
+      await think();
       if (my !== turn) return;
-      await keep(l);
+    }
+    const asked = post('/api/turn', payload(l), signal);
+    asked.catch(() => {});
+    const entry = { role: 'tutor', steps: [] };
+    // The title goes up at once, while the tutor is still thinking.
+    if (!l.history.length) {
+      const text = l.topic.length > 70 ? `${l.topic.slice(0, 70).replace(/\s+\S*$/, '')}…` : l.topic, title = { say: '', board: { type: 'title', text } };
+      entry.steps.push(title); l.history.push(entry);
+      await playStep(ready(title), my);
+      if (my !== turn) return;
     }
     waiting('Picking up the chalk…');
-    const res = await post('/api/turn', payload(l), signal);
+    const res = await asked;
+    if (my !== turn) return;
     const queue = [];
     let ended = false, wake = null, failure = null;
     (async () => {
-      try { for await (const s of readSteps(res)) { if (s.error) throw new Error(s.error); queue.push(s); wake?.(); } }
+      try { for await (const s of readSteps(res)) {
+        if (s.error) throw new Error(s.error);
+        if (s.board?.type === 'title' && l.history[0] === entry) { delete s.board; if (!s.say) continue; } // it is up already
+        queue.push(ready(s)); queue.slice(0, AHEAD).forEach(q => speakSoon(q)); wake?.(); } }
       catch (e) { failure = e; }
       ended = true; wake?.();
+      if (!failure) think()?.catch(() => {});
     })();
-    const entry = { role: 'tutor', steps: [] };
     let last = null;
     for (;;) {
       while (!queue.length && !ended) await new Promise(ok => { wake = ok; });
       if (my !== turn) return;
-      const step = queue.shift();
+      const next = queue.shift(), step = next?.step;
       if (!step) break;
-      waiting('');
+      queue.slice(0, AHEAD).forEach(q => speakSoon(q));
       if (!entry.steps.length) l.history.push(entry);
       entry.steps.push(step);
       last = step;
-      await playStep(step, my);
+      await playStep(next, my);
       if (my !== turn) { keep(l); return; }
     }
     if (failure) throw failure;
@@ -172,7 +231,14 @@ async function replay() {
   playing = true; buttons();
   for (const h of lesson.history) {
     if (h.role === 'student') studentLine(h.text);
-    else for (const s of h.steps) { await playStep(s, my); if (my !== turn) return; }
+    else {
+      const queue = h.steps.map(ready);
+      for (let i = 0; i < queue.length; i++) {
+        speakSoon(queue[i]); speakSoon(queue[i + 1]);
+        await playStep(queue[i], my);
+        if (my !== turn) return;
+      }
+    }
   }
   playing = false; buttons();
 }
@@ -193,8 +259,8 @@ async function showStill() {
   for (const h of lesson.history) {
     if (h.role === 'student') { studentLine(h.text); continue; }
     for (const s of h.steps) {
-      if (s.board) { const b = await render(s.board); if (my !== turn) return; b.dataset.about = JSON.stringify(s.board).slice(0, 300); $('#board').append(b); }
-      last = s.say || last;
+      if (s.board) { const up = await draw(s.board); if (my !== turn) return; if (up.old) up.old.replaceWith(up.block); else $('#board').append(up.block); }
+      last = unmark(s.say ?? '') || last;
     }
   }
   $('#caption').textContent = last;
@@ -352,13 +418,15 @@ $('.menu').addEventListener('click', async e => {
       if (playing) setPaused(true);
       job = new AbortController();
       $('#job').hidden = false;
-      const narrated = prefs.voice === 'kokoro' && lesson.language === 'English';
-      if (!narrated) notice('This video has captions but no sound. For narration, choose the Natural voice first (English only).');
-      await loadVoice();
-      await saveVideo(steps, { name: fileName(lesson.topic, 'x').slice(0, -2), narrated: narrated && prefs.voice === 'kokoro', signal: job.signal, onProgress: t => { $('#job span').textContent = t; } });
+      const items = steps.map(ready), result = await saveVideo(items, {
+        name: fileName(lesson.topic, 'x').slice(0, -2), title: lesson.topic, tall: kind === 'tall', signal: job.signal,
+        speech: step => voice.prepare(step.say ?? '', { language: lesson.language, engine: prefs.voice }),
+        onProgress: t => { $('#job span').textContent = t; },
+      });
+      if (!result.narrated && prefs.voice !== 'off') notice('The video has captions, but some of it has no sound. The browser’s built-in voice cannot be recorded: choose the Teacher or On this device voice.');
     }
   } catch (err) { if (err.name !== 'AbortError') notice(err.message); }
-  finally { if (kind === 'video') { job = null; $('#job').hidden = true; } }
+  finally { if (kind === 'video' || kind === 'tall') { job = null; $('#job').hidden = true; } }
 });
 
 /* ---------- start screen ---------- */
@@ -469,5 +537,6 @@ async function route() {
 addEventListener('hashchange', route);
 addEventListener('popstate', () => { if (!location.hash) route(); });
 addEventListener('pagehide', () => voice.stop());
+voice.whenFallback(m => { const text = `${m} Using another voice for now.`; notice(text); setTimeout(() => { if ($('#notice').textContent === text) notice(''); }, 6000); });
 route();
 if (prefs.voice === 'kokoro') loadVoice();

@@ -19,7 +19,7 @@
 <header>
   <a class="brand" href="#/"><img src="/icon.svg" alt="" width="28" height="28">Personal Tutor</a>
   <div class="settings">
-    <label>Voice <select id="voice"><option value="browser">Built-in</option><option value="kokoro">Natural (English, 92 MB download)</option><option value="off">Off, captions only</option></select></label>
+    <label>Voice <select id="voice"><option value="teacher">Teacher (natural, any language)</option><option value="browser">Built-in</option><option value="kokoro">On this device (English, 92 MB download)</option><option value="off">Off, captions only</option></select></label>
     <label>Speed <select id="rate"><option>0.8</option><option selected>1</option><option>1.2</option><option>1.5</option></select></label>
   </div>
 </header>
@@ -63,7 +63,8 @@
     <details class="menu"><summary>Save or share</summary><div>
       <button data-save="png">Board as picture (PNG)</button>
       <button data-save="pdf">Board as PDF (print)</button>
-      <button data-save="video">Lesson as video</button>
+      <button data-save="video">Lesson as video (wide)</button>
+      <button data-save="tall">Lesson as video (tall, for phones)</button>
       <button data-save="json">Lesson file to share</button>
     </div></details>
     <button class="plain" id="replay">Replay</button>

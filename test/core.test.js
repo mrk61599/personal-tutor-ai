@@ -90,3 +90,36 @@ test('steps inside a wrapper arrive one by one', () => {
   assert.deepEqual(p.push('{ "steps": [ {"say":"a","board":{"type":"list","items":["x"]}}, {"say"').map(o => o.say), ['a']);
   assert.deepEqual(p.push(':"b"} ] }').map(o => o.say), ['b']);
 });
+
+test('drawing follows the marks in the speech', async () => {
+  const { schedule, unmark, pauses } = await import('../public/timing.js');
+  assert.equal(unmark('Draw the wall {1}, then the core {2} inside.'), 'Draw the wall, then the core inside.');
+  const p = schedule('{1}One two three. {3}Four five six.', 4, 10, []);
+  assert.equal(p[0].at, 0);
+  assert.ok(p[1].at > 0 && p[1].at < p[2].at && Math.abs(p[2].at - 5) < 0.6 && p[3].at > p[2].at && p[3].at < 10);
+  // A real pause at 6 to 7 seconds pulls the second sentence to 7.
+  assert.ok(Math.abs(schedule('{1}One two three. {2}Four five six.', 2, 10, [[6, 7]])[1].at - 7) < 0.4);
+  const a = new Float32Array(24000).fill(0.5); a.fill(0, 9600, 14400);
+  const q = pauses(a, 24000);
+  assert.equal(q.length, 1);
+  assert.ok(Math.abs(q[0][0] - 0.4) < 0.02 && Math.abs(q[0][1] - 0.6) < 0.02);
+});
+
+test('freehand paths cannot carry markup', () => {
+  const b = cleanStep({ board: { type: 'drawing', subject: 'x', parts: ['core', { name: 'wall', strokes: [{ d: 'M0 0 C1 2 3 4 5 6Z', color: 'red' }, { d: 'M0 0"><script>' }, { d: 'url(#x)' }], label: { x: 9999, y: 5 } }] } }).board;
+  assert.deepEqual(b.parts[0], { name: 'core', strokes: [] });
+  assert.equal(b.parts[1].strokes.length, 1);
+  assert.equal(b.parts[1].strokes[0].color, 'chalk');
+  assert.equal(b.parts[1].label.x, 600);
+  assert.equal(cleanStep({ say: 'x', board: { type: 'triangle', a: 1, b: 2, c: 9 } }).board, undefined);
+});
+
+test('ready pictures keep the order the tutor asked for, and hold only plain paths', async () => {
+  const { ART, fromSet } = await import('../public/art.js');
+  for (const k of Object.keys(ART)) for (const p of fromSet(k).parts) for (const s of p.strokes) assert.match(s.d, /^[Mm][\d\s.,+\-eMmLlHhVvCcSsQqTtAaZz]+$/, `${k}: ${p.name}`);
+  const b = cleanStep({ board: { type: 'drawing', ready: 'heart', parts: ['Left ventricle', 'aorta'] } }).board;
+  assert.deepEqual(b.parts.map(p => p.name), ['left ventricle', 'aorta']);
+  assert.equal(b.parts.flatMap(p => p.strokes).length, fromSet('heart').parts.flatMap(p => p.strokes).length);
+  assert.equal(cleanStep({ board: { type: 'drawing', subject: 'a volcano cross-section', parts: ['magma chamber', 'vent'] } }).board.ready, 'volcano');
+  assert.equal(cleanStep({ board: { type: 'drawing', subject: 'a steam engine', parts: ['boiler', 'piston'] } }).board.ready, undefined);
+});

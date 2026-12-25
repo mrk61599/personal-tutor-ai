@@ -3,14 +3,16 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chat, complete, config, LLMError, status } from './lib/llm.js';
-import { cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream } from './public/parse.js';
-import { coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
-import { courseSchema, recapSchema, turnSchema } from './lib/schema.js';
+import { artParts, cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream } from './public/parse.js';
+import { artPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
+import { artSchema, courseSchema, recapSchema, turnSchema } from './lib/schema.js';
+import { speech } from './lib/speech.js';
 import { fetchUrl, htmlToText, pickRelevant } from './lib/source.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json' };
-const VENDOR = { katex: 'katex/dist', pdfjs: 'pdfjs-dist/build', fflate: 'fflate/esm', kalam: '@fontsource/kalam', atkinson: '@fontsource/atkinson-hyperlegible', smiles: 'smiles-drawer/dist', d3array: 'd3-array/dist', d3geo: 'd3-geo/dist', topojson: 'topojson-client/dist', atlas: 'world-atlas' };
+const VENDOR = {
+  mp4: 'mp4-muxer/build', katex: 'katex/dist', pdfjs: 'pdfjs-dist/build', fflate: 'fflate/esm', kalam: '@fontsource/kalam', atkinson: '@fontsource/atkinson-hyperlegible', smiles: 'smiles-drawer/dist', d3array: 'd3-array/dist', d3geo: 'd3-geo/dist', topojson: 'topojson-client/dist', atlas: 'world-atlas' };
 const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 // The optional natural voice runs in one worker, and only that file may reach the model hosts.
 const VOICE_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src blob:";
@@ -72,6 +74,30 @@ const routes = {
       send({ error: e instanceof LLMError ? e.message : 'The lesson stream broke off.' });
     }
     res.end();
+  },
+  async '/api/draw'(b, res, cfg, signal) {
+    const want = cleanStep({ board: { type: 'drawing', subject: b.subject, parts: b.parts } })?.board;
+    if (!want) throw new BadRequest('Nothing to draw.');
+    const names = want.parts.map(p => p.name);
+    let art;
+    for (const model of [cfg.model, cfg.fallbacks?.[0]].filter(Boolean)) {
+      const raw = artParts(await complete({ ...cfg, model, local: '' }, artPrompt({ subject: want.subject, parts: names }), { signal, schema: artSchema }));
+      art = cleanStep({ board: { type: 'drawing', subject: want.subject, parts: raw } })?.board;
+      if (art?.parts.some(p => p.strokes.length)) break;
+    }
+    if (!art?.parts.some(p => p.strokes.length)) throw new LLMError('The drawing did not come out.');
+    // Keep the order the tutor's marks rely on.
+    json(res, 200, { ...art, parts: names.map((n, i) => art.parts.find(p => p.name.toLowerCase() === n.toLowerCase()) ?? { ...(art.parts[i] ?? { strokes: [] }), name: n }) });
+  },
+  async '/api/speech'(b, res, cfg, signal) {
+    const text = typeof b.text === 'string' ? b.text.trim().slice(0, 1200) : '';
+    if (!text) throw new BadRequest('Nothing to say.');
+    const pick = (v, d) => (typeof v === 'string' && /^[\w -]{1,30}$/.test(v) ? v : d);
+    const head = () => { if (!res.headersSent) res.writeHead(200, { 'content-type': 'audio/l16;rate=24000;channels=1', 'cache-control': 'no-store' }); };
+    const job = { text, voice: pick(b.voice, 'Kore'), signal };
+    if (!b.stream) { const all = await speech(cfg, job); head(); return res.end(all); }
+    try { await speech(cfg, { ...job, onSound: c => { head(); res.write(c); } }); res.end(); }
+    catch (e) { if (!res.headersSent) throw e; res.destroy(); } // cut off: the player must not take it for the whole line
   },
   async '/api/recap'(b, res, cfg, signal) {
     const l = readLesson(b, cfg);
