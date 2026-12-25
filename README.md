@@ -7,7 +7,7 @@ A free, open source tutor that talks you through a problem while it draws on a c
 You need [Node.js](https://nodejs.org) 20.12 or newer.
 
 ```sh
-git clone <this repo>
+git clone https://github.com/mrk61599/personal-tutor-ai.git
 cd personal-tutor-ai
 npm install
 npm start
