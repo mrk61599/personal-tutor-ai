@@ -34,6 +34,8 @@ export function rich(text, target = el('span')) {
       if (!w) continue;
       const power = /^([(]?)([\w().+-]*\w?\^[\w{}().+-]+?)([,.;:)]?)$/.exec(w); // a bare x^2 the model forgot to mark as math
       if (power && !w.includes('$')) { target.append(power[1], math(power[2], false), power[3]); continue; }
+      const named = /^([(]?)([A-Za-z])(?:_\{?([A-Za-z]+|\d+)\}?|(?<=[IRVQCFEPTxyv])(\d))([,.;:)]*)$/.exec(w); // I1 or R_total: a symbol with an index, unreadable by hand
+      if (named) { target.append(named[1] ? el('span', 'ink', named[1]) : '', math(`${named[2]}_{${/^[a-z]{2,}$/i.test(named[3] ?? '') ? `\\text{${named[3]}}` : named[3] ?? named[4]}}`, false), named[5] ? el('span', 'ink', named[5]) : ''); continue; }
       target.append(/^\s+$/.test(w) ? ' ' : el('span', 'ink', w.replace(/\*\*/g, '')));
     }
   }
@@ -123,10 +125,13 @@ function graph(b) {
 function diagram(b) {
   const nodes = b.nodes.map(n => { const lines = wrap(n.label, 16); return { ...n, lines, w: Math.max(70, Math.max(...lines.map(l => l.length)) * 9.5 + 26), h: lines.length * 18 + 22 }; });
   let W = 640, H;
+  // A row only suits a plain chain. Anything that branches is laid out in levels, or its arrows would cross the boxes.
+  const order = new Map(nodes.map((n, i) => [n.id, i]));
+  const branches = b.layout === 'flow' && b.edges.some(e => Math.abs(order.get(e.to) - order.get(e.from)) > 1);
   if (b.layout === 'cycle') {
     H = Math.max(300, nodes.length * 62);
     nodes.forEach((n, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / nodes.length; n.x = W / 2 + Math.cos(a) * (W / 2 - 100); n.y = H / 2 + Math.sin(a) * (H / 2 - 40); });
-  } else if (b.layout === 'tree') {
+  } else if (b.layout === 'tree' || branches) {
     const depth = new Map(), targets = new Set(b.edges.map(e => e.to));
     const queue = nodes.filter(n => !targets.has(n.id)).map(n => n.id);
     if (!queue.length) queue.push(nodes[0].id);
@@ -336,13 +341,101 @@ function punnett(b) {
   return box;
 }
 
+// Numbers as things you can see.
+const brick = (x, y, w, h, color) => svg('rect', { x, y, width: w, height: h, class: `ink f-${color}`, 'fill-opacity': 0.85 });
+
+// 3/10 is a bar cut into ten pieces with three coloured in, and a round one next to it when it stands alone.
+function fraction(b) {
+  const items = b.items, one = items.length === 1, row = one ? 190 : 92, s = canvas(640, items.length * row, items.map(f => `${f.n} of ${f.d} equal parts`).join(', '));
+  items.forEach((f, i) => {
+    const color = COLORS[i % 4], wholes = Math.max(1, Math.ceil(f.n / f.d)), x0 = one ? 210 : 110, W = 410, gap = 10, w = (W - gap * (wholes - 1)) / wholes, y = i * row + (one ? 66 : 18), h = 56, c = w / f.d;
+    const round = one && wholes === 1, cx = 100, cy = 94, r = 74, at = k => { const a = -Math.PI / 2 + k / f.d * 2 * Math.PI; return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; };
+    inPart(s, g => {
+      for (let q = 0; q < wholes; q++) { const x = x0 + q * (w + gap); g.append(stroke('path', { d: `M${x} ${y}h${w}v${h}h${-w}Z` })); for (let k = 1; k < f.d; k++) g.append(stroke('path', { d: `M${x + k * c} ${y}v${h}` })); }
+      if (round) { g.append(stroke('circle', { cx, cy, r })); if (f.d > 1) for (let k = 0; k < f.d; k++) g.append(stroke('path', { d: `M${cx} ${cy}L${at(k)}` })); }
+    });
+    inPart(s, g => {
+      for (let k = 0; k < f.n; k++) { const q = Math.floor(k / f.d); g.append(brick(x0 + q * (w + gap) + (k % f.d) * c + 2, y + 2, Math.max(1, c - 4), h - 4, color)); }
+      if (round) g.append(f.n === f.d ? svg('circle', { cx, cy, r: r - 2, class: `ink f-${color}`, 'fill-opacity': 0.85 }) : svg('path', { d: `M${cx} ${cy}L${at(0)}A${r} ${r} 0 ${f.n / f.d > 0.5 ? 1 : 0} 1 ${at(f.n)}Z`, class: `ink f-${color}`, 'fill-opacity': 0.85 }));
+      const text = f.label || `${f.n} out of ${f.d} equal parts`;
+      if (one) g.append(label(x0 + W / 2, y + h + 26, text, { color, size: 18 }));
+      else g.append(label(98, y + h / 2, `${f.n}/${f.d}`, { anchor: 'end', color, size: 22 }), label(530, y + h / 2, f.label, { anchor: 'start', color, size: 15 }));
+    });
+  });
+  return s;
+}
+
+function numberline(b) {
+  const s = canvas(640, 190, `Number line from ${b.from} to ${b.to}`), X = v => 40 + (v - b.from) / (b.to - b.from) * 560, y = 130, step = b.to - b.from <= 20 && Number.isInteger(b.from) ? 1 : niceStep(b.to - b.from);
+  inPart(s, g => {
+    arrow(g, 20, y, 625, y);
+    for (let v = Math.ceil(b.from / step) * step; v <= b.to + 1e-9; v += step) g.append(stroke('path', { d: `M${X(v)} ${y - 7}v14` }), label(X(v), y + 24, pretty(Number(v.toFixed(9))), { size: 14, color: 'dim' }));
+  });
+  b.jumps.forEach((j, i) => inPart(s, g => {
+    const p = X(j.from), q = X(j.to), top = y - Math.min(90, 26 + Math.abs(q - p) * 0.35), c = COLORS[(i + 1) % 4], d = Math.sign(q - p) || 1;
+    g.append(stroke('path', { d: `M${p} ${y - 8}Q${(p + q) / 2} ${2 * top - y + 8} ${q} ${y - 8}` }, c), stroke('path', { d: `M${q - 10 * d} ${y - 14}L${q} ${y - 8}L${q - 2 * d} ${y - 20}` }, c), label((p + q) / 2, top - 12, j.label || `${j.to >= j.from ? '+' : '−'}${pretty(Math.abs(j.to - j.from))}`, { color: c }));
+  }));
+  b.points.forEach(p => inPart(s, g => { g.append(svg('circle', { cx: X(p.x), cy: y, r: 8, class: 'ink dot' })); if (p.label) g.append(label(X(p.x), y + 46, p.label, { color: 'pink' })); }));
+  return s;
+}
+
+// a + b, a - b, a × b and a ÷ b with dots.
+function count({ a, op, b, what }) {
+  const kind = { '+': 'plus', '-': 'minus', '*': 'times', '/': 'shared by' }[op], dot = (g, x, y, c, r = 11) => g.append(svg('circle', { cx: x, cy: y, r, class: `ink f-${c}`, 'fill-opacity': 0.9 }));
+  if (op === '*' || op === '/') {
+    // Groups in a row: b groups of a / b, or a rows of b.
+    const groups = op === '/' ? b : a, each = op === '/' ? a / b : b, across = Math.min(groups, 5), cols = Math.ceil(Math.sqrt(each)), size = Math.max(74, cols * 27 + 18), tall = Math.max(1, Math.ceil(each / cols)) * 27 + 18, lines = Math.ceil(groups / across);
+    const W = Math.max(420, across * (size + 16) + 16), s = canvas(W, lines * (tall + 34) + 40, `${a} ${kind} ${b}`), left = (W - across * (size + 16) + 16) / 2;
+    for (let k = 0; k < groups; k++) inPart(s, g => {
+      const x = left + (k % across) * (size + 16), y = 8 + Math.floor(k / across) * (tall + 34);
+      g.append(stroke('path', { d: `M${x} ${y}h${size}v${tall}h${-size}Z` }));
+      for (let i = 0; i < each; i++) dot(g, x + size / 2 + (i % cols - (cols - 1) / 2) * 27, y + 22 + Math.floor(i / cols) * 27, COLORS[k % 4]);
+      g.append(label(x + size / 2, y + tall + 14, pretty(each), { size: 15, color: COLORS[k % 4] === 'chalk' ? 'dim' : COLORS[k % 4] }));
+    });
+    s.append(label(W / 2, lines * (tall + 34) + 26, op === '/' ? `${a}${what ? ` ${what}` : ''} in ${b} equal groups: ${pretty(each)} in each` : `${a} groups of ${b}${what ? ` ${what}` : ''}: ${a * b} in all`, { size: 17 }));
+    return s;
+  }
+  const all = op === '+' ? a + b : a, s = canvas(620, Math.ceil(all / 10) * 34 + 50, `${a} ${kind} ${b}`), left = 310 - (Math.min(10, all) - 1) * 17;
+  const spot = i => [left + (i % 10) * 34, 22 + Math.floor(i / 10) * 34], first = op === '+' ? a : a - b;
+  inPart(s, g => { for (let i = 0; i < (op === '+' ? a : all); i++) dot(g, ...spot(i), 'yellow'); });
+  inPart(s, g => { for (let i = first; i < all; i++) { const [x, y] = spot(i); if (op === '+') dot(g, x, y, 'blue'); else g.append(stroke('path', { d: `M${x - 13} ${y - 13}L${x + 13} ${y + 13}M${x + 13} ${y - 13}L${x - 13} ${y + 13}` }, 'pink')); } });
+  s.append(label(310, Math.ceil(all / 10) * 34 + 28, op === '+' ? `${a} and ${b} more make ${a + b}` : `${a} take away ${b} leaves ${a - b}`, { size: 17 }));
+  return s;
+}
+
+// An equation as a pair of scales: what is done to one side is done to the other.
+function balance(b) {
+  const s = canvas(640, 250, `Scales: ${b.left.join(' + ')} on the left, ${b.right.join(' + ')} on the right`);
+  inPart(s, g => g.append(stroke('path', { d: 'M320 100L292 232L348 232ZM110 100L530 100' }), svg('circle', { cx: 320, cy: 100, r: 7, class: 'ink dot' })));
+  [[b.left, 150], [b.right, 490]].forEach(([side, cx]) => inPart(s, g => {
+    g.append(stroke('path', { d: `M${cx - 120} 100L${cx + 120} 100` }, 'blue'));
+    const per = side.length > 4 ? Math.ceil(side.length / 2) : side.length, w = Math.min(58, 230 / per - 4);
+    side.forEach((t, i) => { const line = Math.floor(i / per), n = Math.min(per, side.length - line * per), x = cx + (i % per - (n - 1) / 2) * (w + 4) - w / 2, y = 60 - line * 44, letter = /[a-z]/i.test(t); g.append(brick(x, y, w, 38, letter ? 'yellow' : 'green'), svg('text', { x: x + w / 2, y: y + 20, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 19, class: 'ink on-block' }, t)); });
+  }));
+  s.append(label(150, 128, b.left.join(' + '), { color: 'blue' }), label(490, 128, b.right.join(' + '), { color: 'blue' }));
+  return s;
+}
+
+// A small sum is shown with things to count, or with a cut-up bar.
+function sumPicture(expr) {
+  const m = /^\s*\(?\s*(\d+)\s*([-+*/×÷])\s*(\d+)\s*\)?\s*$/.exec(expr);
+  if (!m) return null;
+  const a = Number(m[1]), b = Number(m[3]), op = { '×': '*', '÷': '/' }[m[2]] ?? m[2];
+  if (!a || !b) return null;
+  if (op === '/') return a % b === 0 && b > 1 && b <= 10 && a <= 60 ? count({ a, op, b }) : b <= 20 && a <= b * 3 && a % b ? fraction({ items: [{ n: a, d: b, label: '' }] }) : null;
+  if (op === '*') return a > 1 && b > 1 && a <= 10 && a * b <= 60 ? count({ a, op, b }) : null;
+  return a + b <= 40 && (op === '+' || a >= b) ? count({ a, op, b }) : null;
+}
+
 function calc(b) {
   const p = el('p', 'calc');
   let out;
+  const seen = sumPicture(b.expr);
   try { out = pretty(evaluate(b.expr)); } catch { out = null; }
-  if (b.label) p.append(el('span', 'ink', `${b.label}:`), ' ');
+  if (b.label) p.append(rich(`${b.label}:`), ' ');
   p.append(el('span', 'ink', b.expr.replace(/\*/g, ' × ')));
   if (out) p.append(el('span', 'ink', ' = '), el('span', 'ink result', `${out}${b.unit ? ' ' + b.unit : ''}`));
+  if (seen) { const box = el('div'); box.append(seen, p); return box; }
   return p;
 }
 
@@ -425,12 +518,16 @@ const draw = {
   key: b => rich(b.text, el('p', 'key')),
   math: b => { const d = el('div', 'maths'); b.lines.forEach(l => d.append(math(l, true))); return d; },
   list: b => { const u = el('ul'); b.items.forEach(i => u.append(rich(i, el('li')))); return u; },
-  drawing, atom, wave, projectile, incline, triangle, table, graph, diagram, sketch, calc, chart, molecule, punnett, timeline, map,
+  drawing, atom, wave, projectile, incline, triangle, table, graph, diagram, sketch, calc, chart, molecule, punnett, timeline, map, fraction, numberline, count, balance,
 };
 
 export async function render(board) {
   const block = el('section', `block b-${board.type}`);
-  try { block.append(await draw[board.type](board)); }
+  try {
+    if (board.seen) block.append(fraction({ items: board.seen })); // fractions in a note are shown, not only written
+    block.append(await draw[board.type](board));
+    if (board.note) block.append(rich(board.note, el('p', 'under')));
+  }
   catch (e) { console.error(e); block.append(el('p', 'warn', 'This drawing could not be made.')); }
   return block;
 }

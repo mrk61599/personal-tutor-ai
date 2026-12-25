@@ -4,7 +4,7 @@ A free, open source tutor that talks you through a problem while it draws on a c
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Node.js](https://nodejs.org) 22.19 or newer.
 
 ```sh
 git clone https://github.com/mrk61599/personal-tutor-ai.git
@@ -25,7 +25,7 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
 
 ## What it does
 
-- **Explain it, Homework, Exam, Course.** Homework mode gives hints and is told to hold back the answer. Course plans a series of lessons.
+- **Explain it, Homework, Exam, Course.** Explain it is a full lecture that keeps going until the subject or your material is covered; cut in whenever you like. Homework mode gives hints and is told to hold back the answer. Course plans a series of lessons.
 - **Draws in time with the voice.** The speech is the clock: each part of a picture appears as it is mentioned, and the tutor goes back to a picture to trace and label more of it.
 - **Works the problem out.** The tutor writes itself a worked solution, the usual mistakes and a teaching order. Homework and exams wait for it; other lessons start at once and use it from the second turn.
 - **Uses your material:** photos, PDFs, `.pptx`, `.docx`, text files and web links. Photos need a model that can see images.
@@ -33,7 +33,7 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
 
   | Subject | On the board |
   |---|---|
-  | Maths | typeset formulas, plotted functions, worked arithmetic |
+  | Maths | fractions as cut-up bars and circles, sums as dots, number lines, equations as scales, plotted functions, typeset formulas |
   | Physics | atoms, waves, projectiles, ramps with forces, circuits, lenses |
   | Chemistry | molecule structures |
   | Biology | heart, lungs, eye, nerve cell, animal and plant cells, DNA, photosynthesis, Punnett squares |
@@ -41,7 +41,7 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
   | History, geography | timelines, maps with present-day borders |
   | Economics, statistics | bar charts, tables |
 
-  Fourteen pictures were drawn for this project (`public/art.js`). For other subjects the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
+  Sixteen pictures were drawn for this project (`public/art.js`). For other subjects the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
 - **Voice in and out**, in 16 languages. **Teacher** is a natural voice that needs a Gemini key. **On this device** is a good English voice after one 92 MB download. **Built-in** is whatever your browser has.
 - **Recap, quiz and flashcards** after each lesson, and full replay.
 - **Export** as PNG, PDF, video or a lesson file others can open. Video is Full HD, wide or tall, with captions and the Teacher or On this device voice.
@@ -69,6 +69,7 @@ No build step.
 | `server.js` | web server and the API routes |
 | `lib/prompts.js`, `lib/schema.js` | how the tutor teaches, and the lesson format |
 | `lib/llm.js` | talks to Ollama or an OpenAI-compatible API |
+| `lib/net.js` | outgoing requests, kept on HTTP/1.1 because cancelled HTTP/2 requests can hang Node 26 |
 | `lib/speech.js` | the Teacher voice, with fallbacks |
 | `lib/source.js` | fetches links safely, picks the relevant parts of long material |
 | `public/board.js` | draws every kind of board step |
@@ -82,6 +83,6 @@ To add a kind of drawing, touch four places: a cleaner in `parse.js`, a renderer
 
 ## Credits
 
-[KaTeX](https://katex.org), [PDF.js](https://mozilla.github.io/pdf.js/), [fflate](https://github.com/101arrowz/fflate), [SmilesDrawer](https://github.com/reymond-group/smilesDrawer), [d3-geo](https://github.com/d3/d3-geo), [TopoJSON](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (map data from Natural Earth), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [Kokoro](https://github.com/hexgrad/kokoro), and the Kalam and Atkinson Hyperlegible fonts.
+[KaTeX](https://katex.org), [PDF.js](https://mozilla.github.io/pdf.js/), [fflate](https://github.com/101arrowz/fflate), [SmilesDrawer](https://github.com/reymond-group/smilesDrawer), [d3-geo](https://github.com/d3/d3-geo), [TopoJSON](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (map data from Natural Earth), [undici](https://github.com/nodejs/undici), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [Kokoro](https://github.com/hexgrad/kokoro), and the Kalam and Atkinson Hyperlegible fonts.
 
 An independent project, not affiliated with any commercial tutoring service. [MIT licence](LICENSE).

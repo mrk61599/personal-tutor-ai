@@ -174,3 +174,4 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
 .board .maths .math { width: fit-content; margin-inline: auto; }
 .only-base .ink, .only-base .ink *, .only-base .stroke, .only-ink * { visibility: hidden; }
 .only-ink .ink:not(.wash), .only-ink .ink:not(.wash) * { visibility: visible; }
+.board .under { text-align: center; margin: 8px auto 0; font-size: 1.15em; } .on-block { fill: #14212b; }

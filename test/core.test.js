@@ -123,3 +123,36 @@ test('ready pictures keep the order the tutor asked for, and hold only plain pat
   assert.equal(cleanStep({ board: { type: 'drawing', subject: 'a volcano cross-section', parts: ['magma chamber', 'vent'] } }).board.ready, 'volcano');
   assert.equal(cleanStep({ board: { type: 'drawing', subject: 'a steam engine', parts: ['boiler', 'piston'] } }).board.ready, undefined);
 });
+
+test('Explain it is a lecture; homework stops to ask', async () => {
+  const { turnPrompt } = await import('../lib/prompts.js');
+  const make = (mode, titled) => turnPrompt({ mode, topic: 'x', level: 'y', language: 'English', notes: '', source: '', history: [], titled })[0].content;
+  assert.match(make('topic'), /keeps going by itself/);
+  assert.doesNotMatch(make('topic'), /stop with a real question/);
+  assert.match(make('homework'), /stop with a real question/);
+  assert.match(make('topic', false), /no title is on the board yet/);
+});
+
+test('a note with bare LaTeX gets its dollar signs', () => {
+  assert.equal(cleanStep({ board: { type: 'text', text: 'Efficiency = \\frac{a}{b}' } }).board.text, 'Efficiency = $\\frac{a}{b}$');
+  assert.equal(cleanStep({ board: { type: 'text', text: 'Plain $x$ note' } }).board.text, 'Plain $x$ note');
+});
+
+test('LaTeX never reaches the voice or plain labels', () => {
+  assert.equal(cleanStep({ say: 'Current is $I = Q / t$, in amperes.' }).say, 'Current is I equals Q over t, in amperes.');
+  assert.equal(cleanStep({ say: 'Now {1} it is \\frac{a}{b} of 6 \\Omega.' }).say, 'Now {1} it is a over b of 6 ohms.');
+  assert.equal(cleanStep({ say: 'Nothing to change {1} here.' }).say, 'Nothing to change {1} here.');
+  assert.equal(cleanStep({ board: { type: 'calc', expr: '4+2', unit: '\\Omega' } }).board.unit, 'Ω');
+  assert.equal(cleanStep({ board: { type: 'key', text: 'V = \\mathcal{E} - Ir accounts for energy lost.' } }).board.text, 'V = $\\mathcal{E}$ - Ir accounts for energy lost.');
+});
+
+test('numbers become pictures', () => {
+  const seen = b => cleanStep({ board: b }).board.seen?.map(f => `${f.n}/${f.d}`);
+  assert.deepEqual(seen({ type: 'text', text: 'One slice is 1/10' }), ['1/10']);
+  assert.deepEqual(seen({ type: 'math', lines: ['\\frac{1}{2} + \\frac{1}{4}'] }), ['1/2', '1/4']);
+  assert.equal(seen({ type: 'text', text: 'On 12/10/2020, at 60 km/h, x1/2' }), undefined);
+  assert.equal(cleanStep({ say: 'x', board: { type: 'count', a: 10, op: '/', b: 3 } }).board, undefined);
+  assert.equal(cleanStep({ board: { type: 'count', a: 12, op: '÷', b: 3 } }).board.op, '/');
+  assert.deepEqual(cleanStep({ board: { type: 'balance', left: ['x', 3], right: ['7'] } }).board.left, ['x', '3']);
+  assert.equal(cleanStep({ board: { type: 'fraction', items: [{ n: 1, d: 10 }], note: '\\frac{1}{10}' } }).board.note, '$\\frac{1}{10}$');
+});

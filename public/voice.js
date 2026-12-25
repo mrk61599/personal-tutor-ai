@@ -11,7 +11,7 @@ export const sentences = text => text.match(/[^.!?。！？।]+(?:[.!?。！？
 export const spoken = text => text.replace(/\\[a-z]+/gi, ' ').replace(/[$*_`{}\\]/g, '').replace(/\s+/g, ' ').trim();
 export const seconds = (text, rate = 1) => {
   const wide = (text.match(/[\u3000-\u9fff\uac00-\ud7af]/g) ?? []).length;
-  return Math.max(0.8, (text.length - wide) / 14 + wide / 4.5) / rate;
+  return Math.max(0.8, (text.length - wide) / 12 + wide / 4) / rate;
 };
 
 let ctx;
@@ -85,25 +85,29 @@ const fromPcm = bytes => {
   return buffer;
 };
 
-let pace = 12; // characters a second, learned from the clips so far
+let pace = 10.5; // characters a second, learned from the clips so far
 
 // The clip is handed over at the first sound and goes on arriving, even while it plays. `whole` settles when all of it is here.
 async function teacher(text, language) {
-  const id = `3|${language}|${text}`;
+  const id = `4|${language}|${text}`; // the number changes when the way of speaking does
   const saved = await Promise.race([store.get('voice', id), new Promise(ok => setTimeout(ok, 400))]).catch(() => null);
-  if (saved) return fromBlob(saved.blob);
+  if (saved) try { return await fromBlob(saved.blob); } catch { /* unreadable: make it again */ }
   const { signal } = wanted;
   if (Date.now() < restUntil) throw new Error('resting');
   await slot();
   let handed = false;
   try {
     signal.throwIfAborted();
-    const res = await fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, stream: true }), signal });
+    const late = new AbortController(), lateTimer = setTimeout(() => late.abort(new Error('The voice took too long.')), 12_000);
+    const res = await fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, stream: true }), signal: AbortSignal.any([signal, late.signal]) });
+    clearTimeout(lateTimer);
     if (!res.ok) { restUntil = Date.now() + 15_000; throw new Error((await res.json().catch(() => ({}))).error ?? 'The voice did not answer.'); }
     const reader = res.body.getReader(), clip = { kind: 'stream', duration: text.length / pace + 0.4, quiet: [], chunks: [], ended: false };
     let odd = null;
+    // Whatever goes wrong on the way, the lesson never waits long for a voice.
+    const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => { reader.cancel().catch(() => {}); no(new Error('The voice took too long.')); }, ms); })]).finally(() => clearTimeout(t)); };
     const read = async () => {
-      const { value, done } = await reader.read();
+      const { value, done } = await within(reader.read(), 8000);
       if (done) return false;
       let b = odd ? new Uint8Array([...odd, ...value]) : value; // samples are two bytes: never split one
       odd = b.length % 2 ? b.slice(-1) : null; if (odd) b = b.slice(0, -1);

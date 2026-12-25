@@ -105,6 +105,21 @@ export const ART = {
     ['A pairs with T', [[rungs(0), 'yellow']], [540, 120, 443, 236]],
     ['G pairs with C', [[rungs(1), 'green']], [540, 290, 428, 238]],
   ]],
+  'series circuit': ['two resistors in series with a battery', [
+    ['battery', [['M172 182L228 182M184 196L216 196M172 210L228 210M184 224L216 224', 'yellow'], ['M150 176h12M156 170v12M150 230h12', 'chalk']], [60, 204, 180, 204]],
+    ['wires', [['M200 182L200 80L260 80M340 80L420 80L420 160M420 240L420 320L200 320L200 224', 'chalk']], [60, 320, 204, 308]],
+    ['first resistor', [['M260 80L267 64L279 96L291 64L303 96L315 64L327 96L334 80L340 80', 'pink']], [540, 50, 322, 66]],
+    ['second resistor', [['M420 160L436 167L404 179L436 191L404 203L436 215L404 227L420 234L420 240', 'green']], [540, 200, 432, 198]],
+    ['current', [[arrow(218, 100, 252, 100) + arrow(350, 100, 390, 100) + arrow(400, 256, 400, 296) + arrow(330, 302, 250, 302) + arrow(218, 286, 218, 246), 'blue']], [540, 290, 404, 282]],
+  ]],
+  'parallel circuit': ['two resistors in parallel with a battery', [
+    ['battery', [['M172 182L228 182M184 196L216 196M172 210L228 210M184 224L216 224', 'yellow'], ['M150 176h12M156 170v12M150 230h12', 'chalk']], [60, 204, 180, 204]],
+    ['wires', [['M200 182L200 80L430 80L430 160M310 80L310 160M310 240L310 320M430 240L430 320L200 320L200 224', 'chalk']], [60, 320, 204, 308]],
+    ['junctions', [[circle(310, 80, 5) + circle(310, 320, 5), 'yellow', true]], [60, 50, 304, 77]],
+    ['first resistor', [['M310 160L326 167L294 179L326 191L294 203L326 215L294 227L310 234L310 240', 'pink']], [540, 130, 322, 180]],
+    ['second resistor', [['M430 160L446 167L414 179L446 191L414 203L446 215L414 227L430 234L430 240', 'green']], [540, 210, 442, 200]],
+    ['current', [[arrow(226, 100, 280, 100) + arrow(290, 102, 290, 146) + arrow(410, 102, 410, 146) + arrow(290, 256, 290, 298) + arrow(410, 256, 410, 298) + arrow(276, 302, 226, 302), 'blue']], [540, 290, 412, 282]],
+  ]],
   circuit: ['simple electric circuit', [
     ['battery', [['M172 182L228 182M184 196L216 196M172 210L228 210M184 224L216 224', 'yellow'], ['M150 176h12M156 170v12M150 230h12', 'chalk']], [60, 204, 180, 204]],
     ['wires', [['M200 182L200 80L268 80M332 80L420 80L420 160M420 240L420 320L200 320L200 224', 'chalk']], [60, 320, 204, 308]],
@@ -152,7 +167,7 @@ export function fromSet(name, wanted = []) {
   const key = Object.keys(ART).find(k => plain(k) === plain(name ?? ''));
   if (!key) return null;
   const [subject, all] = ART[key], picked = [];
-  for (const w of wanted) { const hit = all.find(p => plain(p[0]) === plain(w)) ?? all.find(p => same(p[0], w)); if (hit && !picked.includes(hit)) picked.push(hit); }
+  for (const name of wanted) { const w = name.replace(/^(?:resistor |r_?)([12])$/i, (_, n) => (n === '1' ? 'first resistor' : 'second resistor')), hit = all.find(p => plain(p[0]) === plain(w)) ?? all.find(p => same(p[0], w)); if (hit && !picked.includes(hit)) picked.push(hit); }
   const shown = picked.length ? picked : all, rest = all.filter(p => !shown.includes(p));
   const strokes = p => p[1].map(([d, color, fill = false]) => ({ d, color, fill }));
   return {

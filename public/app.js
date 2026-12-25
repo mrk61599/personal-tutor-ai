@@ -25,9 +25,13 @@ async function post(url, body, signal) {
   let res;
   try { res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal }); }
   catch (e) { if (e.name === 'AbortError') throw e; throw new Error('The tutor server is not running. Start it with: npm start'); }
+  if (version && res.headers.get('x-app-version') !== version) notice('The app has been updated. Refresh this page to use the new version.');
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'Something went wrong.');
   return url === '/api/turn' ? res : res.json();
 }
+const version = document.querySelector('meta[name=app-version]')?.content;
+const GO = 'Please go on.'; // sent when the student only listens; never shown on the board
+const nameOf = l => l.title ?? l.topic;
 const payload = l => ({ topic: l.topic, mode: l.mode, level: l.level, language: l.language, notes: l.notes, source: l.source, images: l.images, history: l.history });
 async function keep(l = lesson) {
   if (l.sample) return;
@@ -57,7 +61,7 @@ function setPaused(v) {
   paused = v;
   $('#pause').textContent = v ? 'Resume' : 'Pause';
   $('#board').classList.toggle('paused', v);
-  if (v) voice.pause(); else { voice.resume(); const r = resume; resume = null; r?.(); }
+  if (v) voice.pause(); else { if (playing) tabs.postMessage('speaking'); voice.resume(); const r = resume; resume = null; r?.(); }
 }
 function halt() {
   turn++;
@@ -156,70 +160,107 @@ async function* readSteps(res) {
   }
 }
 
-// One turn of the tutor: ask the model, and play each step while later ones are still being written.
+// Only one tab speaks: starting here pauses the lesson in any other tab.
+const tabs = new BroadcastChannel('personal-tutor');
+tabs.onmessage = () => { if (playing && !paused) setPaused(true); };
+
+// A moment to take things in: short after each step, longer before a new idea.
+const BREATH = 800, NEW_IDEA = 1800;
+async function breathe(ms, my) {
+  for (let left = ms / Number(prefs.rate); left > 0 && my === turn; left -= 50) { await gate(); await new Promise(ok => setTimeout(ok, 50)); }
+}
+
+const MOST_TURNS = 16; // a lecture ends here even if the tutor would go on
+// Models like to stop early. A lecture has at least this many parts, and more when detail or study material is involved.
+const leastTurns = l => (/detail|thorough|in depth|everything|full|whole|chapter|step by step/i.test(l.topic) ? 6 : l.source || l.images?.length ? 4 : 3);
+
+// The tutor teaches: each step plays while later ones are still being written.
+// "Explain it" is a lecture, so the next part is asked for before the current one runs out.
 async function tutorTurn() {
   halt();
-  const my = turn, l = lesson;
+  const my = turn, l = lesson, lecture = l.mode === 'topic';
   playing = true; buttons();
+  tabs.postMessage('speaking');
   request = new AbortController();
   const { signal } = request;
   $('#caption').textContent = '';
+  const queue = [], told = [...l.history]; // told: everything the tutor has written, played or not
+  let ended = false, failure = null, wake = null, finished = false, turns = 0, thinking = null, early = false;
+  // Homework and exams are worked out first. Lectures start at once, and the notes help from the second part on.
+  const think = () => (l.notes ? null : (thinking ??= post('/api/notes', payload(l), signal).then(r => { l.notes = r.notes; return keep(l); })));
+
+  // Asks for one part of the lesson and fills the queue with its steps.
+  const write = async titled => {
+    ended = false; turns++;
+    const entry = { role: 'tutor', steps: [] }, all = [];
+    try {
+      const res = await post('/api/turn', { ...payload(l), history: told, titled }, signal);
+      for await (const s of readSteps(res)) {
+        if (s.error) throw new Error(s.error);
+        if (s.board?.type === 'title') {
+          if (!titled && !all.length) { l.title = s.board.text; if (my === turn) $('#lesson-title').textContent = l.title; }
+          else { delete s.board; if (!s.say) continue; } // a title is up already
+        }
+        all.push(s);
+        queue.push({ ...ready(s), entry });
+        queue.slice(0, AHEAD).forEach(speakSoon); wake?.();
+      }
+      // Small models flag every step; only the last one can be the question or the end.
+      all.slice(0, -1).forEach(s => { delete s.ask; delete s.done; });
+      const asked = l.history.some(h => h.role === 'student' && h.text !== GO); // a question mid-lesson needs no minimum
+      if (lecture) all.forEach(s => { delete s.ask; });
+      if (lecture && !asked && turns < leastTurns(l)) all.forEach(s => { if (s.done) { delete s.done; early = true; } });
+      finished = !lecture || !all.length || !!all.at(-1).done || turns >= MOST_TURNS;
+      told.push({ role: 'tutor', steps: all });
+    } catch (e) { failure = e; }
+    ended = true; wake?.();
+  };
+  const goOn = async () => { ended = false; told.push({ role: 'student', text: early ? `${GO} You ended too early: teach the parts of the subject and material you have not taught yet, in more depth, with worked examples. Do not sum up again.` : GO }); early = false; await think()?.catch(() => {}); if (my === turn) await write(true); };
+
   try {
-    // Homework and exams are worked out first. Other lessons start at once, and the notes arrive in the background.
-    const think = () => (l.notes ? null : post('/api/notes', payload(l), signal).then(r => { l.notes = r.notes; return keep(l); }));
-    if (!l.notes && l.mode !== 'topic') {
+    if (!l.notes && !lecture) {
       waiting('Working it through first…');
       await think();
       if (my !== turn) return;
     }
-    const asked = post('/api/turn', payload(l), signal);
-    asked.catch(() => {});
-    const entry = { role: 'tutor', steps: [] };
-    // The title goes up at once, while the tutor is still thinking.
-    if (!l.history.length) {
+    // The title goes up at once, while the tutor is still thinking. With study material, the tutor reads it and names the subject.
+    const first = !l.history.length, titled = !first || !(l.source || l.images?.length);
+    const opening = { role: 'tutor', steps: [] };
+    write(titled).then(() => { if (!failure) think()?.catch(() => {}); });
+    if (first && titled) {
       const text = l.topic.length > 70 ? `${l.topic.slice(0, 70).replace(/\s+\S*$/, '')}…` : l.topic, title = { say: '', board: { type: 'title', text } };
-      entry.steps.push(title); l.history.push(entry);
+      opening.steps.push(title); l.history.push(opening);
       await playStep(ready(title), my);
       if (my !== turn) return;
     }
-    waiting('Picking up the chalk…');
-    const res = await asked;
-    if (my !== turn) return;
-    const queue = [];
-    let ended = false, wake = null, failure = null;
-    (async () => {
-      try { for await (const s of readSteps(res)) {
-        if (s.error) throw new Error(s.error);
-        if (s.board?.type === 'title' && l.history[0] === entry) { delete s.board; if (!s.say) continue; } // it is up already
-        queue.push(ready(s)); queue.slice(0, AHEAD).forEach(q => speakSoon(q)); wake?.(); } }
-      catch (e) { failure = e; }
-      ended = true; wake?.();
-      if (!failure) think()?.catch(() => {});
-    })();
+    waiting(titled ? 'Picking up the chalk…' : 'Reading your material…');
     let last = null;
     for (;;) {
+      if (ended && !failure && !finished && queue.length <= 2) goOn();
       while (!queue.length && !ended) await new Promise(ok => { wake = ok; });
       if (my !== turn) return;
-      const next = queue.shift(), step = next?.step;
-      if (!step) break;
-      queue.slice(0, AHEAD).forEach(q => speakSoon(q));
-      if (!entry.steps.length) l.history.push(entry);
-      entry.steps.push(step);
-      last = step;
+      const next = queue.shift();
+      if (!next) { if (finished || failure) break; continue; }
+      queue.slice(0, AHEAD).forEach(speakSoon);
+      if (!l.history.includes(next.entry)) {
+        if (l.history.at(-1)?.role === 'tutor' && l.history.at(-1) !== opening) l.history.push({ role: 'student', text: GO });
+        l.history.push(next.entry);
+      }
+      next.entry.steps.push(last = next.step);
       await playStep(next, my);
       if (my !== turn) { keep(l); return; }
+      keep(l);
+      if (queue.length || !finished) await breathe(queue.length && queue[0].entry === next.entry ? BREATH : NEW_IDEA, my);
+      if (my !== turn) return;
     }
     if (failure) throw failure;
-    // Small models flag every step; only the last one can be the question or the end.
-    entry.steps.slice(0, -1).forEach(s => { delete s.ask; delete s.done; });
-    await keep(l);
     if (last?.done) { $('#caption').textContent += ' That is the lesson. Ask anything else, or open the recap.'; }
     $('#answer').placeholder = last?.ask ? 'Your answer' : 'Ask, or press Send to go on';
     if (last?.ask) $('#answer').focus({ preventScroll: true });
   } catch (e) {
     if (my !== turn || e.name === 'AbortError') return;
     waiting('');
-    $('#caption').textContent = `${e.message} Press Send to try again.`;
+    $('#caption').textContent = `${e.message} Press Send to go on.`;
   } finally { if (my === turn) { playing = false; buttons(); } }
 }
 
@@ -229,13 +270,15 @@ async function replay() {
   $('#board').replaceChildren();
   showPhotos();
   playing = true; buttons();
+  tabs.postMessage('speaking');
   for (const h of lesson.history) {
-    if (h.role === 'student') studentLine(h.text);
+    if (h.role === 'student') { if (h.text !== GO) studentLine(h.text); }
     else {
       const queue = h.steps.map(ready);
       for (let i = 0; i < queue.length; i++) {
         speakSoon(queue[i]); speakSoon(queue[i + 1]);
         await playStep(queue[i], my);
+        await breathe(i < queue.length - 1 ? BREATH : NEW_IDEA, my);
         if (my !== turn) return;
       }
     }
@@ -257,7 +300,7 @@ async function showStill() {
   showPhotos();
   let last = '';
   for (const h of lesson.history) {
-    if (h.role === 'student') { studentLine(h.text); continue; }
+    if (h.role === 'student') { if (h.text !== GO) studentLine(h.text); continue; }
     for (const s of h.steps) {
       if (s.board) { const up = await draw(s.board); if (my !== turn) return; if (up.old) up.old.replaceWith(up.block); else $('#board').append(up.block); }
       last = unmark(s.say ?? '') || last;
@@ -273,7 +316,7 @@ function show(id) { for (const m of document.querySelectorAll('main')) m.hidden 
 async function openLesson(l, { start = false } = {}) {
   halt();
   lesson = l;
-  $('#lesson-title').textContent = l.topic;
+  $('#lesson-title').textContent = nameOf(l);
   $('#recap').hidden = true; $('#recap').replaceChildren();
   $('#answer').value = ''; $('#caption').textContent = '';
   for (const e of [$('#answer'), $('#mic'), $('#reply .go')]) e.disabled = !!l.sample;
@@ -301,7 +344,7 @@ $('#reply').addEventListener('submit', e => {
   $('#answer').value = '';
   const lastEntry = lesson.history.at(-1);
   if (text || lastEntry?.role === 'tutor') {
-    lesson.history.push({ role: 'student', text: text || 'Please go on.', interrupted: cut });
+    lesson.history.push({ role: 'student', text: text || GO, interrupted: cut });
     if (text) studentLine(text);
   }
   tutorTurn();
@@ -410,16 +453,16 @@ $('.menu').addEventListener('click', async e => {
   const steps = lesson.history.flatMap(h => h.steps ?? []);
   if (!steps.length) return notice('There is nothing on the board yet.');
   try {
-    if (kind === 'png') await savePng([...$('#board').querySelectorAll('.block:not(.waiting)')], fileName(lesson.topic, 'png'));
+    if (kind === 'png') await savePng([...$('#board').querySelectorAll('.block:not(.waiting)')], fileName(nameOf(lesson), 'png'));
     else if (kind === 'pdf') print();
-    else if (kind === 'json') { const { topic, mode, level, language, notes, history, recap } = lesson; saveJson({ topic, mode, level, language, notes, history, recap }, fileName(lesson.topic, 'json')); }
+    else if (kind === 'json') { const { topic, title, mode, level, language, notes, history, recap } = lesson; saveJson({ topic, title, mode, level, language, notes, history, recap }, fileName(nameOf(lesson), 'json')); }
     else {
       if (job) return;
       if (playing) setPaused(true);
       job = new AbortController();
       $('#job').hidden = false;
       const items = steps.map(ready), result = await saveVideo(items, {
-        name: fileName(lesson.topic, 'x').slice(0, -2), title: lesson.topic, tall: kind === 'tall', signal: job.signal,
+        name: fileName(nameOf(lesson), 'x').slice(0, -2), title: nameOf(lesson), tall: kind === 'tall', signal: job.signal,
         speech: step => voice.prepare(step.say ?? '', { language: lesson.language, engine: prefs.voice }),
         onProgress: t => { $('#job span').textContent = t; },
       });
@@ -490,7 +533,7 @@ async function drawShelf() {
   $('#lessons').replaceChildren(...(items.length ? items.map(l => {
     const li = make('li'), a = make('a'), x = make('button', 'Delete', 'plain');
     a.href = `#/${l.course ? 'course' : 'lesson'}/${l.id}`;
-    const name = l.course ? l.title : l.topic;
+    const name = nameOf(l);
     a.append(make('b', name.length > 90 ? name.slice(0, 88) + '…' : name), make('small', l.course ? `Course, ${l.lessons.length} lessons` : new Date(l.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })));
     x.setAttribute('aria-label', `Delete ${name}`);
     // The first press arms the button, the second deletes.

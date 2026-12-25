@@ -1,4 +1,6 @@
 import http from 'node:http';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +18,8 @@ const VENDOR = {
 const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 // The optional natural voice runs in one worker, and only that file may reach the model hosts.
 const VOICE_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src blob:";
+// Lets an open tab notice that it is older than the server.
+const VERSION = ['public', 'lib', '.'].reduce((h, d) => { for (const f of readdirSync(path.join(ROOT, d)).sort()) if (/\.(js|html|css)$/.test(f)) h.update(readFileSync(path.join(ROOT, d, f))); return h; }, createHash('sha256')).digest('hex').slice(0, 12);
 const MAX_BODY = 25 * 1024 * 1024;
 
 class BadRequest extends Error {}
@@ -35,12 +39,12 @@ function readLesson(b, cfg) {
   const s = (v, max, d = '') => (typeof v === 'string' ? v.trim().slice(0, max) : '') || d;
   const topic = s(b.topic, 4000);
   if (!topic) throw new BadRequest('Tell the tutor what you want to learn.');
-  const history = (Array.isArray(b.history) ? b.history : []).slice(-14)
+  const history = (Array.isArray(b.history) ? b.history : []).slice(-40)
     .map(h => (h?.role === 'tutor' ? { role: 'tutor', steps: (Array.isArray(h.steps) ? h.steps : []).map(cleanStep).filter(Boolean) }
       : { role: 'student', text: s(h?.text, 4000, '...'), interrupted: h?.interrupted === true }));
   const lastSaid = history.filter(h => h.role === 'student').at(-1)?.text ?? '';
   return {
-    topic, history,
+    topic, history, titled: b.titled !== false,
     mode: ['topic', 'homework', 'exam'].includes(b.mode) ? b.mode : 'topic',
     level: s(b.level, 60, 'high school'), language: s(b.language, 40, 'English'), notes: s(b.notes, 6000),
     source: pickRelevant(s(b.source, 5_000_000), `${topic} ${lastSaid}`, cfg.sourceChars),
@@ -128,7 +132,8 @@ async function serveStatic(pathname, res) {
   const file = path.join(base, vendor ? vendor[2] : pathname === '/' ? 'index.html' : pathname);
   if (!file.startsWith(base + path.sep)) return json(res, 404, { error: 'Not found' });
   try {
-    const data = await readFile(file);
+    let data = await readFile(file);
+    if (pathname === '/' || pathname === '/index.html') data = data.toString().replace('</head>', `<meta name="app-version" content="${VERSION}">\n</head>`);
     if (pathname === '/voice-worker.js') res.setHeader('content-security-policy', VOICE_CSP);
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': vendor ? 'max-age=86400' : 'no-cache' });
     res.end(data);
@@ -141,6 +146,7 @@ export function createServer(cfg = config(), { host = '127.0.0.1' } = {}) {
     res.setHeader('content-security-policy', CSP);
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('referrer-policy', 'no-referrer');
+    res.setHeader('x-app-version', VERSION);
     const abort = new AbortController();
     res.on('close', () => { if (!res.writableEnded) abort.abort(); });
     try {

@@ -178,7 +178,7 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
   // A step without a picture keeps the one before it on screen.
   for (const [i, s] of scenes.entries()) if (!s.base && i) { const p = scenes[i - 1]; Object.assign(s, { base: p.base, ink: p.ink, w: p.w, h: p.h, view: p.view, same: true, strokes: p.strokes.map(x => ({ ...x, for: 0, glow: false })), inks: p.inks.map(x => ({ ...x, for: 0 })) }); }
   let total = 0.3;
-  for (const s of scenes) { s.start = total; total += s.clip.duration + 0.35; }
+  for (const s of scenes) { s.start = total; total += s.clip.duration + 0.8; }
   total += 0.8;
 
   const mix = new OfflineAudioContext(1, Math.ceil(total * RATE), RATE);
@@ -234,7 +234,7 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
       put(s, local, fade);
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (tall) { g.fillStyle = gold; g.font = '700 52px Kalam, cursive'; const r = rows(g, title, W - 120).slice(0, 2); r.forEach((x, i) => g.fillText(x, W / 2, 130 + i * 62 - (r.length - 1) * 20)); }
-      const text = local <= s.clip.duration + 0.35 ? s.lines.findLast(l => l.at <= local + 0.05)?.text : '';
+      const text = local <= s.clip.duration + 0.8 ? s.lines.findLast(l => l.at <= local + 0.05)?.text : '';
       if (text) {
         g.font = `${tall ? 46 : 40}px "Atkinson Hyperlegible", sans-serif`;
         const r = rows(g, text, W - (tall ? 120 : 360)).slice(0, 5), lh = tall ? 60 : 52, w = Math.max(...r.map(x => g.measureText(x).width)) + 56, h = r.length * lh + 26, y = tall ? H - foot + 30 : H - 36 - h;

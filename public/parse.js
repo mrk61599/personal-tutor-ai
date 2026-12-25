@@ -6,6 +6,29 @@ const N_CMDS = /^(abla|eq|e|u|ot|otin|eg|i|mid|parallel|rightarrow|leftarrow)(?!
 const T_CMDS = /^(imes|heta|an|anh|ext|extbf|extit|au|o|riangle|herefore|op|frac|ilde|hickapprox)(?![a-z])/;
 
 // Models often write "\frac" in JSON where "\\frac" is needed. Double those backslashes.
+// Models sometimes write LaTeX in a note and forget the dollar signs, which would show the raw code.
+// A line that is only a formula is wrapped whole; inside a sentence, only the LaTeX itself is.
+const LATEX = /\\[a-zA-Z]{2,}(?:\{[^{}]*\})*(?:[_^](?:\{[^{}]*\}|\w))*/g;
+function dollars(s) {
+  return s.split('\n').map(l => {
+    if (l.includes('$') || !/\\[a-zA-Z]{2,}/.test(l)) return l;
+    const [, before, rest] = /^([^=\\]*=\s*)?(.*)$/.exec(l);
+    if (/[a-zA-Z]{3,}/.test(rest.replace(/\\text\{[^{}]*\}/g, '').replace(LATEX, ''))) return l.replace(LATEX, m => '$' + m + '$');
+    return (before ?? '') + '$' + rest + '$';
+  }).join('\n');
+}
+
+const SIGNS = { Omega: 'Ω', omega: 'ω', mu: 'μ', Delta: 'Δ', theta: 'θ', pi: 'π', alpha: 'α', beta: 'β', lambda: 'λ', times: '×', cdot: '·', div: '÷', circ: '°', approx: '≈' };
+// Labels and units are plain text, so LaTeX in them becomes ordinary characters.
+export const plainMath = s => s.replace(/\$/g, '').replace(/\\(?:text|mathrm|mathcal|mathbf)\{([^{}]*)\}/g, '$1')
+  .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\\([a-zA-Z]+)/g, (_, w) => SIGNS[w] ?? '').replace(/\\[ ,;!]/g, ' ').replace(/\^?\{([^{}]*)\}/g, '$1');
+
+// What is said is read aloud, so no code may reach it.
+const WORDS = { Omega: 'ohms', times: 'times', cdot: 'times', div: 'divided by', approx: 'is about', circ: 'degrees' };
+export const spoken = s => (!/[$\\]/.test(s) ? s : s.replace(/\\(?:text|mathrm|mathcal|mathbf)\{([^{}]*)\}/g, '$1')
+  .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1 over $2').replace(/\$([^$]*)\$/g, (_, m) => m.replace(/\s*=\s*/g, ' equals ').replace(/\s*\/\s*/g, ' over ').replace(/\s*\*\s*/g, ' times ').replace(/\^\{?2\}?/g, ' squared').replace(/\^\{?3\}?/g, ' cubed').replace(/_\{?(\w+)\}?/g, ' $1'))
+  .replace(/\\([a-zA-Z]+)/g, (_, w) => ` ${WORDS[w] ?? w} `).replace(/[$\\]/g, '').replace(/ {2,}/g, ' ').replace(/ ([.,?!])/g, '$1').trim());
+
 export function repairEscapes(s) {
   let out = '';
   for (let i = 0; i < s.length; i++) {
@@ -76,8 +99,28 @@ const pct = v => Math.min(100, Math.max(0, num(v, 50)));
 
 const boards = {
   title: b => str(b.text) && { text: str(b.text, 120) },
-  text: b => str(b.text) && { text: str(b.text, 600) },
-  key: b => str(b.text) && { text: str(b.text, 400) },
+  fraction: b => {
+    const items = arr(b.items ?? [b], 4).map(f => ({ n: Math.round(num(f?.n, -1)), d: Math.round(num(f?.d, 0)), label: plainMath(str(f?.label, 40)) })).map(f => (f.label === `${f.n}/${f.d}` ? { ...f, label: '' } : f)).filter(f => f.d >= 1 && f.d <= 24 && f.n >= 0 && f.n <= f.d * 3);
+    return items.length && { items };
+  },
+  numberline: b => {
+    const jumps = arr(b.jumps, 8).map(j => ({ from: num(j?.from), to: num(j?.to), label: plainMath(str(j?.label, 20)) })).filter(j => Number.isFinite(j.from) && Number.isFinite(j.to));
+    const points = arr(b.points, 8).map(q => (typeof q === 'number' ? { x: q, label: '' } : { x: num(q?.x), label: plainMath(str(q?.label, 20)) })).filter(q => Number.isFinite(q.x));
+    const all = [...jumps.flatMap(j => [j.from, j.to]), ...points.map(q => q.x)];
+    const from = Math.min(num(b.from, 0), ...all), to = Math.max(num(b.to, 10), ...all);
+    return to > from && to - from < 1e7 && { from, to, jumps, points };
+  },
+  count: b => {
+    const x = Math.round(num(b.a, 0)), y = Math.round(num(b.b, 0)), op = { '×': '*', x: '*', '÷': '/', '−': '-' }[b.op] ?? b.op;
+    const ok = x > 0 && y > 0 && ({ '+': x + y <= 60, '-': x <= 60 && x >= y, '*': x > 1 && y > 1 && x <= 10 && x * y <= 60, '/': y > 1 && x % y === 0 && y <= 10 && x <= 60 })[op];
+    return ok && { a: x, op, b: y, what: str(b.what, 24) };
+  },
+  balance: b => {
+    const side = v => arr(v, 10).map(t => plainMath(str(t, 6))).filter(Boolean), left = side(b.left), right = side(b.right);
+    return left.length && right.length && { left, right };
+  },
+  text: b => str(b.text) && { text: dollars(str(b.text, 600)) },
+  key: b => str(b.text) && { text: dollars(str(b.text, 400)) },
   math: b => {
     const lines = (Array.isArray(b.lines) ? b.lines : [b.latex ?? b.text])
       .map(l => str(l, 300).replace(/^\$+|\$+$/g, '')).filter(Boolean).slice(0, 8);
@@ -143,11 +186,11 @@ const boards = {
     const [p, q, r] = ['a', 'b', 'c'].map(k => num(b[k], 0));
     return p > 0 && q > 0 && r > 0 && p + q > r && p + r > q && q + r > p && { a: p, b: q, c: r, labels: arr(b.labels, 3).map(l => str(l, 16)) };
   },
-  calc: b => str(b.expr) && { expr: str(b.expr, 160), label: str(b.label, 60), unit: str(b.unit, 20) },
+  calc: b => str(b.expr) && { expr: str(b.expr, 160), label: plainMath(str(b.label, 60)), unit: plainMath(str(b.unit, 20)) },
   chart: b => {
     const bars = arr(b.bars, 10).filter(x => x && Number.isFinite(num(x.value)))
-      .map(x => ({ label: str(x.label, 40), value: num(x.value) }));
-    return bars.length > 1 && { bars, unit: str(b.unit, 30) };
+      .map(x => ({ label: plainMath(str(x.label, 40)), value: num(x.value) }));
+    return bars.length > 1 && { bars, unit: plainMath(str(b.unit, 30)) };
   },
   molecule: b => /^[A-Za-z0-9@+\-[\]()=#$:/\\.%*]{1,200}$/.test(str(b.smiles)) && { smiles: str(b.smiles, 200), name: str(b.name, 60) },
   punnett: b => {
@@ -167,13 +210,29 @@ const boards = {
   },
 };
 
+const WRITTEN = new Set(['title', 'text', 'math', 'key', 'list', 'table', 'calc']);
+// 1/10, 3/4 or \frac{1}{10} in a note: the app shows each one as a cut-up bar.
+function fractionsIn(lines) {
+  const found = new Map();
+  for (const m of lines.join('\n').matchAll(/\\d?frac\{(\d{1,2})\}\{(\d{1,2})\}|(?<![\d/.\w])(\d{1,2})\/(\d{1,2})(?![\d/.\w])/g)) {
+    const n = Number(m[1] ?? m[3]), d = Number(m[2] ?? m[4]);
+    if (n > 0 && d > 1 && d <= 20 && n <= d * 2 && n % d) found.set(`${n}/${d}`, { n, d, label: '' });
+  }
+  return [...found.values()].slice(0, 3);
+}
+
 export function cleanStep(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const step = { say: str(raw.say, 1200) };
+  const step = { say: spoken(str(raw.say, 1200)) };
   const b = raw.board;
   if (b && typeof b === 'object' && Object.hasOwn(boards, b.type)) {
     const clean = boards[b.type](b);
-    if (clean) step.board = { type: b.type, ...clean };
+    if (clean) {
+      step.board = { type: b.type, ...clean };
+      const note = !WRITTEN.has(b.type) && dollars(str(b.note, 160)), seen = ['text', 'math', 'key', 'list'].includes(b.type) && fractionsIn(b.type === 'math' ? clean.lines : b.type === 'list' ? clean.items : [clean.text]);
+      if (note) step.board.note = note;
+      if (seen?.length) step.board.seen = seen;
+    }
   }
   if (raw.ask === true) step.ask = true;
   if (raw.done === true) step.done = true;
@@ -202,7 +261,7 @@ export function cleanLesson(raw) {
     ? { role: 'tutor', steps: arr(h.steps, 60).map(cleanStep).filter(Boolean) }
     : { role: 'student', text: str(h?.text, 4000), interrupted: h?.interrupted === true }));
   return {
-    topic: str(raw.topic, 4000), mode: ['topic', 'homework', 'exam'].includes(raw.mode) ? raw.mode : 'topic',
+    topic: str(raw.topic, 4000), ...(str(raw.title) && { title: str(raw.title, 120) }), mode: ['topic', 'homework', 'exam'].includes(raw.mode) ? raw.mode : 'topic',
     level: str(raw.level, 60) || 'high school', language: str(raw.language, 40) || 'English',
     notes: str(raw.notes, 6000), history, recap: cleanRecap(raw.recap),
   };
