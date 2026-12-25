@@ -15,6 +15,9 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/kalam": "^5.3.1",
+    "@iconify-json/lucide": "^1.2.169",
+    "@iconify-json/mdi": "^1.2.3",
+    "@tabler/icons": "^3.62.0",
     "d3-array": "^3.2.5",
     "d3-geo": "^3.1.2",
     "fflate": "^0.8.4",

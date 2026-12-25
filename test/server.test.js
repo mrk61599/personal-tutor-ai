@@ -103,3 +103,11 @@ test('a stalled or used-up voice model is replaced by the next one', async () =>
   assert.ok(faithful('Why does ice float?', ' Why does ice float?'));
   assert.ok(!faithful('Why does ice float?', 'Ice floats because it is less dense than the liquid water around it, which is unusual.'));
 });
+
+test('a ready picture of something else is left out', async () => {
+  const { fits } = await import('../server.js');
+  const circuit = () => ({ say: 'The valve opens.', board: { type: 'drawing', ready: 'circuit', parts: [{ name: 'switch' }] } });
+  assert.equal(fits(circuit(), { topic: 'How does a steam engine work?', mode: 'topic' }).board, undefined);
+  assert.ok(fits(circuit(), { topic: 'Electric circuits', mode: 'topic' }).board);
+  assert.equal(fits({ say: 'x', board: { type: 'sketch', shapes: [{ kind: 'rect', text: 'Emperor' }] } }, { topic: 'x', mode: 'topic' }).board.type, 'icons');
+});

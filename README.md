@@ -41,14 +41,14 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
   | History, geography | timelines, maps with present-day borders |
   | Economics, statistics | bar charts, tables |
 
-  Sixteen pictures were drawn for this project (`public/art.js`). For other subjects the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
+  Real photos and labelled diagrams come from Wikipedia and Wikimedia Commons, with the author and licence shown under each one. Everyday things are drawn in chalk from three free icon sets stored in the app. Sixteen more pictures were drawn for this project (`public/art.js`). When none of these fit, the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
 - **Voice in and out**, in 16 languages. **Teacher** is a natural voice that needs a Gemini key. **On this device** is a good English voice after one 92 MB download. **Built-in** is whatever your browser has.
 - **Recap, quiz and flashcards** after each lesson, and full replay.
 - **Export** as PNG, PDF, video or a lesson file others can open. Video is Full HD, wide or tall, with captions and the Teacher or On this device voice.
 
 ## Privacy
 
-Lessons are stored in your browser. The server keeps nothing. Two things can leave your computer: whatever you send to a hosted model, if you set one up, and your speech when you press **Speak**, because Chrome and some other browsers use an online service to recognise it.
+Lessons are stored in your browser. The server keeps nothing. Three things can leave your computer: whatever you send to a hosted model, if you set one up; the names of things the tutor wants a picture of, which your browser looks up on Wikipedia (turn this off with **Wikipedia pictures**); and your speech when you press **Speak**, because Chrome and some other browsers use an online service to recognise it.
 
 The server listens only on your own computer. It has no login, so do not set `HOST=0.0.0.0` on a network you do not trust: anyone who can reach it can use your model or API key.
 
@@ -74,6 +74,8 @@ No build step.
 | `lib/source.js` | fetches links safely, picks the relevant parts of long material |
 | `public/board.js` | draws every kind of board step |
 | `public/art.js` | the ready-made pictures |
+| `public/pictures.js` | finds free pictures on Wikipedia and Wikimedia Commons |
+| `lib/icons.js` | finds chalk icons of everyday things |
 | `public/timing.js` | matches drawing to speech |
 | `public/export.js` | pictures and videos |
 | `public/parse.js` | cleans model output before anything is drawn |
@@ -83,6 +85,6 @@ To add a kind of drawing, touch four places: a cleaner in `parse.js`, a renderer
 
 ## Credits
 
-[KaTeX](https://katex.org), [PDF.js](https://mozilla.github.io/pdf.js/), [fflate](https://github.com/101arrowz/fflate), [SmilesDrawer](https://github.com/reymond-group/smilesDrawer), [d3-geo](https://github.com/d3/d3-geo), [TopoJSON](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (map data from Natural Earth), [undici](https://github.com/nodejs/undici), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [Kokoro](https://github.com/hexgrad/kokoro), and the Kalam and Atkinson Hyperlegible fonts.
+[KaTeX](https://katex.org), [PDF.js](https://mozilla.github.io/pdf.js/), [fflate](https://github.com/101arrowz/fflate), [SmilesDrawer](https://github.com/reymond-group/smilesDrawer), [d3-geo](https://github.com/d3/d3-geo), [TopoJSON](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (map data from Natural Earth), [Tabler Icons](https://github.com/tabler/tabler-icons), [Lucide](https://github.com/lucide-icons/lucide), [Material Design Icons](https://github.com/Templarian/MaterialDesign), [undici](https://github.com/nodejs/undici), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [Kokoro](https://github.com/hexgrad/kokoro), and the Kalam and Atkinson Hyperlegible fonts.
 
 An independent project, not affiliated with any commercial tutoring service. [MIT licence](LICENSE).

@@ -1,3 +1,4 @@
+import { findPicture } from './pictures.js';
 import { animate, chalkAt, follow, parts, render, rich } from './board.js';
 import { captions, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
@@ -32,7 +33,7 @@ async function post(url, body, signal) {
 const version = document.querySelector('meta[name=app-version]')?.content;
 const GO = 'Please go on.'; // sent when the student only listens; never shown on the board
 const nameOf = l => l.title ?? l.topic;
-const payload = l => ({ topic: l.topic, mode: l.mode, level: l.level, language: l.language, notes: l.notes, source: l.source, images: l.images, history: l.history });
+const payload = l => ({ topic: l.topic, mode: l.mode, level: l.level, language: l.language, notes: l.notes, source: l.source, images: l.images, web: prefs.pictures !== 'off', history: l.history.map(h => (h.steps ? { ...h, steps: h.steps.map(s => (s.board?.img ? { ...s, board: { ...s.board, img: undefined } } : s)) } : h)) });
 async function keep(l = lesson) {
   if (l.sample) return;
   l.updated = Date.now();
@@ -40,7 +41,7 @@ async function keep(l = lesson) {
 }
 
 /* ---------- settings ---------- */
-const prefs = { voice: 'teacher', rate: '1', level: 'high school', language: 'English', ...JSON.parse(localStorage.getItem('prefs') ?? '{}') };
+const prefs = { voice: 'teacher', rate: '1', level: 'high school', language: 'English', pictures: 'on', ...JSON.parse(localStorage.getItem('prefs') ?? '{}') };
 $('#language').append(...Object.keys(voice.LANGS).map(l => make('option', l)));
 for (const k of Object.keys(prefs)) {
   $(`#${k}`).value = prefs[k];
@@ -88,6 +89,12 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Freehand pictures are drawn by a second request, started as soon as the tutor mentions one.
 async function finishBoard(board) {
+  const icons = async names => (await post('/api/icons', { names }, AbortSignal.timeout(5000)).catch(() => ({ icons: [] }))).icons;
+  if (board?.type === 'icons' && !board.items.some(i => i.strokes.length)) { const found = await icons(board.items.map(i => `${i.label}|${i.icon}`)); board.items.forEach((i, k) => { i.strokes = found[k] ?? []; }); }
+  if (board?.type === 'photo' && !board.img) {
+    const found = prefs.pictures === 'off' ? null : await findPicture(board).catch(() => null);
+    if (found) Object.assign(board, found); else [board.strokes] = await icons([board.search]);
+  }
   if (board?.type === 'drawing' && !board.parts.some(p => p.strokes.length)) {
     try { Object.assign(board, await post('/api/draw', { subject: board.subject, parts: board.parts.map(p => p.name) }, AbortSignal.timeout(25_000))); } catch { /* the part names are shown instead */ }
   }
@@ -194,7 +201,7 @@ async function tutorTurn() {
     ended = false; turns++;
     const entry = { role: 'tutor', steps: [] }, all = [];
     try {
-      const res = await post('/api/turn', { ...payload(l), history: told, titled }, signal);
+      const res = await post('/api/turn', { ...payload(l), history: payload({ ...l, history: told }).history, titled }, signal);
       for await (const s of readSteps(res)) {
         if (s.error) throw new Error(s.error);
         if (s.board?.type === 'title') {
@@ -236,7 +243,7 @@ async function tutorTurn() {
     waiting(titled ? 'Picking up the chalk…' : 'Reading your material…');
     let last = null;
     for (;;) {
-      if (ended && !failure && !finished && queue.length <= 2) goOn();
+      if (ended && !failure && !finished && queue.length <= 3) goOn();
       while (!queue.length && !ended) await new Promise(ok => { wake = ok; });
       if (my !== turn) return;
       const next = queue.shift();

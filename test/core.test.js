@@ -156,3 +156,30 @@ test('numbers become pictures', () => {
   assert.deepEqual(cleanStep({ board: { type: 'balance', left: ['x', 3], right: ['7'] } }).board.left, ['x', '3']);
   assert.equal(cleanStep({ board: { type: 'fraction', items: [{ n: 1, d: 10 }], note: '\\frac{1}{10}' } }).board.note, '$\\frac{1}{10}$');
 });
+
+test('icons are found by name, never by a loose tag', async () => {
+  const { findIcon, iconPaths } = await import('../lib/icons.js');
+  for (const w of ['factory', 'trucks', 'water', 'king', 'tree', 'crowd', 'pizza', 'battery', 'money', 'elephant', 'cow', 'bird']) assert.ok(iconPaths(findIcon(w)).length, w);
+  assert.equal(findIcon('qwxyz'), null);
+  assert.doesNotMatch(findIcon('pipe') ?? '', /bong/);
+  assert.doesNotMatch(findIcon('bar') ?? '', /chart/);
+  assert.equal(findIcon('To Body'), 'man');
+  assert.equal(findIcon('honey stomach (nectar)'), 'stomach');
+});
+
+test('pictures: only safe data is kept, and the model gets no pixels', async () => {
+  const { slim } = await import('../public/parse.js');
+  const ok = cleanStep({ board: { type: 'photo', search: 'Waterfall', img: 'data:image/jpeg;base64,AAAA', credit: 'A, CC BY', page: 'https://commons.wikimedia.org/wiki/File:X' } }).board;
+  assert.equal(ok.img, 'data:image/jpeg;base64,AAAA');
+  assert.equal(slim(ok).img, undefined);
+  const bad = cleanStep({ board: { type: 'photo', search: 'x', img: 'https://evil.example/a.png', page: 'javascript:alert(1)' } }).board;
+  assert.equal(bad.img, undefined);
+  assert.equal(cleanStep({ board: { type: 'icons', items: [{ icon: 'car', strokes: ['<script>', 'M0 0L1 1'] }] } }).board.items[0].strokes.length, 1);
+});
+
+test('a picture must match what was asked for', async () => {
+  const { match } = await import('../public/pictures.js');
+  assert.equal(match('steam engine', 'Steam engine'), 1);
+  assert.equal(match('waterfall', 'Milk'), 0);
+  assert.ok(match('digestive system diagram', 'File:Digestive system diagram en.svg') === 1);
+});

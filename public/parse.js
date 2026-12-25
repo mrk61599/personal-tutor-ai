@@ -99,6 +99,16 @@ const pct = v => Math.min(100, Math.max(0, num(v, 50)));
 
 const boards = {
   title: b => str(b.text) && { text: str(b.text, 120) },
+  photo: b => {
+    const search = str(b.search, 90), img = typeof b.img === 'string' && b.img.length < 2_000_000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(b.img) ? b.img : '';
+    return search && { search, kind: b.kind === 'diagram' ? 'diagram' : 'photo', caption: plainMath(str(b.caption, 90)),
+      ...(img && { img, w: Math.min(900, num(b.w, 640)), h: Math.min(640, num(b.h, 420)), credit: str(b.credit, 160), page: /^https:\/\/(commons|upload)\.wikimedia\.org\/|^https:\/\/en\.wikipedia\.org\//.test(b.page) ? str(b.page, 600) : '' }) };
+  },
+  icons: b => {
+    const items = arr(b.items, 5).map(i => (typeof i === 'string' ? { icon: i } : i)).map(i => ({ icon: str(i?.icon, 40), n: Math.min(12, Math.max(1, Math.round(num(i?.n, 1)))), label: plainMath(str(i?.label, 40)),
+      strokes: arr(i?.strokes, 24).filter(d => typeof d === 'string' && d.length < 3000 && /^[Mm][\d\s.,eE+\-MmLlHhVvCcSsQqTtAaZz]+$/.test(d)) })).filter(i => i.icon);
+    return items.length && { items, arrows: b.arrows === true };
+  },
   fraction: b => {
     const items = arr(b.items ?? [b], 4).map(f => ({ n: Math.round(num(f?.n, -1)), d: Math.round(num(f?.d, 0)), label: plainMath(str(f?.label, 40)) })).map(f => (f.label === `${f.n}/${f.d}` ? { ...f, label: '' } : f)).filter(f => f.d >= 1 && f.d <= 24 && f.n >= 0 && f.n <= f.d * 3);
     return items.length && { items };
@@ -209,6 +219,15 @@ const boards = {
     return groups.length && { groups };
   },
 };
+
+// What the model needs to remember of a picture: what it showed, not its strokes or pixels.
+export function slim(b) {
+  if (!b) return b;
+  if (b.type === 'photo') return { type: 'photo', search: b.search, caption: b.caption };
+  if (b.type === 'icons') return { ...b, items: b.items.map(({ strokes, ...i }) => i) };
+  if (b.type === 'drawing') return { type: 'drawing', ...(b.ready ? { ready: b.ready } : { subject: b.subject }), parts: b.parts.map(p => p.name) };
+  return b;
+}
 
 const WRITTEN = new Set(['title', 'text', 'math', 'key', 'list', 'table', 'calc']);
 // 1/10, 3/4 or \frac{1}{10} in a note: the app shows each one as a cut-up bar.

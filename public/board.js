@@ -341,6 +341,34 @@ function punnett(b) {
   return box;
 }
 
+function photo(b) {
+  if (!b.img) return icons({ items: [{ icon: b.search, n: 1, label: b.caption || b.search, strokes: b.strokes ?? [] }] });
+  const f = el('figure', 'found'), i = el('img', 'ink');
+  i.src = b.img; i.alt = b.caption || b.search; i.width = b.w; i.height = b.h;
+  const c = el('small', 'credit ink', b.credit);
+  f.append(i);
+  if (b.caption) f.append(rich(b.caption, el('figcaption')));
+  if (b.page) { const a = el('a', 'credit ink', b.credit); a.href = b.page; a.target = '_blank'; a.rel = 'noopener noreferrer'; f.append(a); } else f.append(c);
+  return f;
+}
+
+// Everyday things in chalk, side by side, as many of each as needed, with arrows if one leads to the next.
+function icons(b) {
+  const k = b.items.length, cell = Math.min(230, 700 / k), W = Math.max(420, cell * k), s = canvas(W, 200, b.items.map(i => i.label || i.icon).join(', ')), left = (W - cell * k) / 2;
+  b.items.forEach((item, i) => inPart(s, g => {
+    const cx = left + cell * (i + 0.5), color = COLORS[i % 4], room = Math.min(120, cell - (b.arrows ? 56 : 24)), cols = Math.ceil(Math.sqrt(item.n)), size = room / cols, rows = Math.ceil(item.n / cols), top = 74 - rows * size / 2;
+    if (b.arrows && i) arrow(g, cx - cell / 2 - 18, 74, cx - cell / 2 + 18, 74);
+    for (let j = 0; j < item.n; j++) {
+      const x = cx - cols * size / 2 + (j % cols) * size, y = top + Math.floor(j / cols) * size, z = size * 0.94 / 24, h = svg('g', { transform: `translate(${x} ${y}) scale(${z})` });
+      if (item.strokes.length) item.strokes.forEach(d => { const q = stroke('path', { d }, color); q.style.strokeWidth = 2.6 / z; h.append(q); });
+      else { const q = stroke('circle', { cx: 12, cy: 12, r: 9 }, color); q.style.strokeWidth = 2.6 / z; h.append(q); }
+      g.append(h);
+    }
+    g.append(...multiline(cx, 164, wrap(item.label || item.icon, Math.max(10, Math.floor(cell / 10))), { color, size: 17 }, 19));
+  }));
+  return s;
+}
+
 // Numbers as things you can see.
 const brick = (x, y, w, h, color) => svg('rect', { x, y, width: w, height: h, class: `ink f-${color}`, 'fill-opacity': 0.85 });
 
@@ -518,7 +546,7 @@ const draw = {
   key: b => rich(b.text, el('p', 'key')),
   math: b => { const d = el('div', 'maths'); b.lines.forEach(l => d.append(math(l, true))); return d; },
   list: b => { const u = el('ul'); b.items.forEach(i => u.append(rich(i, el('li')))); return u; },
-  drawing, atom, wave, projectile, incline, triangle, table, graph, diagram, sketch, calc, chart, molecule, punnett, timeline, map, fraction, numberline, count, balance,
+  drawing, atom, wave, projectile, incline, triangle, table, graph, diagram, sketch, calc, chart, molecule, punnett, timeline, map, photo, icons, fraction, numberline, count, balance,
 };
 
 export async function render(board) {

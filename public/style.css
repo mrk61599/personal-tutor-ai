@@ -175,3 +175,5 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
 .only-base .ink, .only-base .ink *, .only-base .stroke, .only-ink * { visibility: hidden; }
 .only-ink .ink:not(.wash), .only-ink .ink:not(.wash) * { visibility: visible; }
 .board .under { text-align: center; margin: 8px auto 0; font-size: 1.15em; } .on-block { fill: #14212b; }
+.board .found { margin: 0 auto; text-align: center; } .board .found img { max-width: min(100%, 620px); max-height: 400px; width: auto; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+.board .found figcaption { margin-top: 10px; font-size: 1.05em; } .board .credit { display: block; margin-top: 4px; font: 12px/1.4 Atkinson, system-ui, sans-serif; color: var(--dim); text-decoration: none; }
