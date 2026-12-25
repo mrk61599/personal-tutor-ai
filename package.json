@@ -1,0 +1,27 @@
+{
+  "name": "personal-tutor-ai",
+  "version": "0.1.0",
+  "description": "A free, open source AI tutor that talks you through anything while it draws on a chalkboard.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "d3-array": "^3.2.5",
+    "d3-geo": "^3.1.2",
+    "fflate": "^0.8.4",
+    "katex": "^0.19.1",
+    "pdfjs-dist": "^6.5.438",
+    "smiles-drawer": "^2.4.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

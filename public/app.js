@@ -1,0 +1,473 @@
+import { animate, render, rich } from './board.js';
+import { cleanLesson } from './parse.js';
+import { readFile, readLink } from './sources.js';
+import { sample } from './sample.js';
+import * as store from './store.js';
+import * as voice from './voice.js';
+import { fileName, saveJson, savePng, saveVideo } from './export.js';
+
+const $ = s => document.querySelector(s);
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+
+let lesson = null;      // the lesson on screen
+let turn = 0;           // goes up whenever playback must stop, so older work knows to give up
+let request = null;     // the model call in progress
+let paused = false, resume = null, playing = false;
+let attached = [];
+let courseRef = null;
+
+/* ---------- small helpers ---------- */
+function notice(text) { $('#notice').textContent = text ?? ''; $('#notice').hidden = !text; }
+
+async function post(url, body, signal) {
+  let res;
+  try { res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal }); }
+  catch (e) { if (e.name === 'AbortError') throw e; throw new Error('The tutor server is not running. Start it with: npm start'); }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'Something went wrong.');
+  return url === '/api/turn' ? res : res.json();
+}
+const payload = l => ({ topic: l.topic, mode: l.mode, level: l.level, language: l.language, notes: l.notes, source: l.source, images: l.images, history: l.history });
+async function keep(l = lesson) {
+  if (l.sample) return;
+  l.updated = Date.now();
+  try { await store.put('lessons', l); } catch { notice('This lesson could not be saved in the browser.'); }
+}
+
+/* ---------- settings ---------- */
+const prefs = { voice: 'browser', rate: '1', level: 'high school', language: 'English', ...JSON.parse(localStorage.getItem('prefs') ?? '{}') };
+$('#language').append(...Object.keys(voice.LANGS).map(l => make('option', l)));
+for (const k of Object.keys(prefs)) {
+  $(`#${k}`).value = prefs[k];
+  $(`#${k}`).addEventListener('change', e => { prefs[k] = e.target.value; localStorage.setItem('prefs', JSON.stringify(prefs)); if (k === 'voice') loadVoice(); });
+}
+function loadVoice() {
+  if (prefs.voice !== 'kokoro') return Promise.resolve();
+  notice('Loading the natural voice. The first time downloads about 92 MB.');
+  return voice.kokoro.load(p => notice(`Downloading the natural voice: ${Math.round(p)}%`)).then(() => notice(''), e => {
+    notice(`${e.message}. Using the built-in voice instead.`);
+    prefs.voice = $('#voice').value = 'browser';
+  });
+}
+
+/* ---------- player ---------- */
+const gate = () => (paused ? new Promise(ok => { const prev = resume; resume = () => { prev?.(); ok(); }; }) : undefined);
+function setPaused(v) {
+  paused = v;
+  $('#pause').textContent = v ? 'Resume' : 'Pause';
+  $('#board').classList.toggle('paused', v);
+  if (v) voice.stop(); else { const r = resume; resume = null; r?.(); }
+}
+function halt() {
+  turn++;
+  request?.abort(); request = null;
+  playing = false;
+  voice.stop();
+  setPaused(false);
+  $('#board .waiting')?.remove();
+}
+const buttons = () => { $('#pause').disabled = !playing; };
+
+function addToBoard(node) {
+  const b = $('#board');
+  b.append(node);
+  const top = node.offsetTop - b.offsetTop, tall = node.offsetHeight > b.clientHeight;
+  b.scrollTo({ top: tall ? top - 20 : top + node.offsetHeight - b.clientHeight + 40 });
+}
+function waiting(text) { $('#board .waiting')?.remove(); if (text) addToBoard(make('p', text, 'block waiting')); }
+function studentLine(text) { addToBoard(make('p', text, 'block student')); }
+
+async function playStep(step, my) {
+  const lines = voice.sentences(voice.spoken(step.say));
+  const rate = Number(prefs.rate), dur = lines.reduce((t, s) => t + voice.seconds(s, rate), 0);
+  if (step.board) {
+    const block = await render(step.board);
+    if (my !== turn) return;
+    block.dataset.about = JSON.stringify(step.board).slice(0, 300);
+    animate(block, Math.min(9, Math.max(1, dur * 0.8)));
+    addToBoard(block);
+  }
+  for (let i = 0; i < lines.length;) {
+    await gate();
+    if (my !== turn) return;
+    $('#caption').textContent = lines[i];
+    if (prefs.voice === 'kokoro' && lesson.language === 'English' && lines[i + 1]) voice.kokoro.make(lines[i + 1]).catch(() => {});
+    const done = await voice.speak(lines[i], { language: lesson.language, rate, engine: prefs.voice, muted: prefs.voice === 'off' });
+    if (my !== turn) return;
+    if (done) i++;                    // finished: next sentence
+    else if (!paused) return;         // stopped for good. When paused, the same sentence is said again.
+  }
+  if (!lines.length) await new Promise(ok => setTimeout(ok, 1500));
+}
+
+async function* readSteps(res) {
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buf += value;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line) yield JSON.parse(line); }
+  }
+}
+
+// One turn of the tutor: ask the model, and play each step while later ones are still being written.
+async function tutorTurn() {
+  halt();
+  const my = turn, l = lesson;
+  playing = true; buttons();
+  request = new AbortController();
+  const { signal } = request;
+  $('#caption').textContent = '';
+  try {
+    if (!l.notes) {
+      waiting('Working it through first…');
+      l.notes = (await post('/api/notes', payload(l), signal)).notes;
+      if (my !== turn) return;
+      await keep(l);
+    }
+    waiting('Picking up the chalk…');
+    const res = await post('/api/turn', payload(l), signal);
+    const queue = [];
+    let ended = false, wake = null, failure = null;
+    (async () => {
+      try { for await (const s of readSteps(res)) { if (s.error) throw new Error(s.error); queue.push(s); wake?.(); } }
+      catch (e) { failure = e; }
+      ended = true; wake?.();
+    })();
+    const entry = { role: 'tutor', steps: [] };
+    let last = null;
+    for (;;) {
+      while (!queue.length && !ended) await new Promise(ok => { wake = ok; });
+      if (my !== turn) return;
+      const step = queue.shift();
+      if (!step) break;
+      waiting('');
+      if (!entry.steps.length) l.history.push(entry);
+      entry.steps.push(step);
+      last = step;
+      await playStep(step, my);
+      if (my !== turn) { keep(l); return; }
+    }
+    if (failure) throw failure;
+    // Small models flag every step; only the last one can be the question or the end.
+    entry.steps.slice(0, -1).forEach(s => { delete s.ask; delete s.done; });
+    await keep(l);
+    if (last?.done) { $('#caption').textContent += ' That is the lesson. Ask anything else, or open the recap.'; }
+    $('#answer').placeholder = last?.ask ? 'Your answer' : 'Ask, or press Send to go on';
+    if (last?.ask) $('#answer').focus({ preventScroll: true });
+  } catch (e) {
+    if (my !== turn || e.name === 'AbortError') return;
+    waiting('');
+    $('#caption').textContent = `${e.message} Press Send to try again.`;
+  } finally { if (my === turn) { playing = false; buttons(); } }
+}
+
+async function replay() {
+  halt();
+  const my = turn;
+  $('#board').replaceChildren();
+  showPhotos();
+  playing = true; buttons();
+  for (const h of lesson.history) {
+    if (h.role === 'student') studentLine(h.text);
+    else for (const s of h.steps) { await playStep(s, my); if (my !== turn) return; }
+  }
+  playing = false; buttons();
+}
+
+function showPhotos() {
+  for (const b64 of lesson.images ?? []) {
+    const box = make('section', undefined, 'block'), img = make('img', undefined, 'photo');
+    img.src = `data:image/jpeg;base64,${b64}`; img.alt = 'Your picture';
+    box.append(img); $('#board').append(box);
+  }
+}
+
+async function showStill() {
+  const my = turn;
+  $('#board').replaceChildren();
+  showPhotos();
+  let last = '';
+  for (const h of lesson.history) {
+    if (h.role === 'student') { studentLine(h.text); continue; }
+    for (const s of h.steps) {
+      if (s.board) { const b = await render(s.board); if (my !== turn) return; b.dataset.about = JSON.stringify(s.board).slice(0, 300); $('#board').append(b); }
+      last = s.say || last;
+    }
+  }
+  $('#caption').textContent = last;
+  $('#board').scrollTop = $('#board').scrollHeight;
+}
+
+/* ---------- lesson screen ---------- */
+function show(id) { for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id; scrollTo(0, 0); }
+
+async function openLesson(l, { start = false } = {}) {
+  halt();
+  lesson = l;
+  $('#lesson-title').textContent = l.topic;
+  $('#recap').hidden = true; $('#recap').replaceChildren();
+  $('#answer').value = ''; $('#caption').textContent = '';
+  for (const e of [$('#answer'), $('#mic'), $('#reply .go')]) e.disabled = !!l.sample;
+  $('#answer').placeholder = l.sample ? 'This is a recording. Start your own lesson to ask questions.' : 'Interrupt whenever you like';
+  show('lesson'); buttons();
+  if (l.sample) return replay();
+  await showStill();
+  if (start || !l.history.length) tutorTurn();
+}
+
+function begin(fields) {
+  const l = { id: newId(), created: Date.now(), history: [], notes: '', ...fields };
+  lesson = l;
+  keep(l);
+  history.pushState(null, '', `#/lesson/${l.id}`);
+  openLesson(l, { start: true });
+}
+
+$('#reply').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!lesson || lesson.sample) return;
+  const text = $('#answer').value.trim(), cut = playing;
+  if (!text && cut) return;
+  halt();
+  $('#answer').value = '';
+  const lastEntry = lesson.history.at(-1);
+  if (text || lastEntry?.role === 'tutor') {
+    lesson.history.push({ role: 'student', text: text || 'Please go on.', interrupted: cut });
+    if (text) studentLine(text);
+  }
+  tutorTurn();
+});
+$('#pause').addEventListener('click', () => setPaused(!paused));
+$('#answer').addEventListener('input', () => { if (playing && !paused && $('#answer').value) setPaused(true); });
+$('#replay').addEventListener('click', replay);
+$('#board').addEventListener('click', e => {
+  const about = e.target.closest('.block')?.dataset.about;
+  if (!about || lesson.sample || getSelection().toString()) return;
+  if (playing) setPaused(true);
+  const b = JSON.parse(lesson.history.flatMap(h => h.steps ?? []).map(s => JSON.stringify(s.board ?? null)).find(s => s.startsWith(about)) ?? 'null');
+  const what = b?.text ?? b?.lines?.[0] ?? b?.label ?? b?.name;
+  $('#answer').value = what ? `About "${what.slice(0, 80)}": ` : `About the ${b?.type ?? 'drawing'}: `;
+  $('#answer').focus();
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && playing && !e.target.closest('input, textarea, button, select, summary, a')) { e.preventDefault(); setPaused(!paused); }
+});
+
+function micButton(button, input, after) {
+  let stop = null;
+  if (!voice.canListen) { button.hidden = true; return; }
+  button.addEventListener('click', () => {
+    if (stop) return stop();
+    if (playing) setPaused(true);
+    const before = input.value;
+    button.textContent = 'Listening. Stop'; button.classList.add('live');
+    try {
+      stop = voice.listen(input.id === 'topic' ? $('#language').value : lesson.language, {
+        onText: t => { input.value = before + t; },
+        onEnd: (t, error) => {
+          stop = null; button.textContent = 'Speak'; button.classList.remove('live');
+          if (error === 'not-allowed') notice('The microphone is blocked. Allow it in the browser, or type instead.');
+          else if (t) after?.();
+        },
+      });
+    } catch { stop = null; button.textContent = 'Speak'; button.classList.remove('live'); }
+  });
+}
+micButton($('#dictate'), $('#topic'));
+micButton($('#mic'), $('#answer'), () => $('#reply').requestSubmit());
+
+/* ---------- recap ---------- */
+$('#recap-open').addEventListener('click', async () => {
+  const l = lesson, box = $('#recap');
+  if (!l.history.some(h => h.role === 'tutor')) return notice('Take a bit of the lesson first, then open the recap.');
+  if (playing) setPaused(true);
+  box.hidden = false;
+  const fresh = l.recapAt === l.history.length || l.sample;
+  if (!l.recap || !fresh) {
+    box.replaceChildren(make('p', 'Writing your recap and quiz…'));
+    box.scrollIntoView({ behavior: 'smooth' });
+    try { l.recap = await post('/api/recap', payload(l)); l.recapAt = l.history.length; await keep(l); }
+    catch (e) { if (l === lesson) box.replaceChildren(make('p', e.message)); return; }
+    if (l !== lesson) return;
+  }
+  drawRecap(l.recap);
+  box.scrollIntoView({ behavior: 'smooth' });
+});
+
+function drawRecap({ notes, quiz, cards }) {
+  const box = $('#recap');
+  box.replaceChildren();
+  const part = title => { const s = make('section'); s.append(make('h2', title)); box.append(s); return s; };
+  if (notes.length) { const u = make('ul'); notes.forEach(n => u.append(rich(n, make('li')))); part('What to remember').append(u); }
+  if (quiz.length) {
+    const s = part('Check yourself');
+    quiz.forEach((q, n) => {
+      const d = make('div', undefined, 'question'), opts = make('div', undefined, 'options'), why = make('p');
+      why.setAttribute('role', 'status');
+      d.append(rich(`${n + 1}. ${q.question}`, make('p')), opts, why);
+      q.options.forEach((o, i) => {
+        const b = make('button');
+          b.append(rich(o));
+        b.addEventListener('click', () => {
+          [...opts.children].forEach((x, j) => { x.disabled = true; if (j === q.answer) x.classList.add('right'); });
+          if (i !== q.answer) b.classList.add('wrong');
+          rich(`${i === q.answer ? 'Correct.' : 'Not this one.'} ${q.why}`, why);
+        });
+        opts.append(b);
+      });
+      s.append(d);
+    });
+  }
+  if (cards.length) {
+    const g = make('div', undefined, 'cards');
+    cards.forEach(c => {
+      const b = make('button');
+      const face = back => { b.replaceChildren(rich(back ? c.back : c.front)); b.classList.toggle('flipped', back); };
+      face(false);
+      b.addEventListener('click', () => face(!b.classList.contains('flipped')));
+      g.append(b);
+    });
+    part('Flashcards').append(g);
+  }
+}
+
+/* ---------- save and share ---------- */
+let job = null;
+$('#job button').addEventListener('click', () => job?.abort());
+$('.menu').addEventListener('click', async e => {
+  const kind = e.target.dataset.save;
+  if (!kind) return;
+  $('.menu').open = false;
+  const steps = lesson.history.flatMap(h => h.steps ?? []);
+  if (!steps.length) return notice('There is nothing on the board yet.');
+  try {
+    if (kind === 'png') await savePng([...$('#board').querySelectorAll('.block:not(.waiting)')], fileName(lesson.topic, 'png'));
+    else if (kind === 'pdf') print();
+    else if (kind === 'json') { const { topic, mode, level, language, notes, history, recap } = lesson; saveJson({ topic, mode, level, language, notes, history, recap }, fileName(lesson.topic, 'json')); }
+    else {
+      if (job) return;
+      if (playing) setPaused(true);
+      job = new AbortController();
+      $('#job').hidden = false;
+      const narrated = prefs.voice === 'kokoro' && lesson.language === 'English';
+      if (!narrated) notice('This video has captions but no sound. For narration, choose the Natural voice first (English only).');
+      await loadVoice();
+      await saveVideo(steps, { name: fileName(lesson.topic, 'x').slice(0, -2), narrated: narrated && prefs.voice === 'kokoro', signal: job.signal, onProgress: t => { $('#job span').textContent = t; } });
+    }
+  } catch (err) { if (err.name !== 'AbortError') notice(err.message); }
+  finally { if (kind === 'video') { job = null; $('#job').hidden = true; } }
+});
+
+/* ---------- start screen ---------- */
+function drawAttached() {
+  $('#attached').replaceChildren(...attached.map(a => {
+    const li = make('li'), x = make('button', 'Remove', 'ghost');
+    x.type = 'button';
+    x.addEventListener('click', () => { attached = attached.filter(o => o !== a); drawAttached(); });
+    li.append(make('span', a.note ? `${a.name}. ${a.note}` : a.name), x);
+    return li;
+  }));
+}
+async function attach(work) {
+  notice('Reading…');
+  try { attached.push(await work()); notice(''); } catch (e) { notice(e.message); }
+  drawAttached();
+}
+const addFiles = async list => { for (const f of list) await attach(() => readFile(f)); };
+$('#files').addEventListener('change', async e => { await addFiles([...e.target.files]); e.target.value = ''; });
+$('#ask').addEventListener('dragover', e => e.preventDefault());
+$('#ask').addEventListener('drop', e => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
+$('#topic').addEventListener('paste', e => { if (e.clipboardData.files.length) { e.preventDefault(); addFiles([...e.clipboardData.files]); } });
+$('#addlink').addEventListener('click', () => { $('#linkrow').hidden = false; $('#link').focus(); });
+const getLink = async () => { const url = $('#link').value.trim(); if (url) { await attach(() => readLink(url, post)); $('#link').value = ''; $('#linkrow').hidden = true; } };
+$('#getlink').addEventListener('click', getLink);
+$('#link').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); getLink(); } });
+
+$('#ask').addEventListener('submit', async e => {
+  e.preventDefault();
+  const topic = $('#topic').value.trim() || (attached.length ? `Teach me what is in ${attached.map(a => a.name).join(', ')}` : '');
+  if (!topic) return $('#topic').focus();
+  const images = attached.flatMap(a => a.images).slice(0, 4);
+  const base = { topic, level: $('#level').value, language: $('#language').value, source: attached.map(a => a.text).filter(Boolean).join('\n\n'), images };
+  const mode = new FormData(e.target).get('mode');
+  const clear = () => { attached = []; drawAttached(); $('#topic').value = ''; };
+  if (mode !== 'course') { begin({ ...base, mode }); return clear(); }
+  const go = e.target.querySelector('.go');
+  go.disabled = true; notice('Planning the course…');
+  try {
+    const c = { ...base, ...(await post('/api/course', { ...base, mode: 'topic' })), id: newId(), updated: Date.now() };
+    await store.put('courses', c);
+    notice(''); clear();
+    location.hash = `#/course/${c.id}`;
+  } catch (err) { notice(err.message); } finally { go.disabled = false; }
+});
+$('#topic').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#ask').requestSubmit(); } });
+$('#sample').addEventListener('click', () => { location.hash = '#/sample'; });
+$('#import').addEventListener('change', async e => {
+  try {
+    const l = cleanLesson(JSON.parse(await e.target.files[0].text()));
+    if (!l) throw new Error();
+    Object.assign(l, { id: newId(), created: Date.now(), updated: Date.now(), source: '', images: [], recapAt: l.history.length });
+    await store.put('lessons', l);
+    location.hash = `#/lesson/${l.id}`;
+  } catch { notice('That is not a Personal Tutor lesson file.'); }
+  e.target.value = '';
+});
+
+async function drawShelf() {
+  const items = [...(await store.all('courses')).map(c => ({ ...c, course: true })), ...await store.all('lessons')].sort((a, b) => b.updated - a.updated);
+  $('#lessons').replaceChildren(...(items.length ? items.map(l => {
+    const li = make('li'), a = make('a'), x = make('button', 'Delete', 'plain');
+    a.href = `#/${l.course ? 'course' : 'lesson'}/${l.id}`;
+    const name = l.course ? l.title : l.topic;
+    a.append(make('b', name.length > 90 ? name.slice(0, 88) + '…' : name), make('small', l.course ? `Course, ${l.lessons.length} lessons` : new Date(l.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })));
+    x.setAttribute('aria-label', `Delete ${name}`);
+    // The first press arms the button, the second deletes.
+    x.addEventListener('click', async () => {
+      if (x.textContent === 'Delete') { x.textContent = 'Sure?'; setTimeout(() => { x.textContent = 'Delete'; }, 3000); return; }
+      await store.remove(l.course ? 'courses' : 'lessons', l.id); drawShelf();
+    });
+    li.append(a, x);
+    return li;
+  }) : [make('li', 'Lessons you start are kept here, in this browser only.', 'empty')]));
+}
+
+async function openCourse(id) {
+  const c = await store.get('courses', id);
+  if (!c) { location.hash = '#/'; return; }
+  const taken = await store.all('lessons');
+  $('#course h1').textContent = c.title;
+  $('#course ol').replaceChildren(...c.lessons.map((l, i) => {
+    const li = make('li', l.title), old = taken.find(t => t.courseRef === `${id}/${i}`), b = make('button', old ? 'Open again' : 'Start', old ? '' : 'go');
+    b.addEventListener('click', () => (old ? (location.hash = `#/lesson/${old.id}`)
+      : begin({ topic: `${l.title}. ${l.goal}`, mode: 'topic', level: c.level, language: c.language, source: c.source, images: c.images, courseRef: `${id}/${i}` })));
+    li.append(make('p', l.goal), b);
+    return li;
+  }));
+  show('course');
+}
+
+async function route() {
+  const [, page, id] = location.hash.split('/');
+  notice('');
+  if (page === 'lesson' && id) {
+    const l = await store.get('lessons', id);
+    if (l) return openLesson(l);
+  }
+  halt();
+  if (page === 'sample') return openLesson({ ...structuredClone(sample), sample: true });
+  if (page === 'course' && id) return openCourse(id);
+  lesson = null;
+  show('home');
+  await drawShelf();
+  const s = await fetch('/api/status').then(r => r.json()).catch(() => ({ ok: false, problem: 'The tutor server is not running.' }));
+  if (!s.ok && !$('#home').hidden) notice(`No model is ready yet. ${s.problem} The sample lesson works without one.`);
+}
+addEventListener('hashchange', route);
+addEventListener('popstate', () => { if (!location.hash) route(); });
+addEventListener('pagehide', () => voice.stop());
+route();
+if (prefs.voice === 'kokoro') loadVoice();

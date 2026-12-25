@@ -1,0 +1,147 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chat, complete, config, LLMError, status } from './lib/llm.js';
+import { cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream } from './public/parse.js';
+import { coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
+import { courseSchema, recapSchema, turnSchema } from './lib/schema.js';
+import { fetchUrl, htmlToText, pickRelevant } from './lib/source.js';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json' };
+const VENDOR = { katex: 'katex/dist', pdfjs: 'pdfjs-dist/build', fflate: 'fflate/esm', kalam: '@fontsource/kalam', atkinson: '@fontsource/atkinson-hyperlegible', smiles: 'smiles-drawer/dist', d3array: 'd3-array/dist', d3geo: 'd3-geo/dist', topojson: 'topojson-client/dist', atlas: 'world-atlas' };
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+// The optional natural voice runs in one worker, and only that file may reach the model hosts.
+const VOICE_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src blob:";
+const MAX_BODY = 25 * 1024 * 1024;
+
+class BadRequest extends Error {}
+
+async function readJson(req) {
+  if (!req.headers['content-type']?.startsWith('application/json')) throw new BadRequest('Send JSON.');
+  const parts = [];
+  let size = 0;
+  for await (const c of req) {
+    if ((size += c.length) > MAX_BODY) throw new BadRequest('That is too much material for one lesson.');
+    parts.push(c);
+  }
+  try { return JSON.parse(Buffer.concat(parts)); } catch { throw new BadRequest('Bad JSON.'); }
+}
+
+function readLesson(b, cfg) {
+  const s = (v, max, d = '') => (typeof v === 'string' ? v.trim().slice(0, max) : '') || d;
+  const topic = s(b.topic, 4000);
+  if (!topic) throw new BadRequest('Tell the tutor what you want to learn.');
+  const history = (Array.isArray(b.history) ? b.history : []).slice(-14)
+    .map(h => (h?.role === 'tutor' ? { role: 'tutor', steps: (Array.isArray(h.steps) ? h.steps : []).map(cleanStep).filter(Boolean) }
+      : { role: 'student', text: s(h?.text, 4000, '...'), interrupted: h?.interrupted === true }));
+  const lastSaid = history.filter(h => h.role === 'student').at(-1)?.text ?? '';
+  return {
+    topic, history,
+    mode: ['topic', 'homework', 'exam'].includes(b.mode) ? b.mode : 'topic',
+    level: s(b.level, 60, 'high school'), language: s(b.language, 40, 'English'), notes: s(b.notes, 6000),
+    source: pickRelevant(s(b.source, 5_000_000), `${topic} ${lastSaid}`, cfg.sourceChars),
+    images: (Array.isArray(b.images) ? b.images : []).filter(i => typeof i === 'string' && /^[A-Za-z0-9+/=]+$/.test(i)).slice(0, 4),
+  };
+}
+
+const json = (res, code, data) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); };
+
+const routes = {
+  async '/api/notes'(b, res, cfg, signal) {
+    const l = readLesson(b, cfg);
+    json(res, 200, { notes: (await complete(cfg, notesPrompt(l), { images: l.images, signal })).trim() });
+  },
+  // Streams one lesson step per line as the model produces them.
+  async '/api/turn'(b, res, cfg, signal) {
+    const l = readLesson(b, cfg);
+    const parser = new ObjectStream();
+    let sent = 0;
+    const send = o => { if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }); res.write(JSON.stringify(o) + '\n'); };
+    try {
+      for await (const t of chat(cfg, turnPrompt(l), { images: l.images, signal, schema: turnSchema })) {
+        for (const raw of parser.push(t)) {
+          const step = cleanStep(raw);
+          if (step) { send(step); sent++; }
+        }
+      }
+      if (!sent) throw new LLMError('The model did not answer in the lesson format. Try again, or use a larger model.');
+    } catch (e) {
+      if (signal.aborted || !res.headersSent) throw e;
+      send({ error: e instanceof LLMError ? e.message : 'The lesson stream broke off.' });
+    }
+    res.end();
+  },
+  async '/api/recap'(b, res, cfg, signal) {
+    const l = readLesson(b, cfg);
+    const transcript = l.history.map(h => (h.role === 'student' ? `Student: ${h.text}` : h.steps.map(s => `Tutor: ${s.say}${s.board ? ` [board: ${JSON.stringify(s.board)}]` : ''}`).join('\n'))).join('\n').slice(-12000);
+    const recap = cleanRecap(firstObject(await complete(cfg, recapPrompt({ ...l, transcript }), { signal, schema: recapSchema })));
+    if (!recap) throw new LLMError('The model did not return a usable recap. Try again.');
+    json(res, 200, recap);
+  },
+  async '/api/course'(b, res, cfg, signal) {
+    const l = readLesson(b, cfg);
+    const course = cleanCourse(firstObject(await complete(cfg, coursePrompt(l), { images: l.images, signal, schema: courseSchema })));
+    if (!course) throw new LLMError('The model did not return a usable course plan. Try again.');
+    json(res, 200, course);
+  },
+  async '/api/fetch'(b, res) {
+    let got;
+    try { got = await fetchUrl(String(b.url ?? '')); } catch (e) { throw new BadRequest(e.message); }
+    if (/html|xml/.test(got.type)) return json(res, 200, { kind: 'text', ...htmlToText(got.body.toString('utf8')) });
+    if (got.type.startsWith('text/')) return json(res, 200, { kind: 'text', title: got.url, text: got.body.toString('utf8') });
+    json(res, 200, { kind: 'file', type: got.type, name: decodeURIComponent(new URL(got.url).pathname.split('/').pop() || 'file'), data: got.body.toString('base64') });
+  },
+};
+
+async function serveStatic(pathname, res) {
+  const vendor = /^\/vendor\/(\w+)\/(.+)$/.exec(pathname);
+  if (vendor && !Object.hasOwn(VENDOR, vendor[1])) return json(res, 404, { error: 'Not found' });
+  const base = path.join(ROOT, vendor ? `node_modules/${VENDOR[vendor[1]]}` : 'public');
+  const file = path.join(base, vendor ? vendor[2] : pathname === '/' ? 'index.html' : pathname);
+  if (!file.startsWith(base + path.sep)) return json(res, 404, { error: 'Not found' });
+  try {
+    const data = await readFile(file);
+    if (pathname === '/voice-worker.js') res.setHeader('content-security-policy', VOICE_CSP);
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': vendor ? 'max-age=86400' : 'no-cache' });
+    res.end(data);
+  } catch { json(res, 404, { error: 'Not found' }); }
+}
+
+export function createServer(cfg = config(), { host = '127.0.0.1' } = {}) {
+  const localOnly = ['127.0.0.1', 'localhost', '::1'].includes(host);
+  return http.createServer(async (req, res) => {
+    res.setHeader('content-security-policy', CSP);
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.setHeader('referrer-policy', 'no-referrer');
+    const abort = new AbortController();
+    res.on('close', () => { if (!res.writableEnded) abort.abort(); });
+    try {
+      // Stops other websites from reaching a tutor running on this computer.
+      if (localOnly && !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')) return json(res, 403, { error: 'Unknown host' });
+      const origin = req.headers.origin;
+      if (req.method === 'POST' && origin && URL.parse(origin)?.host !== req.headers.host) return json(res, 403, { error: 'Cross-site request' });
+      const { pathname } = new URL(req.url, 'http://x');
+      if (pathname === '/api/status') return json(res, 200, await status(cfg));
+      if (Object.hasOwn(routes, pathname)) {
+        if (req.method !== 'POST') return json(res, 405, { error: 'Use POST' });
+        return await routes[pathname](await readJson(req), res, cfg, abort.signal);
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
+      await serveStatic(decodeURIComponent(pathname), res);
+    } catch (e) {
+      if (abort.signal.aborted) return;
+      const known = e instanceof BadRequest || e instanceof LLMError;
+      if (!known) console.error(e);
+      if (!res.headersSent) json(res, e instanceof BadRequest ? 400 : e instanceof LLMError ? 502 : 500, { error: known ? e.message : 'Something went wrong on the server.' });
+      else res.end();
+    }
+  });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env is optional */ }
+  const host = process.env.HOST || '127.0.0.1', port = Number(process.env.PORT) || 4321, cfg = config();
+  createServer(cfg, { host }).listen(port, host, () => console.log(`Personal Tutor AI: http://${host === '127.0.0.1' ? 'localhost' : host}:${port}  (${cfg.provider}, ${cfg.model})`));
+}
