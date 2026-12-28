@@ -88,11 +88,11 @@ const chalk = make('div', undefined, 'chalk'); chalk.hidden = true; document.bod
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Freehand pictures are drawn by a second request, started as soon as the tutor mentions one.
-async function finishBoard(board) {
+async function finishBoard(board, say) {
   const icons = async names => (await post('/api/icons', { names }, AbortSignal.timeout(5000)).catch(() => ({ icons: [] }))).icons;
   if (board?.type === 'icons' && !board.items.some(i => i.strokes.length)) { const found = await icons(board.items.map(i => `${i.label}|${i.icon}`)); board.items.forEach((i, k) => { i.strokes = found[k] ?? []; }); }
   if (board?.type === 'photo' && !board.img) {
-    const found = prefs.pictures === 'off' ? null : await findPicture(board).catch(() => null);
+    const found = prefs.pictures === 'off' ? null : await findPicture(board, say).catch(() => null);
     if (found) Object.assign(board, found); else [board.strokes] = await icons([board.search]);
   }
   if (board?.type === 'drawing' && !board.parts.some(p => p.strokes.length)) {
@@ -101,7 +101,7 @@ async function finishBoard(board) {
   return board;
 }
 // Voice and picture are made together, ahead of time, so nothing waits once the step begins.
-const ready = step => ({ step, clip: null, board: finishBoard(step.board) });
+const ready = step => ({ step, clip: null, board: finishBoard(step.board, step.say) });
 const speakSoon = item => { if (item) item.clip ??= voice.prepare(item.step.say ?? '', { language: lesson.language, engine: prefs.voice }); };
 const AHEAD = 2; // steps voiced early: enough to never wait, few enough not to waste the free limit
 

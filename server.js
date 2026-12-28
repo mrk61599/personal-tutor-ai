@@ -6,9 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chat, complete, config, LLMError, status } from './lib/llm.js';
 import { artParts, cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream, slim } from './public/parse.js';
-import { artPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
+import { artPrompt, pickPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
 import { artSchema, courseSchema, recapSchema, turnSchema } from './lib/schema.js';
-import { findIcon, iconPaths } from './lib/icons.js';
+import { chooseIcon, iconPaths } from './lib/icons.js';
 import { speech } from './lib/speech.js';
 import { fetchUrl, htmlToText, pickRelevant } from './lib/source.js';
 
@@ -16,7 +16,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json' };
 const VENDOR = {
   mp4: 'mp4-muxer/build', katex: 'katex/dist', pdfjs: 'pdfjs-dist/build', fflate: 'fflate/esm', kalam: '@fontsource/kalam', atkinson: '@fontsource/atkinson-hyperlegible', smiles: 'smiles-drawer/dist', d3array: 'd3-array/dist', d3geo: 'd3-geo/dist', topojson: 'topojson-client/dist', atlas: 'world-atlas' };
-const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://bioicons.com; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 // The optional natural voice runs in one worker, and only that file may reach the model hosts.
 const VOICE_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src blob:";
 // Lets an open tab notice that it is older than the server.
@@ -52,6 +52,12 @@ export function fits(step, lesson) {
   return step && (step.say || step.board || step.done) ? step : null;
 }
 
+// The model's own list of pictures with people or foreign labels overrules its choice.
+export function allowedPick(a, count) {
+  const pick = Number(a?.pick), no = [a?.people, a?.foreign].flatMap(x => (Array.isArray(x) ? x.map(Number) : []));
+  return Number.isInteger(pick) && pick >= 1 && pick <= count && !no.includes(pick) ? pick : 0;
+}
+
 function readLesson(b, cfg) {
   const s = (v, max, d = '') => (typeof v === 'string' ? v.trim().slice(0, max) : '') || d;
   const topic = s(b.topic, 4000);
@@ -69,6 +75,7 @@ function readLesson(b, cfg) {
   };
 }
 
+const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const json = (res, code, data) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); };
 
 const routes = {
@@ -110,9 +117,19 @@ const routes = {
     // Keep the order the tutor's marks rely on.
     json(res, 200, { ...art, parts: names.map((n, i) => art.parts.find(p => p.name.toLowerCase() === n.toLowerCase()) ?? { ...(art.parts[i] ?? { strokes: [] }), name: n }) });
   },
+  // Looks at a numbered sheet of pictures and says which one teaches the point, or 0 for none.
+  async '/api/pick'(b, res, cfg, signal) {
+    const count = Math.min(6, Math.max(1, Math.round(Number(b.count)) || 1));
+    if (typeof b.sheet !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(b.sheet)) throw new BadRequest('No pictures to look at.');
+    if (cfg.provider === 'ollama') throw new LLMError('A local model is too slow for this.');
+    // The small models do this well, and it leaves the better ones free to teach.
+    const [model, ...fallbacks] = [cfg.model, ...cfg.fallbacks].sort((x, y) => /lite/.test(y) - /lite/.test(x));
+    const answer = await complete({ ...cfg, model, fallbacks, local: '' }, pickPrompt({ count, search: str(b.search, 90), caption: str(b.caption, 90), say: str(b.say, 600) }), { images: [b.sheet], signal });
+    json(res, 200, { pick: allowedPick(firstObject(answer), count) });
+  },
   async '/api/icons'(b, res) {
     const names = (Array.isArray(b.names) ? b.names : []).slice(0, 6).map(x => String(x).slice(0, 90));
-    json(res, 200, { icons: names.map(x => iconPaths(x.split('|').map(findIcon).find(Boolean))) });
+    json(res, 200, { icons: names.map(x => iconPaths(chooseIcon(x))) });
   },
   async '/api/speech'(b, res, cfg, signal) {
     const text = typeof b.text === 'string' ? b.text.trim().slice(0, 1200) : '';

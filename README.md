@@ -41,14 +41,14 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
   | History, geography | timelines, maps with present-day borders |
   | Economics, statistics | bar charts, tables |
 
-  Real photos and labelled diagrams come from Wikipedia and Wikimedia Commons, with the author and licence shown under each one. Everyday things are drawn in chalk from three free icon sets stored in the app. Sixteen more pictures were drawn for this project (`public/art.js`). When none of these fit, the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
+  Labelled diagrams, science drawings and clear photos come from Wikimedia Commons, Wikipedia and [Bioicons](https://bioicons.com), with the author and licence shown under each one. Drawings come first, pictures of people are left out, and with a hosted model the AI looks at the choices and shows none if none helps. Everyday things are drawn in chalk from three free icon sets stored in the app. Sixteen more pictures were drawn for this project (`public/art.js`). When none of these fit, the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
 - **Voice in and out**, in 16 languages. **Teacher** is a natural voice that needs a Gemini key. **On this device** is a good English voice after one 92 MB download. **Built-in** is whatever your browser has.
 - **Recap, quiz and flashcards** after each lesson, and full replay.
 - **Export** as PNG, PDF, video or a lesson file others can open. Video is Full HD, wide or tall, with captions and the Teacher or On this device voice.
 
 ## Privacy
 
-Lessons are stored in your browser. The server keeps nothing. Three things can leave your computer: whatever you send to a hosted model, if you set one up; the names of things the tutor wants a picture of, which your browser looks up on Wikipedia (turn this off with **Wikipedia pictures**); and your speech when you press **Speak**, because Chrome and some other browsers use an online service to recognise it.
+Lessons are stored in your browser. The server keeps nothing. Three things can leave your computer: whatever you send to a hosted model, if you set one up; the names of things the tutor wants a picture of, which your browser looks up on Wikimedia, Wikipedia and Bioicons (turn this off with **Online pictures**); and your speech when you press **Speak**, because Chrome and some other browsers use an online service to recognise it.
 
 The server listens only on your own computer. It has no login, so do not set `HOST=0.0.0.0` on a network you do not trust: anyone who can reach it can use your model or API key.
 
@@ -74,7 +74,7 @@ No build step.
 | `lib/source.js` | fetches links safely, picks the relevant parts of long material |
 | `public/board.js` | draws every kind of board step |
 | `public/art.js` | the ready-made pictures |
-| `public/pictures.js` | finds free pictures on Wikipedia and Wikimedia Commons |
+| `public/pictures.js` | finds free teaching pictures online |
 | `lib/icons.js` | finds chalk icons of everyday things |
 | `public/timing.js` | matches drawing to speech |
 | `public/export.js` | pictures and videos |

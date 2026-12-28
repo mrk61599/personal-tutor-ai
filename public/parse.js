@@ -102,7 +102,7 @@ const boards = {
   photo: b => {
     const search = str(b.search, 90), img = typeof b.img === 'string' && b.img.length < 2_000_000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(b.img) ? b.img : '';
     return search && { search, kind: b.kind === 'diagram' ? 'diagram' : 'photo', caption: plainMath(str(b.caption, 90)),
-      ...(img && { img, w: Math.min(900, num(b.w, 640)), h: Math.min(640, num(b.h, 420)), credit: str(b.credit, 160), page: /^https:\/\/(commons|upload)\.wikimedia\.org\/|^https:\/\/en\.wikipedia\.org\//.test(b.page) ? str(b.page, 600) : '' }) };
+      ...(img && { img, w: Math.min(900, num(b.w, 640)), h: Math.min(640, num(b.h, 420)), credit: str(b.credit, 160), page: /^https:\/\/(commons|upload)\.wikimedia\.org\/|^https:\/\/en\.wikipedia\.org\/|^https:\/\/bioicons\.com\//.test(b.page) ? str(b.page, 600) : '' }) };
   },
   icons: b => {
     const items = arr(b.items, 5).map(i => (typeof i === 'string' ? { icon: i } : i)).map(i => ({ icon: str(i?.icon, 40), n: Math.min(12, Math.max(1, Math.round(num(i?.n, 1)))), label: plainMath(str(i?.label, 40)),

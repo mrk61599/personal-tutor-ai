@@ -158,7 +158,9 @@ test('numbers become pictures', () => {
 });
 
 test('icons are found by name, never by a loose tag', async () => {
-  const { findIcon, iconPaths } = await import('../lib/icons.js');
+  const { chooseIcon, findIcon, iconPaths } = await import('../lib/icons.js');
+  assert.equal(chooseIcon('The First Estate (Clergy)|crown'), 'crown');
+  assert.equal(chooseIcon('Right: To Lungs|cloud'), 'lungs');
   for (const w of ['factory', 'trucks', 'water', 'king', 'tree', 'crowd', 'pizza', 'battery', 'money', 'elephant', 'cow', 'bird']) assert.ok(iconPaths(findIcon(w)).length, w);
   assert.equal(findIcon('qwxyz'), null);
   assert.doesNotMatch(findIcon('pipe') ?? '', /bong/);
@@ -181,5 +183,15 @@ test('a picture must match what was asked for', async () => {
   const { match } = await import('../public/pictures.js');
   assert.equal(match('steam engine', 'Steam engine'), 1);
   assert.equal(match('waterfall', 'Milk'), 0);
+  assert.equal(match('honey bee anatomy', 'File:HoneyBeeAnatomy.svg'), 1);
   assert.ok(match('digestive system diagram', 'File:Digestive system diagram en.svg') === 1);
+});
+
+test('pictures of people are left out, body and machine diagrams are not', async () => {
+  const { showsPeople } = await import('../public/pictures.js');
+  assert.ok(showsPeople('File:Portrait of a king.jpg'));
+  assert.ok(showsPeople('File:Trench 1914.svg', 'Riflemen|World War I'));
+  assert.ok(showsPeople('File:Gandhi.jpg', '1869 births'));
+  assert.ok(!showsPeople('File:Digestive system diagram en.svg', 'Human anatomy|Diagrams'));
+  assert.ok(!showsPeople('File:Engine watt.svg', 'Images by a woman|Watt engines'));
 });

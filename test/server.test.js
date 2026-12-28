@@ -111,3 +111,12 @@ test('a ready picture of something else is left out', async () => {
   assert.ok(fits(circuit(), { topic: 'Electric circuits', mode: 'topic' }).board);
   assert.equal(fits({ say: 'x', board: { type: 'sketch', shapes: [{ kind: 'rect', text: 'Emperor' }] } }, { topic: 'x', mode: 'topic' }).board.type, 'icons');
 });
+
+test('a picture with people or foreign labels is refused even if picked', async () => {
+  const { allowedPick } = await import('../server.js');
+  assert.equal(allowedPick({ people: [2], foreign: [], pick: 1 }, 3), 1);
+  assert.equal(allowedPick({ people: [2], foreign: [], pick: 2 }, 3), 0);
+  assert.equal(allowedPick({ people: [], foreign: ['3'], pick: 3 }, 3), 0);
+  assert.equal(allowedPick({ pick: 9 }, 3), 0);
+  assert.equal(allowedPick(null, 3), 0);
+});
