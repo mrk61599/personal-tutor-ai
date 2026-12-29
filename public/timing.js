@@ -44,11 +44,19 @@ export function clock(say, duration, quiet = []) {
   };
 }
 
+// A moment to take things in, in seconds: short after each step, longer before a new idea.
+export const BREATH = 0.8, NEW_IDEA = 1.8;
+
+// The head of a table comes before what the tutor calls part 1, which is the first row.
+export const headRow = (block, type) => (type === 'table' && block.querySelector('thead') ? 1 : 0);
+
 // Start and length for every part. Parts without a mark share the time around the ones that have one.
-export function schedule(say, parts, duration, quiet) {
+// `lead` parts at the start have no number of their own, unless the marks count them too.
+export function schedule(say, parts, duration, quiet, lead = 0) {
   const at = clock(say, duration, quiet), known = new Map();
+  if (Math.max(0, ...[...say.matchAll(MARK)].map(m => Number(m[1]))) + lead > parts) lead = 0;
   for (const m of say.matchAll(MARK)) {
-    const k = Number(m[1]) - 1;
+    const k = Number(m[1]) - 1 + lead;
     if (k >= 0 && k < parts && !known.has(k)) known.set(k, at(unmark(say.slice(0, m.index)).length));
   }
   const starts = Array.from({ length: parts }, (_, i) => known.get(i));

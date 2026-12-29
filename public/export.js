@@ -1,7 +1,8 @@
 // Saves the board as a PNG, and a lesson as a narrated video. All of it happens in this browser.
 import { animate, drawnAt, follow, movement, parts, rest } from './board.js';
 import { apply, ease } from './motion.js';
-import { captions, schedule } from './timing.js';
+import { BREATH, captions, headRow, schedule } from './timing.js';
+import { outlines } from './trace.js';
 
 const dataUrl = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
 
@@ -78,22 +79,67 @@ export async function savePng(blocks, name) {
 // Nothing plays while it is made: the frames are encoded as fast as this computer can.
 const FPS = 30, RATE = 48000;
 
-// A shape as points, so any part of it can be drawn. Jumps between separate lines are kept as jumps.
+// A shape as points, so any part of it can be drawn. The separate lines of one path stay separate.
 function trace(e, origin) {
-  if (!(e.getTotalLength() > 0)) return null;
-  const m = e.getScreenCTM(), n = e.getTotalLength(), step = Math.max(1.5, n / 600), pts = [];
-  let last = null;
-  for (let d = 0; ; d = Math.min(n, d + step)) {
-    const p = e.getPointAtLength(d);
-    pts.push([p.x * m.a + p.y * m.c + m.e - origin.left, p.x * m.b + p.y * m.d + m.f - origin.top, !last || Math.hypot(p.x - last.x, p.y - last.y) > step * 2.2]);
-    last = p;
-    if (d >= n) break;
+  const n = e.getTotalLength();
+  if (!(n > 0)) return null;
+  const m = e.getScreenCTM(), step = Math.max(1.5, n / 600), pts = [], many = e.matches('path') ? outlines(e.getAttribute('d')) : [];
+  const lines = many.length > 1 ? many.map(d => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p; }) : [e];
+  for (const line of lines) {
+    const long = line.getTotalLength();
+    for (let d = 0, first = true; ; d = Math.min(long, d + step), first = false) {
+      const p = line.getPointAtLength(d);
+      pts.push([p.x * m.a + p.y * m.c + m.e - origin.left, p.x * m.b + p.y * m.d + m.f - origin.top, first]);
+      if (d >= long && !first) break; // a dot has two points as well, or it would not be painted
+    }
   }
   return { pts, width: parseFloat(getComputedStyle(e).strokeWidth) * Math.hypot(m.a, m.b) };
 }
 
-async function makeScene({ step, board }, clip, last, width) {
-  const scene = { clip, lines: captions(step.say ?? '', clip.duration, clip.quiet), strokes: [], inks: [], block: last };
+// The lines of a long title or sum, so the chalk writes one after the other.
+function linesOf(e) {
+  const whole = e.getBoundingClientRect();
+  if (!(e instanceof HTMLElement) || e.matches('.math, img') || whole.height < 1.6 * parseFloat(getComputedStyle(e).lineHeight)) return [whole];
+  const range = document.createRange(), out = [];
+  range.selectNodeContents(e);
+  for (const r of range.getClientRects()) {
+    const l = out.at(-1);
+    if (l && r.top < l.bottom - l.height / 2) { const x = Math.min(l.left, r.left), y = Math.min(l.top, r.top); out[out.length - 1] = new DOMRect(x, y, Math.max(l.right, r.right) - x, Math.max(l.bottom, r.bottom) - y); }
+    else if (r.width) out.push(r);
+  }
+  return out.length ? out : [whole];
+}
+
+// On a phone the names in a drawing would be too small to read, so they are painted larger there. A name at the side grows
+// towards the picture, and makes room for the ones above and below. A name beside a moving part grows away from that part.
+function enlarge(scene, unit) {
+  const near = (v, a, b) => Math.min(b, Math.max(a, v)), names = [...Map.groupBy(scene.inks.filter(s => s.of), s => s.of).values()].map(all => {
+    const x0 = Math.min(...all.map(s => s.x)), y0 = Math.min(...all.map(s => s.y)), x1 = Math.max(...all.map(s => s.x + s.w)), y1 = Math.max(...all.map(s => s.y + s.h)), to = all[0].spot;
+    return { all, of: all[0].of, x0, x1, w: x1 - x0, h: y1 - y0 - 8, mid: (y0 + y1) / 2, at: to ? [near(to[0], x0, x1), near(to[1], y0, y1)] : [x0 > scene.w / 2 ? x1 : x0, (y0 + y1) / 2], side: to ? 0 : x0 > scene.w / 2 ? 2 : 1 };
+  });
+  const z = [1.5, 1.4, 1.3, 1.2, 1.1].find(k => [1, 2].every(side => names.filter(n => n.side === side).reduce((sum, n) => sum + n.h * k + 5, 0) < scene.h) && names.every(n => !n.side || n.w * k < 122 * unit));
+  if (!z) return;
+  for (const side of [1, 2]) {
+    const list = names.filter(n => n.side === side).sort((a, b) => a.mid - b.mid), room = n => n.h * z + 5;
+    let y = 0;
+    for (const n of list) { n.y = Math.max(y + room(n) / 2, n.mid); y = n.y + room(n) / 2; }
+    y = scene.h;
+    for (const n of list.reverse()) { n.y = Math.min(y - room(n) / 2, n.y); y = n.y - room(n) / 2; }
+  }
+  for (const n of names) {
+    const dy = n.side ? n.y - n.mid : 0;
+    for (const s of n.all) Object.assign(s, { z, by: n.at, dy });
+    if (!n.side) continue;
+    // The line to the part begins where the larger name ends.
+    for (const s of scene.strokes) if (s.of === n.of) {
+      const [x, y] = s.pts.at(-1), x0 = n.side === 1 ? Math.min(x, n.x0 + n.w * z + 4) : Math.max(x, n.x1 - n.w * z - 4), y0 = n.mid + dy;
+      s.pts = Array.from({ length: 30 }, (_, i) => [x0 + (x - x0) * i / 29, y0 + (y - y0) * i / 29, !i]);
+    }
+  }
+}
+
+async function makeScene({ step, board, rest: gap = BREATH }, clip, last, width, tall) {
+  const scene = { clip, gap, lines: captions(step.say ?? '', clip.duration, clip.quiet), strokes: [], inks: [], block: last };
   const data = await board;
   if (!data) return scene;
   const { block, old } = await follow(data, last);
@@ -101,37 +147,49 @@ async function makeScene({ step, board }, clip, last, width) {
   box.className = 'board still measure'; box.dir = document.querySelector('#board')?.dir ?? 'ltr'; box.style.width = `${width}px`;
   box.append(block); document.body.append(box);
   try {
-    animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet), clip.duration);
+    animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet, headRow(block, data.type)), clip.duration);
     const o = box.getBoundingClientRect(), when = e => ({ at: Number(e.dataset.at ?? 0), for: Number(e.dataset.for ?? 0) });
     // What moves, and from when on. If the picture is continued from an earlier step, it goes on from there.
     const moves = movement(block), at = moves && block.querySelector('svg.drawing').getScreenCTM();
     if (moves) scene.motion = { moves, at: [at.a, at.b, at.c, at.d, at.e - o.left, at.f - o.top], since: new Map([...drawnAt(block, moves)].map(([set, s]) => [set, s.at])) };
+    const pic = data.type === 'drawing' && block.querySelector('svg.drawing'), k = pic ? pic.getScreenCTM() : null, leads = pic?.lastElementChild;
     for (const e of block.querySelectorAll('.stroke, .ink')) {
+      let of = null; // the name this belongs to, with its line
+      if (tall && leads?.contains(e)) { of = e; while (of.parentNode !== leads) of = of.parentNode; }
+      const name = of && e.matches('text, .name') && { of, ...(e.matches('.name') && { spot: apply([k.a, k.b, k.c, k.d, k.e - o.left, k.f - o.top], [Number(of.dataset.tx), Number(of.dataset.ty)]) }) };
       const css = getComputedStyle(e), g = e.closest('[data-move]'), lead = e.closest('[data-goes]'), move = moves && { ...(g && { m: Number(g.dataset.move) }), ...(lead && !e.matches('text') && { tip: Number(lead.dataset.goes), to: [Number(lead.dataset.tx), Number(lead.dataset.ty)] }) };
-      if (e.matches('.stroke')) { let line = null; try { line = trace(e, o); } catch { /* a path that cannot be measured */ } if (line) scene.strokes.push({ ...line, ...move, ...when(e), color: css.stroke, glow: css.filter !== 'none' }); }
+      if (e.matches('.stroke')) { let line = null; try { line = trace(e, o); } catch { /* a path that cannot be measured */ } if (line) scene.strokes.push({ ...line, of, ...move, ...when(e), color: css.stroke, glow: css.filter !== 'none' }); }
       else if (e.matches('.flow')) { const m = e.getScreenCTM(); scene.strokes.push({ flow: new Path2D(e.getAttribute('d')), long: parseFloat(css.strokeDasharray) || 0, gap: Number(e.dataset.gap), width: parseFloat(css.strokeWidth), box: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...move, ...when(e), color: css.stroke }); }
       else if (e.matches('.wash')) { const m = e.getScreenCTM(); scene.strokes.push({ wash: new Path2D(e.getAttribute('d')), box: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...move, ...when(e), color: css.fill, solid: e.matches('.solid') }); }
-      else { const r = e.getBoundingClientRect(); if (r.width) scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - 4, w: r.width + 4, h: r.height + 8, ...move, ...when(e) }); }
+      else {
+        const all = linesOf(e).filter(r => r.width), long = all.reduce((n, r) => n + r.width, 0), one = all.length === 1, { at, for: span } = when(e);
+        let from = at;
+        for (const r of all) { const d = span * r.width / long; scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - (one ? 4 : 0), w: r.width + 4, h: r.height + (one ? 8 : 0), ...move, ...name, at: from, for: d }); from += d; }
+      }
     }
     scene.w = width; scene.h = Math.ceil(block.getBoundingClientRect().height) + 12;
+    if (k) enlarge(scene, k.a);
     // The part that holds something, so a short equation fills the frame like a large picture does.
     const rects = [...block.querySelectorAll('svg, table, .key, .ink')].map(x => x.getBoundingClientRect()).filter(r => r.width);
     const l = Math.min(...rects.map(r => r.left)) - o.left, r = Math.max(...rects.map(r => r.right)) - o.left;
     scene.view = rects.length ? { x: (l + r) / 2, w: r - l + 24 } : { x: width / 2, w: width };
     block.classList.remove('writing');
-    const layer = cls => { const c = document.createElement('div'); c.className = cls; c.append(block.cloneNode(true)); return toImage(c, width, scene.h, 0, true).then(img => {
+    const layer = cls => { const c = document.createElement('div'); c.className = cls; c.append(copy.cloneNode(true)); return toImage(c, width, scene.h, 0, true).then(img => {
       const big = new OffscreenCanvas(width * 2.5, scene.h * 2.5); // painted once, in high resolution, then only copied
       big.getContext('2d').drawImage(img, 0, 0, big.width, big.height);
       return big;
     }); };
-    [scene.base, scene.ink] = await Promise.all([layer('only-base'), layer('only-ink')]);
+    // Made when the scene is near and forgotten when it is over: a long lesson would need gigabytes otherwise.
+    const copy = block.cloneNode(true);
+    scene.layers = { async load() { [this.base, this.ink] = await Promise.all([layer('only-base'), layer('only-ink')]); } };
     Object.assign(scene, { block, same: !!old });
   } finally { box.remove(); }
   return scene;
 }
 
 function paintScene(g, scene, t) {
-  g.drawImage(scene.base, 0, 0, scene.w, scene.h);
+  const { base, ink } = scene.layers;
+  g.drawImage(base, 0, 0, scene.w, scene.h);
   let tip = null;
   const part = s => (s.for ? Math.min(1, Math.max(0, (t - s.at) / s.for)) : 1);
   g.lineCap = g.lineJoin = 'round';
@@ -158,15 +216,15 @@ function paintScene(g, scene, t) {
     g.stroke(); g.restore();
     if (p < 1) { tip = s.pts[Math.min(end, s.pts.length) - 1]; if (s.m !== undefined) tip = apply(mo.at, apply(pose(s.m).m, apply(toPicture, tip))); }
   }
-  const kx = scene.ink.width / scene.w, ky = scene.ink.height / scene.h;
+  const kx = ink.width / scene.w, ky = ink.height / scene.h;
   for (const s of scene.inks) {
     const p = part(s), w = s.w * p, x = Math.max(0, s.x), y = Math.max(0, s.y), h = Math.min(s.h, scene.h - y);
     if (w < 0.5 || h <= 0) continue;
-    const e = s.tip !== undefined && gone(s), was = g.globalAlpha;
+    const e = s.tip !== undefined && gone(s), was = g.globalAlpha, z = s.z ?? 1, X = z === 1 ? x : s.by[0] + (x - s.by[0]) * z, Y = z === 1 ? y : s.by[1] + (y - s.by[1]) * z + s.dy;
     if (e) g.globalAlpha = was * e.a;
-    g.drawImage(scene.ink, x * kx, y * ky, w * kx, h * ky, x + (e ? e.dx : 0), y + (e ? e.dy : 0), w, h);
+    g.drawImage(ink, x * kx, y * ky, w * kx, h * ky, X + (e ? e.dx : 0), Y + (e ? e.dy : 0), w * z, h * z);
     g.globalAlpha = was;
-    if (p < 1) tip = [s.x + w, s.y + s.h * 0.75];
+    if (p < 1) tip = [X + w * z, Y + s.h * z * 0.75];
   }
   return tip;
 }
@@ -189,30 +247,33 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
   const stopped = new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason), { once: true })), or = p => Promise.race([p, stopped]); // Cancel works at once, whatever is being waited for
   stopped.catch(() => {});
   const scenes = [];
-  let last = null, patience = 180;
+  let last = null, patience = 180, heard = false, lost = 0;
   // The free voice allows only so many sentences a minute. A video can wait for it, so it does.
-  items.forEach(i => speech(i.step)); // several voices are made side by side
+  for (const i of items) speech(i.step).then(async c => { await c.whole; heard ||= !!c.buffer; }); // several voices are made side by side
   const voiced = async step => {
-    for (;;) {
+    for (let tries = 0; ; tries++) {
       const clip = await or(speech(step));
       await or(clip.whole);
-      // Only the free limit and a broken line are worth waiting for. A voice that is not there will not come.
-      if (clip.buffer || !clip.text || !(clip.limited || clip.broken) || patience <= 0) return clip;
-      for (let s = 10; s > 0; s--) { signal.throwIfAborted(); onProgress(`The free voice needs a short rest. Trying again in ${s} s`); await new Promise(ok => setTimeout(ok, 1000)); }
-      patience -= 10;
+      if (clip.buffer || !clip.text || patience <= 0) return clip;
+      // The free limit and a broken line are worth waiting for. Other trouble is worth another try or two, unless there is no voice at all.
+      const wait = clip.limited || clip.broken;
+      if (!wait && (!clip.temporary || tries > 1 || (!heard && lost++))) return clip;
+      const pause = clip.limited ? 10 : 5;
+      for (let s = pause; s > 0; s--) { onProgress(`${clip.limited ? 'The free voice needs a short rest.' : 'The voice did not come through.'} Trying again in ${s} s`); await or(new Promise(ok => setTimeout(ok, 1000))); }
+      patience -= pause;
     }
   };
   for (const [i, item] of items.entries()) {
     signal.throwIfAborted();
     onProgress(`Preparing the voice and pictures: ${i + 1} of ${items.length}`);
-    const s = await or(makeScene(item, await voiced(item.step), last, wide));
+    const s = await or(makeScene(item, await voiced(item.step), last, wide, tall));
     last = s.block; scenes.push(s);
   }
   // A step without a picture keeps the one before it on screen.
-  for (const [i, s] of scenes.entries()) if (!s.base && i) { const p = scenes[i - 1]; Object.assign(s, { base: p.base, ink: p.ink, w: p.w, h: p.h, view: p.view, same: true, motion: p.motion && { ...p.motion }, strokes: p.strokes.map(x => ({ ...x, for: 0, glow: false })), inks: p.inks.map(x => ({ ...x, for: 0 })) }); }
+  for (const [i, s] of scenes.entries()) if (!s.layers && i) { const p = scenes[i - 1]; Object.assign(s, { layers: p.layers, w: p.w, h: p.h, view: p.view, same: true, motion: p.motion && { ...p.motion }, strokes: p.strokes.map(x => ({ ...x, for: 0, glow: false })), inks: p.inks.map(x => ({ ...x, for: 0 })) }); }
   let total = 0.3;
   for (const [i, s] of scenes.entries()) {
-    s.start = total; total += s.clip.duration + 0.8;
+    s.start = total; total += s.clip.duration + s.gap;
     const p = scenes[i - 1]; // the same picture goes on moving without a jump
     if (s.same && s.motion && p?.motion) Object.assign(s.motion, { since: p.motion.since, before: (p.motion.before ?? 0) + s.start - p.start });
   }
@@ -237,9 +298,9 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
     }
 
     const area = H - foot - head, frames = Math.ceil(total * FPS);
-    let now = 0, cam = null;
+    let now = 0, shown = -1, cam = null;
     const put = (s, t, alpha) => {
-      if (!s.base) return;
+      if (!s.layers) return;
       const k = Math.min((W - (tall ? 40 : 160)) / s.view.w, (area - 40) / s.h, tall ? 2.4 : 2.6);
       g.save(); g.globalAlpha = alpha;
       g.beginPath(); g.rect(0, head, W, area); g.clip();
@@ -263,6 +324,12 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
       if (failure) throw failure;
       const t = f / FPS;
       while (scenes[now + 1] && t >= scenes[now + 1].start) now++;
+      if (now !== shown) {
+        const near = new Set([scenes[now - 1], scenes[now]].map(x => x?.layers));
+        for (const x of scenes) if (x.layers?.base && !near.has(x.layers)) x.layers.base = x.layers.ink = null;
+        for (const x of near) if (x && !x.base) await or(x.load());
+        shown = now;
+      }
       const s = scenes[now], local = t - s.start, prev = scenes[now - 1];
       if (!cam || (local < 1 / FPS && !s.same)) cam = { x: 0, y: 0, z: 1 };
       g.fillStyle = bg; g.fillRect(0, 0, W, H);

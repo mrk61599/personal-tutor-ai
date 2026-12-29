@@ -1,6 +1,6 @@
 import { findPicture } from './pictures.js';
 import { animate, chalkAt, follow, parts, render, rich, inLanguage, wakeUp } from './board.js';
-import { captions, schedule, unmark } from './timing.js';
+import { BREATH, captions, headRow, NEW_IDEA, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
 import { progress } from './plan.js';
 import { readFile, readLink } from './sources.js';
@@ -198,7 +198,7 @@ async function playStep(item, my, onShow) {
   onShow?.();
   if (block) {
     putUp(up);
-    animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet), clip.duration);
+    animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet, headRow(block, data.type)), clip.duration);
     moves = block.getAnimations({ subtree: true });
     moves.forEach(m => m.pause());
   }
@@ -251,10 +251,9 @@ async function* readSteps(res) {
 const tabs = new BroadcastChannel('personal-tutor');
 tabs.onmessage = () => { if (playing && !paused) setPaused(true); };
 
-// A moment to take things in: short after each step, longer before a new idea.
-const BREATH = 800, NEW_IDEA = 1800;
-async function breathe(ms, my) {
-  for (let left = ms / Number(prefs.rate); left > 0 && my === turn; left -= 50) { await gate(); await new Promise(ok => setTimeout(ok, 50)); }
+// The pauses between steps.
+async function breathe(seconds, my) {
+  for (let left = seconds * 1000 / Number(prefs.rate); left > 0 && my === turn; left -= 50) { await gate(); await new Promise(ok => setTimeout(ok, 50)); }
 }
 
 const MOST_TURNS = 16; // a lecture ends here even if the tutor would go on
@@ -572,7 +571,7 @@ $('#save').addEventListener('click', async e => {
   const kind = e.target.dataset.save;
   if (!kind) return;
   $('#save').open = false;
-  const l = lesson, video = kind === 'video' || kind === 'tall', steps = l.history.flatMap(h => h.steps ?? []);
+  const l = lesson, video = kind === 'video' || kind === 'tall', steps = l.history.flatMap(h => h.steps ?? []), last = new Set(l.history.map(h => h.steps?.at(-1)));
   if (!steps.length) return notice('There is nothing on the board yet.');
   if (video && job) return notice('One video is being made already.');
   try {
@@ -583,7 +582,7 @@ $('#save').addEventListener('click', async e => {
       if (playing) setPaused(true);
       job = new AbortController();
       $('#job').hidden = false;
-      const items = steps.map(s => ready(s, job.signal)), result = await saveVideo(items, {
+      const items = steps.map(s => Object.assign(ready(s, job.signal), { rest: last.has(s) ? NEW_IDEA : BREATH })), result = await saveVideo(items, {
         name: fileName(nameOf(l), 'x').slice(0, -2), title: nameOf(l), tall: kind === 'tall', signal: job.signal,
         speech: step => voice.prepare(step.say ?? '', { language: l.language, engine: prefs.voice, signal: job.signal }),
         onProgress: t => { $('#job span').textContent = t; },

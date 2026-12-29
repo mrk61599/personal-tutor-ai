@@ -89,11 +89,12 @@ const fromPcm = bytes => {
 let pace = 10.5; // characters a second, learned from the clips so far
 
 // The clip is handed over at the first sound and goes on arriving, even while it plays. `whole` settles when all of it is here.
-async function teacher(text, language, signal = wanted.signal) {
-  const id = `4|${language}|${text}`; // the number changes when the way of speaking does
+async function teacher(text, language, own) {
+  const signal = own ?? wanted.signal;
+  const id = `5|${language}|${text}`; // the number changes when the way of speaking does
   const saved = await Promise.race([store.get('voice', id), new Promise(ok => setTimeout(ok, 400))]).catch(() => null);
   if (saved) try { return await fromBlob(saved.blob); } catch { /* unreadable: make it again */ }
-  if (Date.now() < restUntil) throw new Error('resting');
+  if (Date.now() < restUntil && !own) throw new Error('resting');
   await slot();
   let handed = false;
   try {
