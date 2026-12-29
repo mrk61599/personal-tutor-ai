@@ -1,118 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="wind turbine, cut open" data-also="wind turbines,wind power,wind energy,windmill generator">
-  <g id="scene">
-    <!-- Wind flow arrows entering from left -->
-    <path d="M 40 80 Q 90 85 130 90" stroke="yellow" stroke-width="2" fill="none"/>
-    <polygon points="135,90 125,85 127,93" stroke="yellow" fill="yellow"/>
-    <path d="M 30 145 Q 85 145 125 145" stroke="yellow" stroke-width="2" fill="none"/>
-    <polygon points="133,145 123,140 125,148" stroke="yellow" fill="yellow"/>
-    <path d="M 40 210 Q 90 205 130 200" stroke="yellow" stroke-width="2" fill="none"/>
-    <polygon points="135,200 127,197 125,205" stroke="yellow" fill="yellow"/>
-  </g>
-  <g id="tower">
-    <!-- Base and tapered tubular tower -->
-    <polygon points="255,190 295,190 315,390 235,390" stroke="white" stroke-width="2" fill="grey"/>
-    <!-- Shadow and cylindrical hatching -->
-    <polygon points="275,190 295,190 315,390 295,390" stroke="none" fill="black"/>
-    <line x1="250" y1="240" x2="300" y2="240" stroke="white" stroke-width="1"/>
-    <line x1="245" y1="290" x2="305" y2="290" stroke="white" stroke-width="1"/>
-    <line x1="240" y1="340" x2="310" y2="340" stroke="white" stroke-width="1"/>
-    <!-- Yaw bearing ring at tower top -->
-    <rect x="250" y="180" width="50" height="12" rx="3" stroke="white" stroke-width="1.5" fill="grey"/>
-  </g>
-  <g id="nacelle">
-    <!-- Back shell interior (cut open bottom & back) -->
-    <path d="M 220 185 L 450 185 Q 465 185 465 150 L 465 125 Q 465 105 440 105 L 220 105 Z" stroke="grey" stroke-width="1" fill="black"/>
-    <!-- Structural base bedplate inside nacelle -->
-    <rect x="225" y="172" width="230" height="10" stroke="white" stroke-width="1.5" fill="grey"/>
-    <!-- Outer shell rim indicating cut section -->
-    <path d="M 220 105 Q 340 100 440 105 Q 465 105 465 125 L 465 150 Q 465 185 450 185 L 220 185" stroke="white" stroke-width="2.5" fill="none"/>
-    <path d="M 220 102 L 220 108" stroke="white" stroke-width="2"/>
-    <path d="M 220 182 L 220 188" stroke="white" stroke-width="2"/>
-    <!-- Anemometer & wind vane on nacelle roof rear -->
-    <line x1="440" y1="105" x2="440" y2="78" stroke="white" stroke-width="1.5"/>
-    <circle cx="435" cy="78" r="3" stroke="white" stroke-width="1" fill="white"/>
-    <circle cx="445" cy="78" r="3" stroke="white" stroke-width="1" fill="white"/>
-    <line x1="420" y1="105" x2="420" y2="82" stroke="white" stroke-width="1.5"/>
-    <polygon points="415,82 425,78 425,86" stroke="white" fill="white"/>
-  </g>
-  <g id="main shaft">
-    <!-- Main bearing supports -->
-    <rect x="235" y="155" width="16" height="17" stroke="white" stroke-width="1.5" fill="grey"/>
-    <!-- Low speed shaft -->
-    <rect x="210" y="137" width="55" height="18" stroke="white" stroke-width="1.5" fill="grey"/>
-    <line x1="210" y1="146" x2="265" y2="146" stroke="white" stroke-width="1"/>
-    <!-- Flange connection to gearbox -->
-    <rect x="260" y="133" width="6" height="26" stroke="white" stroke-width="1" fill="white"/>
-  </g>
-  <g id="gearbox">
-    <!-- Gearbox housing block -->
-    <rect x="266" y="125" width="55" height="47" rx="3" stroke="white" stroke-width="1.5" fill="grey"/>
-    <rect x="271" y="130" width="45" height="37" stroke="grey" stroke-width="1" fill="black"/>
-    <!-- Cut-open view: internal planetary and spur gears -->
-    <circle cx="283" cy="148" r="14" stroke="yellow" stroke-width="1.5" fill="grey"/>
-    <circle cx="283" cy="148" r="8" stroke="white" stroke-width="1" fill="black"/>
-    <circle cx="303" cy="142" r="8" stroke="orange" stroke-width="1.5" fill="grey"/>
-    <circle cx="303" cy="154" r="5" stroke="white" stroke-width="1" fill="grey"/>
-    <!-- Gear teeth indication -->
-    <line x1="283" y1="131" x2="283" y2="135" stroke="yellow" stroke-width="1.5"/>
-    <line x1="283" y1="161" x2="283" y2="165" stroke="yellow" stroke-width="1.5"/>
-    <line x1="267" y1="148" x2="271" y2="148" stroke="yellow" stroke-width="1.5"/>
-    <line x1="295" y1="148" x2="299" y2="148" stroke="yellow" stroke-width="1.5"/>
-  </g>
-  <g id="brake">
-    <!-- High speed shaft -->
-    <rect x="321" y="142" width="28" height="8" stroke="white" stroke-width="1" fill="grey"/>
-    <!-- Mechanical disc brake -->
-    <ellipse cx="334" cy="146" rx="4" ry="16" stroke="white" stroke-width="1.5" fill="grey"/>
-    <!-- Brake calliper -->
-    <rect x="330" y="130" width="9" height="12" stroke="red" stroke-width="1" fill="red"/>
-  </g>
-  <g id="generator">
-    <!-- Generator cylindrical body -->
-    <rect x="349" y="124" width="75" height="48" rx="4" stroke="white" stroke-width="1.5" fill="blue"/>
-    <!-- Cooling fins / ribbed surface pattern -->
-    <line x1="358" y1="124" x2="358" y2="172" stroke="white" stroke-width="1"/>
-    <line x1="367" y1="124" x2="367" y2="172" stroke="white" stroke-width="1"/>
-    <line x1="376" y1="124" x2="376" y2="172" stroke="white" stroke-width="1"/>
-    <line x1="385" y1="124" x2="385" y2="172" stroke="white" stroke-width="1"/>
-    <line x1="394" y1="124" x2="394" y2="172" stroke="white" stroke-width="1"/>
-    <line x1="403" y1="124" x2="403" y2="172" stroke="white" stroke-width="1"/>
-    <line x1="412" y1="124" x2="412" y2="172" stroke="white" stroke-width="1"/>
-    <!-- Terminal / converter cable output -->
-    <path d="M 385 172 Q 385 185 365 190" stroke="orange" stroke-width="2" fill="none"/>
-    <!-- Cooling unit at rear -->
-    <rect x="424" y="130" width="16" height="36" rx="2" stroke="white" stroke-width="1.5" fill="grey"/>
-    <line x1="428" y1="135" x2="436" y2="135" stroke="white" stroke-width="1"/>
-    <line x1="428" y1="148" x2="436" y2="148" stroke="white" stroke-width="1"/>
-    <line x1="428" y1="161" x2="436" y2="161" stroke="white" stroke-width="1"/>
-  </g>
-  <g id="hub">
-    <!-- Aerodynamic nose cone (hub / spinner) -->
-    <path d="M 215 116 Q 165 130 150 146 Q 165 162 215 176 Z" stroke="white" stroke-width="2" fill="grey"/>
-    <!-- Blade pitch bearings / root mountings on hub -->
-    <ellipse cx="190" cy="123" rx="10" ry="5" stroke="white" stroke-width="1" fill="black"/>
-    <ellipse cx="190" cy="169" rx="10" ry="5" stroke="white" stroke-width="1" fill="black"/>
-    <ellipse cx="170" cy="146" rx="5" ry="12" stroke="white" stroke-width="1" fill="black"/>
-  </g>
-  <g id="blades">
-    <!-- Blade 1: pointing pointing up-left -->
-    <path d="M 183 121 Q 160 80 120 25 Q 128 35 150 85 Q 170 115 194 125 Z" stroke="white" stroke-width="2" fill="grey"/>
-    <path d="M 183 121 Q 155 75 120 25" stroke="white" stroke-width="1" fill="none"/>
-    <!-- Blade 2: pointing downward -->
-    <path d="M 184 171 Q 165 250 145 375 Q 155 350 178 260 Q 192 190 196 167 Z" stroke="white" stroke-width="2" fill="grey"/>
-    <path d="M 184 171 Q 165 260 145 375" stroke="white" stroke-width="1" fill="none"/>
-    <!-- Blade 3: pointing up-right, away from the viewer -->
-    <path d="M 192 138 Q 212 95 268 42 Q 262 58 240 92 Q 218 126 199 144 Z" stroke="white" stroke-width="1.5" fill="grey"/>
-    <!-- Rotation arrow near hub -->
-    <path d="M 140 120 A 30 30 0 0 1 140 170" stroke="yellow" stroke-width="2" fill="none"/>
-    <polygon points="144,172 136,177 135,166" stroke="yellow" fill="yellow"/>
-  </g>
-  <circle id="blades" class="tip" cx="140" cy="70" r="1"/>
-  <circle id="hub" class="tip" cx="200" cy="160" r="1"/>
-  <circle id="main shaft" class="tip" cx="240" cy="141" r="1"/>
-  <circle id="gearbox" class="tip" cx="290" cy="132" r="1"/>
-  <circle id="brake" class="tip" cx="334" cy="138" r="1"/>
-  <circle id="generator" class="tip" cx="385" cy="158" r="1"/>
-  <circle id="nacelle" class="tip" cx="445" cy="115" r="1"/>
-  <circle id="tower" class="tip" cx="275" cy="270" r="1"/>
+<g id="scene"><path d="M104 384Q300 374 496 384L496 392L104 392Z" fill="green" stroke="white" stroke-width="1.6"/></g>
+<g id="tower"><path d="M298 200L342 196L354 386L286 386Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M311 200L329 198L335 386L305 386Z" fill="black" stroke="white" stroke-width="1.4"/><path d="M296 240h16M293 290h15M289 340h16M331 240h14M333 290h15M334 340h17" fill="none" stroke="white" stroke-width="1.2"/></g>
+<g id="nacelle"><path d="M226 111.9L470 87.5Q498 85.5 498 108.7L498 164.7Q496 185.5 474 187.1L226 211.9Q240 161.9 226 111.9Z" fill="black" stroke="white" stroke-width="3"/><path d="M232 199.3L480 174.5L480 182.5L232 207.3Z" fill="grey" stroke="white" stroke-width="1.2"/><path d="M462 88.3v-16M454 72.3h16M478 86.7v-12l12 -4v8l-12 0" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="cable"><path d="M446 170.4L446 174.9L330 188.5Q320 190.5 320 202.5L320 378L470 378" fill="none" stroke="orange" stroke-width="5"/><g data-move="flow every 0.9 gap 14 link turbine"><path d="M446 170.4L446 174.9L330 188.5Q320 190.5 320 202.5L320 378L470 378" fill="none" stroke="white" stroke-width="5"/></g></g>
+<g id="generator"><path d="M424 120.6L470 116L470 168L424 172.6Z" fill="blue" stroke="white" stroke-width="1.8"/><path d="M470 116A26 26 0 0 1 470 168" fill="blue" stroke="white" stroke-width="1.8"/><circle cx="424" cy="146.6" r="26" fill="blue" stroke="white" stroke-width="2.2"/><circle cx="441.8" cy="156.9" r="3.6" fill="orange" stroke="white" stroke-width="1"/><circle cx="424" cy="167.1" r="3.6" fill="orange" stroke="white" stroke-width="1"/><circle cx="406.2" cy="156.9" r="3.6" fill="orange" stroke="white" stroke-width="1"/><circle cx="406.2" cy="136.4" r="3.6" fill="orange" stroke="white" stroke-width="1"/><circle cx="424" cy="126.1" r="3.6" fill="orange" stroke="white" stroke-width="1"/><circle cx="441.8" cy="136.4" r="3.6" fill="orange" stroke="white" stroke-width="1"/><circle cx="424" cy="146.6" r="15.5" fill="black" stroke="white" stroke-width="1.4"/><g data-move="turn 424 146.6 back every 3 stay link turbine"><path d="M424 133.6A13 13 0 0 1 424 159.6Z" fill="red" stroke="white" stroke-width="1.4"/><path d="M424 133.6A13 13 0 0 0 424 159.6Z" fill="white" stroke="white" stroke-width="1.4"/></g></g>
+<g id="brake"><g data-move="turn 392 149.8 back every 3 stay link turbine"><circle cx="392" cy="149.8" r="19" fill="grey" stroke="white" stroke-width="2"/><circle cx="401.2" cy="159" r="2.4" fill="black" stroke="white" stroke-width="1"/><circle cx="382.8" cy="159" r="2.4" fill="black" stroke="white" stroke-width="1"/><circle cx="382.8" cy="140.6" r="2.4" fill="black" stroke="white" stroke-width="1"/><circle cx="401.2" cy="140.6" r="2.4" fill="black" stroke="white" stroke-width="1"/></g><path d="M384 125.8L400 125.8L400 137.8L384 137.8Z" fill="red" stroke="white" stroke-width="1.6"/><path d="M367 148.3L424 142.6A4 4 0 0 1 424 150.6L367 156.3Z" fill="grey" stroke="white" stroke-width="1.8"/><g data-move="along every 1.5 stay link turbine" data-path="M396.5 152.4A3 3 0 0 0 396.5 146.4"><path d="M378 151.5L421 147.2" fill="none" stroke="black" stroke-width="1.8"/></g></g>
+<g id="gearbox"><path d="M282 111.3L381 101.4L381 183.4L282 193.3Z" fill="grey" stroke="white" stroke-width="1.8"/><g data-move="turn 322 152.3 every 12 stay link turbine"><path d="M355.1 150.1L360.3 150.9L360.3 153.7L355.1 154.5L354.8 157.5L359.6 159.5L359 162.2L353.8 161.8L352.8 164.7L357.1 167.7L355.9 170.2L350.9 168.7L349.3 171.2L352.8 175.1L351.1 177.2L346.5 174.7L344.4 176.8L346.9 181.4L344.8 183.1L340.9 179.6L338.4 181.2L339.9 186.2L337.4 187.4L334.4 183.1L331.5 184.1L331.9 189.3L329.2 189.9L327.2 185.1L324.2 185.4L323.4 190.6L320.6 190.6L319.8 185.4L316.8 185.1L314.8 189.9L312.1 189.3L312.5 184.1L309.6 183.1L306.6 187.4L304.1 186.2L305.6 181.2L303.1 179.6L299.2 183.1L297.1 181.4L299.6 176.8L297.5 174.7L292.9 177.2L291.2 175.1L294.7 171.2L293.1 168.7L288.1 170.2L286.9 167.7L291.2 164.7L290.2 161.8L285 162.2L284.4 159.5L289.2 157.5L288.9 154.5L283.7 153.7L283.7 150.9L288.9 150.1L289.2 147.1L284.4 145.1L285 142.4L290.2 142.8L291.2 139.9L286.9 136.9L288.1 134.4L293.1 135.9L294.7 133.4L291.2 129.5L292.9 127.4L297.5 129.9L299.6 127.8L297.1 123.2L299.2 121.5L303.1 125L305.6 123.4L304.1 118.4L306.6 117.2L309.6 121.5L312.5 120.5L312.1 115.3L314.8 114.7L316.8 119.5L319.8 119.2L320.6 114L323.4 114L324.2 119.2L327.2 119.5L329.2 114.7L331.9 115.3L331.5 120.5L334.4 121.5L337.4 117.2L339.9 118.4L338.4 123.4L340.9 125L344.8 121.5L346.9 123.2L344.4 127.8L346.5 129.9L351.1 127.4L352.8 129.5L349.3 133.4L350.9 135.9L355.9 134.4L357.1 136.9L352.8 139.9L353.8 142.8L359 142.4L359.6 145.1L354.8 147.1Z" fill="orange" stroke="white" stroke-width="1.4"/><circle cx="336.8" cy="167.1" r="7" fill="black" stroke="white" stroke-width="1.2"/><circle cx="307.2" cy="167.1" r="7" fill="black" stroke="white" stroke-width="1.2"/><circle cx="307.2" cy="137.5" r="7" fill="black" stroke="white" stroke-width="1.2"/><circle cx="336.8" cy="137.5" r="7" fill="black" stroke="white" stroke-width="1.2"/></g><g data-move="turn 367 152.3 back every 3 stay link turbine"><path d="M373 150.7L378.2 150.7L378.2 153.9L373 153.9L372 155.9L375.2 160L372.7 162.1L369.4 158L367.3 158.5L366.1 163.6L362.9 162.9L364.1 157.7L362.4 156.4L357.6 158.6L356.2 155.7L360.9 153.4L360.9 151.2L356.2 148.9L357.6 146L362.4 148.2L364.1 146.9L362.9 141.7L366.1 141L367.3 146.1L369.4 146.6L372.7 142.5L375.2 144.6L372 148.7Z" fill="yellow" stroke="white" stroke-width="1.2"/><circle cx="367" cy="152.3" r="2.6" fill="black" stroke="white" stroke-width="1"/></g></g>
+<g id="main shaft"><path d="M255 147.3L269 146.3L269 195.3L255 196.3Z" fill="grey" stroke="white" stroke-width="1.5"/><path d="M195 157L322 144.3A8 8 0 0 1 322 160.3L195 173Z" fill="grey" stroke="white" stroke-width="1.8"/><g data-move="along every 6 stay link turbine" data-path="M260.5 152.4A6 6 0 0 1 260.5 164.4"><path d="M215 163.6L318 153.3" fill="none" stroke="black" stroke-width="1.8"/></g></g>
+<g id="wind"><path d="M98 92L190 82.8M181.8 88.4L190.1 82.8L180.9 78.9M98 128L158 122M149.8 127.6L158.1 122L148.9 118.1M98 214L168 207M159.8 212.6L168.1 207L158.9 203.1M98 246L208 235M199.8 240.6L208.1 235L198.9 231.1" fill="none" stroke="blue" stroke-width="2.2"/><g data-move="flow every 1 gap 26 long 10 link turbine"><path d="M98 92L190 82.8M98 128L158 122M98 214L168 207M98 246L208 235" fill="none" stroke="white" stroke-width="3"/></g></g>
+<g id="blades"><g data-move="turn 195 165 every 12 link turbine"><path d="M191 155C182 139 181 131 185 117L194 67Q197 67 198 71L200 125L199 155Z" fill="white" stroke="grey" stroke-width="1.6"/><path d="M196 151L196 75" fill="none" stroke="grey" stroke-width="1.2"/><path d="M205.7 166.5C224 166.7 231.4 169.9 241.6 180.3L280.4 213.1Q278.9 215.7 274.9 214.6L227.1 189.3L201.7 173.5Z" fill="white" stroke="grey" stroke-width="1.6"/><path d="M206.6 172.9L272.4 210.9" fill="none" stroke="grey" stroke-width="1.2"/><path d="M188.3 173.5C179 189.3 172.6 194.1 158.4 197.7L110.6 214.9Q109.1 212.3 112.1 209.4L157.9 180.7L184.3 166.5Z" fill="white" stroke="grey" stroke-width="1.6"/><path d="M182.4 171.1L116.6 209.1" fill="none" stroke="grey" stroke-width="1.2"/></g><path d="M214.2 106A62 62 0 0 1 249.7 135.9" fill="none" stroke="yellow" stroke-width="3"/><path d="M240.2 130.4L250.8 137.9L251.4 124.9" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="hub" data-move="turn 195 165 every 12 stay link turbine"><circle cx="195" cy="165" r="14" fill="grey" stroke="white" stroke-width="2.2"/><circle cx="195" cy="156" r="2" fill="black" stroke="white" stroke-width="1"/><circle cx="202.8" cy="169.5" r="2" fill="black" stroke="white" stroke-width="1"/><circle cx="187.2" cy="169.5" r="2" fill="black" stroke="white" stroke-width="1"/><circle cx="195" cy="165" r="3.5" fill="white" stroke="white" stroke-width="1"/></g>
+<circle id="wind" class="tip" cx="110" cy="213" r="1"/>
+<circle id="blades" class="tip" cx="192" cy="118" r="1"/>
+<circle id="hub" class="tip" cx="187" cy="171" r="1"/>
+<circle id="main shaft" class="tip" cx="250" cy="153.5" r="1"/>
+<circle id="gearbox" class="tip" cx="322" cy="120.3" r="1"/>
+<circle id="brake" class="tip" cx="392" cy="164.8" r="1"/>
+<circle id="generator" class="tip" cx="474" cy="154.6" r="1"/>
+<circle id="nacelle" class="tip" cx="486" cy="96" r="1"/>
+<circle id="cable" class="tip" cx="320" cy="330" r="1"/>
+<circle id="tower" class="tip" cx="343" cy="310" r="1"/>
 </svg>

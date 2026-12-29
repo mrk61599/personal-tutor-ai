@@ -2,6 +2,7 @@
 import { animate, drawnAt, follow, movement, parts, rest } from './board.js';
 import { apply, ease } from './motion.js';
 import { BREATH, captions, headRow, schedule } from './timing.js';
+import { outlines } from './trace.js';
 
 const dataUrl = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
 
@@ -78,16 +79,19 @@ export async function savePng(blocks, name) {
 // Nothing plays while it is made: the frames are encoded as fast as this computer can.
 const FPS = 30, RATE = 48000;
 
-// A shape as points, so any part of it can be drawn. Jumps between separate lines are kept as jumps.
+// A shape as points, so any part of it can be drawn. The separate lines of one path stay separate.
 function trace(e, origin) {
-  if (!(e.getTotalLength() > 0)) return null;
-  const m = e.getScreenCTM(), n = e.getTotalLength(), step = Math.max(1.5, n / 600), pts = [];
-  let last = null;
-  for (let d = 0; ; d = Math.min(n, d + step)) {
-    const p = e.getPointAtLength(d);
-    pts.push([p.x * m.a + p.y * m.c + m.e - origin.left, p.x * m.b + p.y * m.d + m.f - origin.top, !last || Math.hypot(p.x - last.x, p.y - last.y) > step * 2.2]);
-    last = p;
-    if (d >= n) break;
+  const n = e.getTotalLength();
+  if (!(n > 0)) return null;
+  const m = e.getScreenCTM(), step = Math.max(1.5, n / 600), pts = [], many = e.matches('path') ? outlines(e.getAttribute('d')) : [];
+  const lines = many.length > 1 ? many.map(d => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p; }) : [e];
+  for (const line of lines) {
+    const long = line.getTotalLength();
+    for (let d = 0, first = true; ; d = Math.min(long, d + step), first = false) {
+      const p = line.getPointAtLength(d);
+      pts.push([p.x * m.a + p.y * m.c + m.e - origin.left, p.x * m.b + p.y * m.d + m.f - origin.top, first]);
+      if (d >= long && !first) break; // a dot has two points as well, or it would not be painted
+    }
   }
   return { pts, width: parseFloat(getComputedStyle(e).strokeWidth) * Math.hypot(m.a, m.b) };
 }

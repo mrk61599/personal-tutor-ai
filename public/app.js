@@ -1,5 +1,5 @@
 import { findPicture } from './pictures.js';
-import { animate, chalkAt, follow, parts, render, rich, inLanguage } from './board.js';
+import { animate, chalkAt, follow, parts, render, rich, inLanguage, wakeUp } from './board.js';
 import { BREATH, captions, headRow, NEW_IDEA, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
 import { progress } from './plan.js';
@@ -214,10 +214,10 @@ async function playStep(item, my, onShow) {
   moves.forEach(m => m.finish());
 }
 
-// The points of the lesson and which of them are taught.
-function showPlan(l) {
+// The points of the lesson and which of them are taught. A part that is still being told does not count yet.
+function showPlan(l, telling) {
   if (l !== lesson) return;
-  const points = progress(l.plan, l.history, l.mode)?.points ?? [], now = points.findIndex(p => !p.taught);
+  const points = progress(l.plan, l.history.filter(h => h !== telling), l.mode)?.points ?? [], now = points.findIndex(p => !p.taught);
   $('#plan').hidden = !points.length;
   $('#plan summary').textContent = `Plan: ${points.filter(p => p.taught).length} of ${points.length}`;
   $('#plan ol').replaceChildren(...points.map((p, i) => {
@@ -251,7 +251,10 @@ async function breathe(seconds, my) {
 
 const MOST_TURNS = 16; // a lecture ends here even if the tutor would go on
 // Models like to stop early. A lecture has at least this many parts, and more when detail or study material is involved.
-const leastTurns = l => (/detail|thorough|in depth|everything|full|whole|chapter|step by step/i.test(l.topic) ? 6 : l.source || l.images?.length ? 4 : 3);
+// With a plan the server sees to it that every point is taught, so fewer are enough then.
+const DETAIL = /detail|thorough|in depth|everything|full|whole|chapter|step by step/i;
+const leastTurns = l => (DETAIL.test(l.topic) ? (l.plan?.length ? Math.min(6, Math.max(3, l.plan.length)) : 6) : l.plan?.length ? 2 : l.source || l.images?.length ? 4 : 3);
+const READ_OUT = 320; // letters of a problem that is read aloud
 
 // The tutor teaches: each step plays while later ones are still being written.
 // "Explain it" is a lecture, so the next part is asked for before the current one runs out.
@@ -265,7 +268,7 @@ async function tutorTurn() {
   $('#caption').textContent = '';
   const queue = [], told = [...l.history]; // told: everything the tutor has written, played or not
   let ended = false, failure = null, wake = null, finished = false, turns = 0, thinking = null, early = false;
-  // Homework and exams are worked out first. Lectures start at once, and the notes help from the second part on.
+  // Homework is worked out first, or nobody would know what must stay a secret. Lectures and exams start at once, and the notes help from the second part on.
   const think = () => (l.notes ? null : (thinking ??= post('/api/notes', payload(l), signal).then(r => { l.notes = r.notes; return keep(l); })));
 
   // Asks for one part of the lesson and fills the queue with its steps.
@@ -300,22 +303,21 @@ async function tutorTurn() {
   const goOn = async () => { ended = false; told.push({ role: 'student', text: early ? `${GO} You ended too early: teach the parts of the subject and material you have not taught yet, in more depth, with worked examples. Do not sum up again.` : GO }); early = false; await think()?.catch(() => {}); if (my === turn) await write(true); };
 
   try {
-    if (!l.notes && !lecture) {
-      waiting('Working it through first…');
-      await think();
-      if (my !== turn) return;
-    }
     // The title goes up at once, while the tutor is still thinking. With study material, the tutor reads it and names the subject.
     const first = !l.history.length, titled = !first || !(l.source || l.images?.length);
     const opening = { role: 'tutor', steps: [] };
-    write(titled).then(() => { if (!failure) think()?.catch(() => {}); });
+    const atOnce = l.mode !== 'homework' || l.notes;
+    if (atOnce) write(titled).then(() => { if (!failure) think()?.catch(() => {}); });
+    else think().then(() => (my === turn ? write(titled) : null)).catch(e => { failure = e; ended = true; wake?.(); });
     if (first && titled) {
       const text = l.topic.length > 70 ? `${l.topic.slice(0, 70).replace(/\s+\S*$/, '')}…` : l.topic, title = { say: '', board: { type: 'title', text } };
       opening.steps.push(title); l.history.push(opening);
-      await playStep(ready(title), my);
+      // A problem is read aloud first, as any tutor does. Meanwhile it is worked out.
+      const problem = l.mode === 'homework' && l.topic.length <= READ_OUT ? { ...title, say: l.topic } : title;
+      await playStep(ready(problem), my);
       if (my !== turn) return;
     }
-    waiting(titled ? 'Picking up the chalk…' : 'Reading your material…');
+    if (!queue.length) waiting(!atOnce && !l.notes ? 'Working it through first…' : titled ? 'Picking up the chalk…' : 'Reading your material…');
     let last = null;
     for (;;) {
       if (ended && !failure && !finished && queue.length <= 3) goOn();
@@ -331,9 +333,10 @@ async function tutorTurn() {
           l.history.push(next.entry);
         }
         next.entry.steps.push(next.step);
-        showPlan(l);
+        showPlan(l, next.entry);
       });
       if (my !== turn) { keep(l); return; }
+      if (queue[0]?.entry !== next.entry && (queue.length || ended)) showPlan(l);
       keep(l);
       if (queue.length || !finished) await breathe(queue.length && queue[0].entry === next.entry ? BREATH : NEW_IDEA, my);
       if (my !== turn) return;
@@ -395,6 +398,7 @@ async function showStill() {
   }
   $('#caption').textContent = last;
   $('#board').scrollTop = $('#board').scrollHeight;
+  wakeUp($('#board'));
 }
 
 /* ---------- lesson screen ---------- */
@@ -446,6 +450,7 @@ $('#reply').addEventListener('submit', e => {
     lesson.history.push({ role: 'student', text: text || GO, interrupted: cut });
     if (text) studentLine(text);
   }
+  showPlan(lesson); // an answer can complete a point
   tutorTurn();
 });
 $('#pause').addEventListener('click', () => setPaused(!paused));

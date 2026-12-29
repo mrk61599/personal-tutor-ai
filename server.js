@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chat, complete, config, LLMError, status } from './lib/llm.js';
 import { cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream, slim } from './public/parse.js';
-import { artPrompt, fixPrompt, judgePrompt, pickPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
+import { artPrompt, answersPrompt, fixPrompt, judgePrompt, pickPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
 import { courseSchema, firstTurnSchema, recapSchema, turnSchema } from './lib/schema.js';
 import { asks, check, coverPlan, question } from './lib/check.js';
 import { cleanPlan, isGo, progress } from './public/plan.js';
@@ -108,8 +108,9 @@ export function oneNew(web) {
   };
 }
 
-// Small models sometimes stop after a sentence. A part of a lesson has at least three steps, or two and a question.
-export const cutShort = (steps, mode) => steps.length > 0 && !steps.at(-1).done && steps.length < (mode !== 'topic' && steps.some(s => s.ask || s.say?.trim().endsWith('?')) ? 2 : 3);
+// Small models sometimes stop after a sentence. A part of a lesson has at least three steps, unless it ends with a question for the
+// student: a tutor who is told to go on after that makes up the answer.
+export const cutShort = (steps, mode) => steps.length > 0 && !steps.at(-1).done && !(mode !== 'topic' && question(steps.at(-1))) && steps.length < 3;
 
 // New drawings wait here until a model has looked at them. Only good ones are kept for next time.
 const drafts = new Map();
@@ -138,13 +139,25 @@ function readLesson(b, cfg) {
   };
 }
 
+// Said by the app when the tutor forgot to ask something, even the second time.
+const YOUR_TURN = {
+  English: 'Now it is your turn. What would you do next, and why?', Spanish: 'Ahora te toca a ti. ¿Qué harías ahora, y por qué?', French: 'À toi maintenant. Que ferais-tu ensuite, et pourquoi ?', German: 'Jetzt bist du dran. Was würdest du als Nächstes tun, und warum?', Italian: 'Ora tocca a te. Che cosa faresti adesso, e perché?', Portuguese: 'Agora é a sua vez. O que você faria agora, e por quê?', Hindi: 'अब आपकी बारी है। आगे आप क्या करेंगे, और क्यों?', Gujarati: 'હવે તમારો વારો છે. હવે તમે શું કરશો, અને શા માટે?',
+  Chinese: '现在轮到你了。下一步你会怎么做，为什么？', Japanese: '今度はあなたの番です。次に何をしますか、それはなぜですか？', Korean: '이제 네 차례야. 다음에 무엇을 하겠니, 그리고 왜?', Arabic: 'حان دورك الآن. ماذا ستفعل بعد ذلك، ولماذا؟', Malay: 'Sekarang giliran anda. Apakah yang akan anda buat seterusnya, dan mengapa?', Indonesian: 'Sekarang giliranmu. Apa yang akan kamu lakukan selanjutnya, dan mengapa?', Russian: 'Теперь твоя очередь. Что ты сделаешь дальше и почему?', Turkish: 'Şimdi sıra sende. Bundan sonra ne yapardın ve neden?',
+};
+
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const json = (res, code, data) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); };
 
 const routes = {
   async '/api/notes'(b, res, cfg, signal) {
     const l = readLesson(b, cfg);
-    json(res, 200, { notes: (await complete(cfg, notesPrompt(l), { images: l.images, signal })).trim() });
+    let notes = (await complete(cfg, notesPrompt(l), { images: l.images, signal })).trim();
+    // Without that line nothing would keep the answer from slipping out later.
+    if (l.mode === 'homework' && notes && !/^[\s*_#\d.]*ANSWERS?[\s*_]*:/im.test(notes)) {
+      const line = await complete(cfg, answersPrompt(l, notes), { images: l.images, signal }).catch(() => '');
+      notes += `\n${/ANSWERS?[\s*_]*:.*/i.exec(line)?.[0] ?? ''}`;
+    }
+    json(res, 200, { notes: notes.trim() });
   },
   // Streams one lesson step per line as the model produces them.
   async '/api/turn'(b, res, cfg, signal) {
@@ -152,7 +165,7 @@ const routes = {
     const limit = oneNew(l.web), about = `${l.topic} ${str(b.title, 120)} ${l.notes} ${l.history.filter(h => h.role === 'student').at(-1)?.text ?? ''}`, set = drawings.list();
     // Lessons from before there were plans, and any where the tutor never wrote one, go on without.
     const wantPlan = !l.plan && l.whole.filter(h => h.role === 'tutor' && h.steps.some(s => s.say)).length < 2, talk = l.mode !== 'topic';
-    const steps = [], where = more => progress(l.plan, more?.length ? [...l.whole, { role: 'tutor', steps: more }] : l.whole, l.mode);
+    const steps = [], answers = [], where = more => progress(l.plan, more?.length ? [...l.whole, { role: 'tutor', steps: more }] : l.whole, l.mode);
     let again = '', leaked = false;
     const prompt = small => turnPrompt({ ...l, history: again ? [...l.history, { role: 'tutor', steps: [...steps] }, { role: 'student', text: again }] : l.history, drawings: set, about, small, progress: where(again && steps), wantPlan: wantPlan && !l.plan && !again });
     const send = o => { if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }); res.write(JSON.stringify(o) + '\n'); };
@@ -165,7 +178,8 @@ const routes = {
           if (raw.plan || raw.points) planned(raw);
           if (!raw.say && !raw.board && typeof raw.point === 'string') { loose.push(raw); continue; } // a plan written as separate lines
           if (loose.length) planned(loose.splice(0));
-          const seen = check(limit(prepare(talk && asks(raw.say) ? { ...raw, ask: true } : raw, l)), { lesson: l, before: steps, answer: str(raw.answer, 120) }), step = seen.step;
+          if (raw.answer) answers.push(str(raw.answer, 120));
+          const seen = check(limit(prepare(talk && asks(raw.say) ? { ...raw, ask: true } : raw, l)), { lesson: l, before: steps, answers }), step = seen.step;
           leaked ||= seen.leaked === true;
           if (!step) continue;
           // The lesson is not over while something that was asked for is still untaught, or a question is open.
@@ -182,7 +196,7 @@ const routes = {
         again = `Please go on from there${talk ? ', and end with one question for me.' : '.'}${leaked ? ' Do not tell me the result: I want to find it myself.' : ''}`;
         try { await listen(); } catch (e) { if (signal.aborted || !steps.length) throw e; } // what there is, is a lesson already
       }
-      if (unasked() && l.language === 'English') send({ say: 'Now it is your turn. What would you do next, and why?', ask: true });
+      if (unasked()) send({ say: YOUR_TURN[l.language] ?? YOUR_TURN.English, ask: true });
       // Everything was taught two parts ago and the tutor still goes on: this is the end.
       if (!talk && where()?.over > 1 && steps.length && !steps.at(-1).done && isGo(l.history.findLast(h => h.role === 'student'))) send({ done: true });
       if (!steps.length) throw new LLMError('The model did not answer in the lesson format. Try again, or use a larger model.');

@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="simple pendulum" data-also="pendulum,pendulums,pendulum forces">
 <g id="support"><rect x="178" y="28" width="168" height="18" rx="0" fill="brown" stroke="orange" stroke-width="2.4"/><path d="M262 46L262 52" fill="none" stroke="white" stroke-width="4"/></g>
-<g id="rest position"><path d="M262 52L262 60M262 67L262 75M262 82L262 90M262 97L262 105M262 112L262 120M262 127L262 135M262 142L262 150M262 157L262 165M262 172L262 180M262 187L262 195M262 202L262 210M262 217L262 225M262 232L262 240M262 247L262 255" fill="none" stroke="grey" stroke-width="2"/><circle cx="262" cy="278" r="19" fill="none" stroke="grey" stroke-width="2"/></g>
-<g id="swing path"><path d="M149 247.7L155.9 251.5M162.9 255.1L170.1 258.5M177.3 261.5L184.7 264.4M192.2 266.9L199.7 269.2M207.3 271.3L215 273.1M222.8 274.6L230.5 275.8M238.4 276.8L246.2 277.4M254.1 277.9L262 278M269.9 277.9L277.8 277.4M285.6 276.8L293.5 275.8M301.2 274.6L309 273.1M316.7 271.3L324.3 269.2M331.8 266.9L339.3 264.4M346.7 261.5L353.9 258.5M361.1 255.1L368.1 251.5" fill="none" stroke="white" stroke-width="2"/><circle cx="149" cy="247.7" r="19" fill="none" stroke="grey" stroke-width="2"/></g>
-<g id="angle"><path d="M262 114A62 62 0 0 0 293 105.7" fill="none" stroke="orange" stroke-width="3"/></g>
-<g id="string"><path d="M262 52L375 247.7" fill="none" stroke="white" stroke-width="3"/><circle cx="262" cy="52" r="4" fill="white" stroke="white" stroke-width="2.6"/></g>
-<g id="bob"><circle cx="375" cy="247.7" r="19" fill="blue" stroke="white" stroke-width="2.6"/></g>
-<g id="tension"><path d="M375 247.7L331.7 172.7" fill="none" stroke="yellow" stroke-width="5"/><path d="M326.8 176.7L326.5 163.7L337.6 170.5Z" fill="yellow" stroke="yellow" stroke-width="1.5"/></g>
-<g id="weight"><path d="M375 247.7L375 349.3" fill="none" stroke="red" stroke-width="5"/><path d="M381.2 348.3L375 359.7L368.8 348.3Z" fill="red" stroke="red" stroke-width="1.5"/></g>
-<g id="restoring force"><path d="M375 247.7L335.5 270.5" fill="none" stroke="green" stroke-width="5"/><path d="M339.5 275.4L326.5 275.7L333.3 264.6Z" fill="green" stroke="green" stroke-width="1.5"/></g>
+<g id="rest position"><path d="M262 52L262 60M262 67L262 75M262 82L262 90M262 97L262 105M262 112L262 120M262 127L262 135M262 142L262 150M262 157L262 165M262 172L262 180M262 187L262 195M262 202L262 210M262 217L262 225M262 232L262 240M262 247L262 253" fill="none" stroke="grey" stroke-width="2"/><circle cx="262" cy="278" r="22" fill="none" stroke="grey" stroke-width="2"/></g>
+<g id="swing path"><path d="M149 247.7L155.9 251.5M162.9 255.1L170.1 258.5M177.3 261.5L184.7 264.4M192.2 266.9L199.7 269.2M207.3 271.3L215 273.1M222.8 274.6L230.5 275.8M238.4 276.8L246.2 277.4M254.1 277.9L262 278M269.9 277.9L277.8 277.4M285.6 276.8L293.5 275.8M301.2 274.6L309 273.1M316.7 271.3L324.3 269.2M331.8 266.9L339.3 264.4M346.7 261.5L353.9 258.5M361.1 255.1L368.1 251.5" fill="none" stroke="white" stroke-width="2"/><circle cx="149" cy="247.7" r="22" fill="none" stroke="grey" stroke-width="2"/><circle cx="375" cy="247.7" r="22" fill="none" stroke="grey" stroke-width="2"/></g>
+<g id="angle"><path d="M262 52L364 228.6" fill="none" stroke="grey" stroke-width="2"/><path d="M262 114A62 62 0 0 0 293 105.7" fill="none" stroke="orange" stroke-width="3"/></g>
+<g id="string" data-move="swing 262 52 by 60 every 5 link pendulum"><path d="M262 52L375 247.7" fill="none" stroke="white" stroke-width="3"/><circle cx="262" cy="52" r="4" fill="white" stroke="white" stroke-width="2.6"/></g>
+<g id="restoring force"><g data-move="swing 262 52 by 60 every 5 link pendulum"><g data-move="slide 58.9 -34 every 5 link pendulum"><path d="M357.7 257.7L333.4 271.7" fill="none" stroke="green" stroke-width="5"/><path d="M331.5 266.4L327.4 275.2L337 276ZM354.1 253.4L363.7 254.2L359.6 263Z" fill="green" stroke="green" stroke-width="1.5"/></g></g></g>
+<g id="bob" data-move="swing 262 52 by 60 every 5 link pendulum"><circle cx="375" cy="247.7" r="22" fill="blue" stroke="white" stroke-width="2.6"/></g>
+<g id="tension" data-move="swing 262 52 by 60 every 5 link pendulum"><g data-move="pulse 1.46 at 375 247.7 every 2.5 link pendulum"><path d="M375 247.7L331.7 172.7" fill="none" stroke="yellow" stroke-width="5"/><path d="M326.8 176.7L326.5 163.7L337.6 170.5Z" fill="yellow" stroke="yellow" stroke-width="1.5"/></g></g>
+<g id="weight"><g data-move="swing 262 52 by 60 every 5 link pendulum"><g data-move="swing 375 247.7 by -60 every 5 link pendulum"><path d="M375 247.7L375 349.3" fill="none" stroke="red" stroke-width="5"/><path d="M381.2 348.3L375 359.7L368.8 348.3Z" fill="red" stroke="red" stroke-width="1.5"/></g></g></g>
 <circle id="support" class="tip" cx="334" cy="37" r="2"/>
-<circle id="rest position" class="tip" cx="262" cy="297" r="2"/>
+<circle id="rest position" class="tip" cx="262" cy="300" r="2"/>
 <circle id="swing path" class="tip" cx="199.7" cy="269.2" r="2"/>
 <circle id="angle" class="tip" cx="278" cy="111.9" r="2"/>
 <circle id="string" class="tip" cx="309.5" cy="134.3" r="2"/>
 <circle id="bob" class="tip" cx="388" cy="250.7" r="2"/>
 <circle id="tension" class="tip" cx="348.3" cy="201.5" r="2"/>
 <circle id="weight" class="tip" cx="375" cy="317.7" r="2"/>
-<circle id="restoring force" class="tip" cx="340.1" cy="267.9" r="2"/>
+<circle id="restoring force" class="tip" cx="338.6" cy="268.7" r="2"/>
 </svg>

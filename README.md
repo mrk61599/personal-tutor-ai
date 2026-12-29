@@ -29,7 +29,7 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
 
 - **Explain it, Homework, Exam, Course.** Explain it is a full lecture that keeps going until the subject or your material is covered; cut in whenever you like. Homework mode gives hints and is told to hold back the answer. Course plans a series of lessons.
 - **Draws in time with the voice.** The speech is the clock: each part of a picture appears as it is mentioned, and the tutor goes back to a picture to trace and label more of it.
-- **Works the problem out.** The tutor writes itself a worked solution, the usual mistakes and a teaching order. Homework and exams wait for it; other lessons start at once and use it from the second turn.
+- **Works the problem out.** The tutor writes itself a worked solution, the usual mistakes and a teaching order. Homework waits for it, while the problem is read aloud; other lessons start at once and use it from the second turn.
 - **Uses your material:** photos, PDFs, `.pptx`, `.docx`, text files and web links. Photos need a model that can see images.
 - **Draws by subject:**
 
@@ -99,7 +99,7 @@ No build step.
 
 ### To make a drawing move
 
-Put `data-move` on a `<g>`: on a part itself, or on a `<g>` inside it when only some of its lines move. No code is needed. It starts once the chalk has drawn it, stops when the lesson is paused or the picture is out of sight, and is in the video too. Prints and still images show the picture as drawn, which is also moment 0 of the movement.
+Put `data-move` on a `<g>`: on a part itself, or on a `<g>` inside it when only some of its lines move. No code is needed. It starts once the chalk has drawn it, stops when the lesson is paused or the picture is out of sight, and is in the video too. One picture moves at a time: the newest, or, in a lesson opened again, the newest one in sight. After three minutes it rests until you scroll back to it. Prints and still images show the picture as drawn, which is also moment 0 of the movement.
 
 ```svg
 <g id="flywheel" data-move="turn 432 234 every 8 stay">...</g>
@@ -134,6 +134,8 @@ Then any of these words, in any order:
 - `along DX DY` (only `rod` and `piston`): the direction in which W slides, such as `1 0` for level or `0 1` for upright. Without it, the line from W to C.
 - `link name`: parts with the same `every` start together and stay in step. Give parts with different times the same `link` when they belong together, such as a camshaft at `every 16` and its crankshaft at `every 8`.
 - `stay`: the end of the label's line stays where it is. Without it, it goes along with a part that turns, slides or travels. Use it for a wheel, where every place looks the same.
+
+A part that goes far round and round, such as a planet `along` a closed path or a moon that turns about a point outside itself, has its name written beside it instead of at the end of a line, and the name travels with it. This needs no word. The app looks for the side where the name is least in the way; where two names still meet, the older one fades until they have passed. Leave some room between the paths. With `stay` the name keeps its line and its place.
 
 A `<g data-move>` inside another one does both: a moon that turns about a planet that travels `along` its path. The crank of an engine must be short enough to turn: the distance C to P, plus the distance from C to the line of W, must be less than the length of the rod. Up to 24 movements in one picture. Anything that is not understood or not possible leaves that part still, and `npm test` names it.
 

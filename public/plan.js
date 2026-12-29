@@ -9,7 +9,7 @@ export function cleanPlan(raw) {
   if (!Array.isArray(raw)) return null;
   const points = [];
   for (const p of raw) {
-    const o = p && typeof p === 'object' ? p : { point: p }, name = line(o.point, 80) || line(o.name, 80) || line(o.title, 80) || line(o.idea, 80);
+    const o = p && typeof p === 'object' ? p : { point: p }, name = (/^\d+$/.test(line(o.point, 80)) ? line(o.idea, 80) : '') || line(o.point, 80) || line(o.name, 80) || line(o.title, 80) || line(o.idea, 80);
     if (!name || points.some(q => q.point.toLowerCase() === name.toLowerCase())) continue;
     const idea = line(o.idea, 200), picture = line(o.picture, 60);
     points.push({ point: name, ...(idea && idea !== name && { idea }), ...(picture && { picture }) });
@@ -33,8 +33,10 @@ const onBoard = b => (b ? JSON.stringify(b, (k, v) => (['strokes', 'img', 'd', '
 
 // How many of these steps teach this point. The tutor numbers its steps, but small models number them badly, so the words
 // count too, for a bit less. A sentence that only announces a point is no step about it.
-function stepsOn(plan, i, steps) {
+function stepsOn(plan, i, steps, aim) {
   const own = ownWords(plan, i);
+  // A tutor that numbers nothing at all is teaching what it was sent to teach.
+  if (i === aim && !steps.some(s => s.point)) return steps.filter(s => s.board).length;
   return steps.reduce((sum, s) => {
     if (s.point === i + 1) return sum + 1;
     const have = s.board && own.length ? new Set(wordsOf(`${s.say ?? ''} ${onBoard(s.board)}`)) : null;
@@ -62,7 +64,7 @@ export function progress(plan, history = [], mode = 'topic') {
     const aim = points.find(open);
     if (aim && !after?.interrupted) aim.tries++;
     if (dialogue && !(after?.role === 'student' && !after.interrupted)) return;
-    points.forEach((p, i) => { p.steps += stepsOn(plan, i, steps); if (p.steps > (dialogue ? 0.9 : ENOUGH - 0.01)) p.taught = true; });
+    points.forEach((p, i) => { p.steps += stepsOn(plan, i, steps, points.indexOf(aim)); if (p.steps > (dialogue ? 0.9 : ENOUGH - 0.01)) p.taught = true; });
   });
   const left = points.map((p, i) => ({ ...p, n: i + 1 })).filter(open);
   return { points, left, next: left[0] ?? null, over };
