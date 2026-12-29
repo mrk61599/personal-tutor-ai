@@ -1,7 +1,23 @@
 // What a saved lesson or course says about how far the student got. It is worked out from the lesson itself,
 // so lessons saved by older versions of the app need no change.
+import { cleanRecap } from './parse.js';
+import { cleanPlan } from './plan.js';
+
 export const GO = 'Please go on.'; // sent when the student only listens; never shown on the board
 export const nameOf = l => l?.title || l?.topic || 'Lesson without a name';
+
+// Lessons saved by an old version, or damaged on the way, are put in order before they are opened. What cannot be read is left out.
+export function mend(l) {
+  l.topic = typeof l.topic === 'string' ? l.topic : '';
+  l.history = entries(l).filter(h => h.role === 'student' || h.role === 'tutor').map(h => (h.role === 'student' ? { ...h, text: String(h.text ?? '') } : { ...h, steps: stepsOf(h).filter(s => typeof s === 'object').map(s => {
+    const { board: b, ...rest } = s;
+    if (!b || typeof b !== 'object' || typeof b.type !== 'string') return { ...rest, say: String(s.say ?? '') };
+    return { ...s, say: String(s.say ?? ''), board: b.type === 'drawing' && !Array.isArray(b.parts) ? { ...b, parts: [] } : b };
+  }) }));
+  if (l.plan) l.plan = cleanPlan(l.plan) ?? undefined;
+  if (l.recap) l.recap = cleanRecap(l.recap) ?? undefined;
+  return l;
+}
 
 const entries = l => (Array.isArray(l?.history) ? l.history : []).filter(h => h && typeof h === 'object');
 const stepsOf = h => (Array.isArray(h.steps) ? h.steps.filter(Boolean) : []);

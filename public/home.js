@@ -86,7 +86,9 @@ function row(item, now) {
       setTimeout(() => { x.textContent = 'Delete'; x.setAttribute('aria-label', `Delete ${item.name}`); }, 3000);
       return;
     }
-    await store.remove(item.kind === 'course' ? 'courses' : 'lessons', item.id); drawShelf();
+    const at = [...li.parentNode.children].indexOf(li);
+    await store.remove(item.kind === 'course' ? 'courses' : 'lessons', item.id); await drawShelf();
+    ($('#lessons').children[at]?.querySelector('a, button') ?? $('#import')).focus(); // the keyboard goes on from the same place
   });
   li.append(a);
   if (now) { const go = make('a', 'Continue', 'button'); go.href = item.go ?? item.href; go.setAttribute('aria-label', `Continue ${item.name}`); li.append(go); }
