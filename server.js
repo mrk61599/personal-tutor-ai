@@ -10,6 +10,7 @@ import { artPrompt, fixPrompt, judgePrompt, pickPrompt, coursePrompt, notesPromp
 import { courseSchema, recapSchema, turnSchema } from './lib/schema.js';
 import { chooseIcon, iconPaths } from './lib/icons.js';
 import { Collection, partNames, readSvg, toBoard } from './lib/illustrator.js';
+import { mini } from './lib/mini.js';
 import { speech } from './lib/speech.js';
 import { decodeText, fetchUrl, htmlToText, pickRelevant } from './lib/source.js';
 
@@ -285,6 +286,8 @@ export function createServer(cfg = config(), { host = '127.0.0.1' } = {}) {
         return await routes[pathname](await readJson(req), res, cfg, abort.signal);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
+      const small = /^\/mini\/([a-z0-9-]+)\.svg$/.exec(file), art = small && drawings.items.get(small[1]); // a checked drawing for the start screen
+      if (art?.checked) { res.writeHead(200, { 'content-type': TYPES['.svg'], 'cache-control': 'max-age=3600' }); return res.end(mini(art)); }
       await serveStatic(file, res);
     } catch (e) {
       if (abort.signal.aborted) return;
