@@ -110,24 +110,31 @@ function linesOf(e) {
   return out.length ? out : [whole];
 }
 
-// On a phone the names in a drawing would be too small to read. They are painted larger there, as far as there is room:
-// a name at the side grows towards the picture, a name beside a moving part grows away from that part.
-const LARGER = [1.5, 1.4, 1.3, 1.2, 1.1];
+// On a phone the names in a drawing would be too small to read, so they are painted larger there. A name at the side grows
+// towards the picture, and makes room for the ones above and below. A name beside a moving part grows away from that part.
 function enlarge(scene, unit) {
-  const names = [...Map.groupBy(scene.inks.filter(s => s.of), s => s.of).values()].map(all => {
-    const x0 = Math.min(...all.map(s => s.x)), y0 = Math.min(...all.map(s => s.y)), x1 = Math.max(...all.map(s => s.x + s.w)), y1 = Math.max(...all.map(s => s.y + s.h));
-    const near = (v, a, b) => Math.min(b, Math.max(a, v)), to = all[0].spot;
-    return { all, box: [x0, y0, x1, y1], at: to ? [near(to[0], x0, x1), near(to[1], y0, y1)] : [x0 > scene.w / 2 ? x1 : x0, (y0 + y1) / 2], side: !to };
+  const near = (v, a, b) => Math.min(b, Math.max(a, v)), names = [...Map.groupBy(scene.inks.filter(s => s.of), s => s.of).values()].map(all => {
+    const x0 = Math.min(...all.map(s => s.x)), y0 = Math.min(...all.map(s => s.y)), x1 = Math.max(...all.map(s => s.x + s.w)), y1 = Math.max(...all.map(s => s.y + s.h)), to = all[0].spot;
+    return { all, of: all[0].of, x0, x1, w: x1 - x0, h: y1 - y0 - 8, mid: (y0 + y1) / 2, at: to ? [near(to[0], x0, x1), near(to[1], y0, y1)] : [x0 > scene.w / 2 ? x1 : x0, (y0 + y1) / 2], side: to ? 0 : x0 > scene.w / 2 ? 2 : 1 };
   });
-  const grown = z => names.map(({ box: [x0, y0, x1, y1], at: [x, y] }) => [x + (x0 - x) * z, y + (y0 - y) * z, x + (x1 - x) * z, y + (y1 - y) * z]);
-  const fits = boxes => boxes.every((a, i) => a[1] > -4 && a[3] < scene.h + 4 && (!names[i].side || a[2] - a[0] < 125 * unit) && boxes.every((b, j) => j <= i || !names[i].side || !names[j].side || a[2] < b[0] || b[2] < a[0] || a[3] - 6 < b[1] || b[3] - 6 < a[1]));
-  const z = LARGER.find(k => fits(grown(k)));
+  const z = [1.5, 1.4, 1.3, 1.2, 1.1].find(k => [1, 2].every(side => names.filter(n => n.side === side).reduce((sum, n) => sum + n.h * k + 5, 0) < scene.h) && names.every(n => !n.side || n.w * k < 122 * unit));
   if (!z) return;
-  for (const [i, n] of names.entries()) {
-    const [x0, , x1] = grown(z)[i], id = n.all[0].of;
-    for (const s of n.all) Object.assign(s, { z, by: n.at });
+  for (const side of [1, 2]) {
+    const list = names.filter(n => n.side === side).sort((a, b) => a.mid - b.mid), room = n => n.h * z + 5;
+    let y = 0;
+    for (const n of list) { n.y = Math.max(y + room(n) / 2, n.mid); y = n.y + room(n) / 2; }
+    y = scene.h;
+    for (const n of list.reverse()) { n.y = Math.min(y - room(n) / 2, n.y); y = n.y - room(n) / 2; }
+  }
+  for (const n of names) {
+    const dy = n.side ? n.y - n.mid : 0;
+    for (const s of n.all) Object.assign(s, { z, by: n.at, dy });
+    if (!n.side) continue;
     // The line to the part begins where the larger name ends.
-    if (n.side) for (const s of scene.strokes) if (s.of === id) { while (s.pts.length > 2 && s.pts[0][0] > x0 - 4 && s.pts[0][0] < x1 + 4) s.pts.shift(); s.pts[0][2] = true; }
+    for (const s of scene.strokes) if (s.of === n.of) {
+      const [x, y] = s.pts.at(-1), x0 = n.side === 1 ? Math.min(x, n.x0 + n.w * z + 4) : Math.max(x, n.x1 - n.w * z - 4), y0 = n.mid + dy;
+      s.pts = Array.from({ length: 30 }, (_, i) => [x0 + (x - x0) * i / 29, y0 + (y - y0) * i / 29, !i]);
+    }
   }
 }
 
@@ -213,7 +220,7 @@ function paintScene(g, scene, t) {
   for (const s of scene.inks) {
     const p = part(s), w = s.w * p, x = Math.max(0, s.x), y = Math.max(0, s.y), h = Math.min(s.h, scene.h - y);
     if (w < 0.5 || h <= 0) continue;
-    const e = s.tip !== undefined && gone(s), was = g.globalAlpha, z = s.z ?? 1, X = z === 1 ? x : s.by[0] + (x - s.by[0]) * z, Y = z === 1 ? y : s.by[1] + (y - s.by[1]) * z;
+    const e = s.tip !== undefined && gone(s), was = g.globalAlpha, z = s.z ?? 1, X = z === 1 ? x : s.by[0] + (x - s.by[0]) * z, Y = z === 1 ? y : s.by[1] + (y - s.by[1]) * z + s.dy;
     if (e) g.globalAlpha = was * e.a;
     g.drawImage(ink, x * kx, y * ky, w * kx, h * ky, X + (e ? e.dx : 0), Y + (e ? e.dy : 0), w * z, h * z);
     g.globalAlpha = was;
