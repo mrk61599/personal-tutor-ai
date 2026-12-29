@@ -51,3 +51,11 @@ test('a phone gets its own, narrower pictures, and the sizes agree with the styl
   }
   assert.match(css, /min-width: 561px\) and \(max-width: 1000px\) and \(max-height: 500px\) and \(orientation: landscape\)/); // not an upright phone with its keyboard open
 });
+
+test('a person is not drawn for a thing, only for people', async () => {
+  const { chooseIcon } = await import('../lib/icons.js');
+  for (const x of ['Blood flowing|user', 'Blood flow|users', 'Water|user']) assert.equal(chooseIcon(x), 'droplet', x);
+  for (const x of ['Family|users', 'Factory workers|users', 'Third Estate|users', 'Clergy|user']) assert.match(chooseIcon(x), /^user/, x);
+  assert.equal(chooseIcon('Voters|users'), 'ballot');
+  assert.equal(chooseIcon('Happy|mood-happy'), 'mood-happy');
+});
