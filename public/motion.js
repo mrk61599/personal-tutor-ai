@@ -145,18 +145,85 @@ function mover(o) {
 }
 
 // All movements of a picture. Parts that share `link`, or else the same time `every`, start together and so stay in step.
+const LARGEST = 8; // growing things inside growing things do not fill the board
+const NAMES = 1000; // from this number on it is a name that travels, not a movement
 export function motion(moves) {
-  const list = moves.map(o => o && { ...o, set: o.link ?? `every ${o.every}`, pose: mover(o) });
+  const size = [], names = [];
+  const list = moves.map((o, i) => { if (!o) return o; size[i] = (size[o.in] ?? 1) * (['grow', 'pulse'].includes(o.do) ? Math.max(1, o.by) : 1); return { ...o, set: o.link ?? `every ${o.every}`, pose: size[i] > LARGEST ? () => ({ m: REST, a: 1 }) : mover(o) }; });
   const chain = i => { const out = []; for (let o = list[i]; o; o = list[o.in]) out.unshift(o); return out; };
+  // `clock(set)` gives the seconds this set has been moving for.
+  const poseOf = (i, clock) => chain(i).reduce((s, o) => { const p = o.pose(clock(o.set)); return { m: times(s.m, p.m), a: s.a * p.a }; }, { m: REST, a: 1 });
+  const gone = (n, clock) => { const { m, a } = poseOf(n.m, clock), [x, y] = apply(m, n.at); return { x: x - n.at[0], y: y - n.at[1], a }; };
+  // A name goes along with its part, but is never turned. Where two names meet, the one that was written first fades until they have passed.
+  const nameAt = (k, clock) => {
+    const me = gone(names[k], clock), [x0, y0, x1, y1] = names[k].box;
+    let clear = 1;
+    for (const n of names.slice(k + 1)) {
+      const on = Math.min(1, clock(list[n.m].set)); // not before it is written
+      if (!on) continue;
+      const o = gone(n, clock), wide = Math.min(x1 + me.x, n.box[2] + o.x) - Math.max(x0 + me.x, n.box[0] + o.x), high = Math.min(y1 + me.y, n.box[3] + o.y) - Math.max(y0 + me.y, n.box[1] + o.y);
+      clear = Math.min(clear, 1 - on * o.a * between(Math.min((wide - 2) / 6, (high - 2) / 3), 0, 1));
+    }
+    return { m: shift(me.x, me.y), a: me.a * clear };
+  };
   return {
     list, chain,
-    // `clock(set)` gives the seconds this set has been moving for.
-    pose: (i, clock) => chain(i).reduce((s, o) => { const p = o.pose(clock(o.set)); return { m: times(s.m, p.m), a: s.a * p.a }; }, { m: REST, a: 1 }),
+    pose: (i, clock) => (i >= NAMES ? nameAt(i - NAMES, clock) : poseOf(i, clock)),
     run: (i, clock, gap) => { const o = list[i]; return -(o.back ? -1 : 1) * part(clock(o.set) / o.every) * gap; }, // for the dots of a flow
+    // A name written beside the part that movement m carries. `at` is the point it belongs to, `box` the room it takes, both as drawn.
+    // Gives a number for `pose`. The order in which they come is the order in which they are written.
+    name: (m, at, box) => NAMES - 1 + names.push({ m, at, box }),
   };
 }
+
+// ---- Names that travel. A long line from the edge to a part that goes round and round sweeps over the whole picture, and several cross each other.
+// Such a part carries its name beside it instead. That holds for what goes along a path or circles about a point outside itself, not for
+// what turns on the spot, goes to and fro, or fades away at the end of its path: there the name keeps still, and only the end of the line moves.
+const FAR = 75;
+export function travels(moves, m, at, box) {
+  const way = moves.list[m] ? moves.chain(m) : [];
+  if (!carries(way.at(-1)) || !way.some(o => o.do === 'along' || (o.do === 'turn' && (o.at[0] < box[0] || o.at[0] > box[2] || o.at[1] < box[1] || o.at[1] > box[3])))) return false;
+  const long = Math.max(...way.map(o => o.every)), seen = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let k = 0; k < 48; k++) {
+    const p = moves.pose(m, () => long * k / 48), [x, y] = apply(p.m, at);
+    if (p.a < 0.5) return false;
+    seen[0] = Math.min(seen[0], x); seen[1] = Math.min(seen[1], y); seen[2] = Math.max(seen[2], x); seen[3] = Math.max(seen[3], y);
+  }
+  return Math.hypot(seen[2] - seen[0], seen[3] - seen[1]) > FAR;
+}
+// The place beside each part where its name is least in the way over the first minutes: of other names, of other parts, and of the edge.
+// It keeps that place, so the eye always finds it. `list`: { m, at, box: the part, w, h: the name }. `fixed`: boxes of things that stand still.
+export function beside(moves, list, fixed = [], [W, H] = [600, 400]) {
+  const when = Array.from({ length: 80 }, (_, k) => k * 2.3), over = (a, b) => { const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); return w > 0 && h > 0 ? w * h : 0; };
+  const go = list.map(o => when.map(t => { const [x, y] = apply(moves.pose(o.m, () => t).m, o.at); return [x - o.at[0], y - o.at[1]]; })), put = (b, [x, y]) => [b[0] + x, b[1] + y, b[2] + x, b[3] + y], done = [];
+  for (const [i, { box: [x0, y0, x1, y1], w, h }] of list.entries()) {
+    const x = (x0 + x1) / 2, y = (y0 + y1) / 2, a = (x1 - x0) / 2, b = (y1 - y0) / 2, dx = a * 0.75 + w / 2 + 1, dy = b * 0.75 + h / 2;
+    const places = [[0, b + h / 2 + 1], [0, -b - h / 2 - 1], [a + w / 2 + 3, 0], [-a - w / 2 - 3, 0], [dx, dy], [-dx, dy], [dx, -dy], [-dx, -dy]].map(([p, q]) => [x + p - w / 2, y + q - h / 2, x + p + w / 2, y + q + h / 2]);
+    let best = null, least = Infinity;
+    for (const [n, place] of places.entries()) {
+      let cost = n; // below is best, if nothing speaks against it
+      for (let k = 0; k < when.length && cost < least; k++) {
+        const here = put(place, go[i][k]), out = w * h - over(here, [0, 0, W, H]);
+        let c = out * 6;
+        for (const f of fixed) c += over(here, f);
+        list.forEach((o, j) => { if (j !== i) c += over(here, put(o.box, go[j][k])); if (done[j]) c += 3 * over(here, put(done[j], go[j][k])); });
+        cost += k ? c : c * 20; // prints show the picture at rest
+      }
+      if (cost < least) { least = cost; best = place; }
+    }
+    done.push(best);
+  }
+  return done;
+}
+// The box around the points of a path.
+export function boxOf(paths) {
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const d of paths) for (const [x, y] of measure(d).pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+  return b;
+}
 // A closed round takes a whole number of dots, or there would be a gap at the seam.
-export const spacing = (o, d) => { const p = measure(d); return p.closed && p.length > o.gap ? p.length / Math.round(p.length / o.gap) : o.gap; };
+// A line that goes on and on gets fewer dots, or painting them would never end. `most` is how many.
+export const spacing = (o, d, most = 400) => { const p = measure(d), gap = Math.max(o.gap, p.length / Math.max(1, most)); return p.closed && p.length > gap ? p.length / Math.round(p.length / gap) : gap; };
 // The label of a part that travels goes with it. What only beats, flows or fades stays where its label points.
 export const carries = o => !!o && !o.stay && ['turn', 'swing', 'slide', 'along', 'rod', 'piston'].includes(o.do);
 // Machines do not start with a jerk.
