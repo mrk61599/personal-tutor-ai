@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { chat, complete, config, LLMError, status } from './lib/llm.js';
 import { cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream, slim } from './public/parse.js';
 import { artPrompt, fixPrompt, judgePrompt, pickPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
-import { courseSchema, recapSchema, turnSchema } from './lib/schema.js';
+import { courseSchema, firstTurnSchema, recapSchema, turnSchema } from './lib/schema.js';
+import { asks, check, coverPlan, question } from './lib/check.js';
+import { cleanPlan, isGo, progress } from './public/plan.js';
 import { chooseIcon, iconPaths } from './lib/icons.js';
 import { Collection, partNames, readSvg, toBoard } from './lib/illustrator.js';
 import { speech } from './lib/speech.js';
@@ -121,12 +123,13 @@ function readLesson(b, cfg) {
   const s = (v, max, d = '') => (typeof v === 'string' ? v.trim().slice(0, max) : '') || d;
   const topic = s(b.topic, 4000);
   if (!topic) throw new BadRequest('Tell the tutor what you want to learn.');
-  const history = (Array.isArray(b.history) ? b.history : []).slice(-40)
+  const whole = (Array.isArray(b.history) ? b.history : []).slice(-400)
     .map(h => (h?.role === 'tutor' ? { role: 'tutor', steps: (Array.isArray(h.steps) ? h.steps : []).map(cleanStep).filter(Boolean) }
       : { role: 'student', text: s(h?.text, 4000, '...'), interrupted: h?.interrupted === true }));
+  const history = whole.slice(-40), plan = cleanPlan(b.plan);
   const lastSaid = history.filter(h => h.role === 'student').at(-1)?.text ?? '';
   return {
-    topic, history, web: b.web !== false, titled: b.titled !== false,
+    topic, history, whole, plan, web: b.web !== false, titled: b.titled !== false,
     mode: ['topic', 'homework', 'exam'].includes(b.mode) ? b.mode : 'topic',
     level: s(b.level, 60, 'high school'), language: s(b.language, 40, 'English'), notes: s(b.notes, 6000),
     source: pickRelevant(s(b.source, 5_000_000), `${topic} ${lastSaid}`, cfg.sourceChars),
@@ -145,23 +148,42 @@ const routes = {
   // Streams one lesson step per line as the model produces them.
   async '/api/turn'(b, res, cfg, signal) {
     const l = readLesson(b, cfg);
-    let parser;
     const limit = oneNew(l.web), about = `${l.topic} ${str(b.title, 120)} ${l.notes} ${l.history.filter(h => h.role === 'student').at(-1)?.text ?? ''}`, set = drawings.list();
-    const prompt = small => turnPrompt({ ...l, drawings: set, about, small });
+    // Lessons from before there were plans, and any where the tutor never wrote one, go on without.
+    const wantPlan = !l.plan && l.whole.filter(h => h.role === 'tutor' && h.steps.some(s => s.say)).length < 2, talk = l.mode !== 'topic';
+    const steps = [], where = more => progress(l.plan, more?.length ? [...l.whole, { role: 'tutor', steps: more }] : l.whole, l.mode);
+    let again = '', leaked = false;
+    const prompt = small => turnPrompt({ ...l, history: again ? [...l.history, { role: 'tutor', steps: [...steps] }, { role: 'student', text: again }] : l.history, drawings: set, about, small, progress: where(again && steps), wantPlan: wantPlan && !l.plan && !again });
     const send = o => { if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }); res.write(JSON.stringify(o) + '\n'); };
-    const steps = [];
-    try {
-      for (let go = 0; go < 2 && (!go || cutShort(steps, l.mode)); go++) {
-        parser = new ObjectStream();
-        // Stopped too early: the tutor is asked to finish what it began.
-        if (go) l.history = [...l.history, { role: 'tutor', steps: [...steps] }, { role: 'student', text: `Please go on from there${l.mode === 'topic' ? '.' : ', and end with one question for me.'}` }];
-        for await (const t of chat(cfg, prompt(cfg.provider === 'ollama'), { images: l.images, localMessages: () => prompt(true), onLocal: () => send({ notice: 'The free limit for today is used up. A smaller model on this computer is teaching now, so the lesson is simpler.' }), signal, schema: turnSchema, ...(l.history.length && !cfg.hedgeMs && { hedgeMs: 3500 }) })) { // later parts are written ahead of time, so the better model may take longer
-          for (const raw of parser.push(t)) {
-            const step = limit(prepare(raw, l));
-            if (step) { send(step); steps.push(step); }
-          }
+    // Reads one answer. Every step is looked at before it is sent on.
+    const listen = async function () {
+      const parser = new ObjectStream(), loose = [];
+      const planned = raw => { const p = !l.plan && wantPlan && coverPlan(cleanPlan(raw), l); if (p) { l.plan = p; send({ plan: p }); } };
+      for await (const t of chat(cfg, prompt(cfg.provider === 'ollama'), { images: l.images, localMessages: () => prompt(true), onLocal: () => send({ notice: 'The free limit for today is used up. A smaller model on this computer is teaching now, so the lesson is simpler.' }), signal, schema: wantPlan && !l.plan && !again ? firstTurnSchema : turnSchema, ...(l.history.length && !cfg.hedgeMs && { hedgeMs: 3500 }) })) { // later parts are written ahead of time, so the better model may take longer
+        for (const raw of parser.push(t)) {
+          if (raw.plan || raw.points) planned(raw);
+          if (!raw.say && !raw.board && typeof raw.point === 'string') { loose.push(raw); continue; } // a plan written as separate lines
+          if (loose.length) planned(loose.splice(0));
+          const seen = check(limit(prepare(talk && asks(raw.say) ? { ...raw, ask: true } : raw, l)), { lesson: l, before: steps, answer: str(raw.answer, 120) }), step = seen.step;
+          leaked ||= seen.leaked === true;
+          if (!step) continue;
+          // The lesson is not over while something that was asked for is still untaught, or a question is open.
+          if (step.done && (where([...steps, step])?.left.length || (talk && question(step)))) { delete step.done; if (!step.say && !step.board) continue; }
+          send(step); steps.push(step);
         }
       }
+    };
+    const unasked = () => talk && steps.length > 0 && !steps.at(-1).done && !steps.slice(-2).some(s => question(s));
+    try {
+      await listen();
+      // Stopped too early, or without a question: the tutor is asked, once, to finish what it began.
+      if (cutShort(steps, l.mode) || unasked() || (leaked && !steps.length)) {
+        again = `Please go on from there${talk ? ', and end with one question for me.' : '.'}${leaked ? ' Do not tell me the result: I want to find it myself.' : ''}`;
+        try { await listen(); } catch (e) { if (signal.aborted || !steps.length) throw e; } // what there is, is a lesson already
+      }
+      if (unasked() && l.language === 'English') send({ say: 'Now it is your turn. What would you do next, and why?', ask: true });
+      // Everything was taught two parts ago and the tutor still goes on: this is the end.
+      if (!talk && where()?.over > 1 && steps.length && !steps.at(-1).done && isGo(l.history.findLast(h => h.role === 'student'))) send({ done: true });
       if (!steps.length) throw new LLMError('The model did not answer in the lesson format. Try again, or use a larger model.');
     } catch (e) {
       if (signal.aborted || !res.headersSent) throw e;

@@ -1,6 +1,7 @@
 // Turns a model's messy text stream into clean lesson steps.
 import { fromSet, guess } from './art.js';
 import { curve, evaluate, pretty } from './expr.js';
+import { cleanPlan, MOST_POINTS } from './plan.js';
 
 // LaTeX commands that begin with a letter JSON also uses as an escape (\n, \t).
 const N_CMDS = /^(abla|eq|e|u|ot|otin|eg|parallel|rightarrow|leftarrow)(?![a-z])/;
@@ -387,6 +388,8 @@ export function cleanStep(raw) {
       if (seen?.length) step.board.seen = seen;
     }
   }
+  const point = Number(raw.point); // which point of the lesson plan it teaches
+  if (raw.point && Number.isInteger(point) && point > 0 && point <= MOST_POINTS) step.point = point;
   if (raw.ask === true) step.ask = true;
   if (raw.done === true) step.done = true;
   return step.say || step.board || step.done ? step : null;
@@ -416,6 +419,6 @@ export function cleanLesson(raw) {
   return {
     topic: str(raw.topic, 4000), ...(str(raw.title) && { title: str(raw.title, 120) }), mode: ['topic', 'homework', 'exam'].includes(raw.mode) ? raw.mode : 'topic',
     level: str(raw.level, 60) || 'high school', language: str(raw.language, 40) || 'English',
-    notes: str(raw.notes, 6000), history, recap: cleanRecap(raw.recap),
+    notes: str(raw.notes, 6000), ...(cleanPlan(raw.plan) && { plan: cleanPlan(raw.plan) }), history, recap: cleanRecap(raw.recap),
   };
 }

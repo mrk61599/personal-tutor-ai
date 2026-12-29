@@ -2,6 +2,7 @@ import { findPicture } from './pictures.js';
 import { animate, chalkAt, follow, parts, render, rich, inLanguage } from './board.js';
 import { captions, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
+import { progress } from './plan.js';
 import { readFile, readLink } from './sources.js';
 import { sample } from './sample.js';
 import * as store from './store.js';
@@ -35,7 +36,7 @@ async function post(url, body, signal) {
 const version = document.querySelector('meta[name=app-version]')?.content;
 const GO = 'Please go on.'; // sent when the student only listens; never shown on the board
 const nameOf = l => l.title ?? l.topic;
-const payload = l => ({ topic: l.topic, mode: l.mode, level: l.level, language: l.language, notes: l.notes, source: l.source, images: l.images, web: prefs.pictures !== 'off', history: l.history.map(h => (h.steps ? { ...h, steps: h.steps.map(s => (s.board?.img ? { ...s, board: { ...s.board, img: undefined } } : s)) } : h)) });
+const payload = l => ({ topic: l.topic, mode: l.mode, level: l.level, language: l.language, notes: l.notes, plan: l.plan, source: l.source, images: l.images, web: prefs.pictures !== 'off', history: l.history.map(h => (h.steps ? { ...h, steps: h.steps.map(s => (s.board?.img ? { ...s, board: { ...s.board, img: undefined } } : s)) } : h)) });
 async function keep(l = lesson) {
   if (l.sample) return;
   l.updated = Date.now();
@@ -212,6 +213,11 @@ async function playStep(item, my, onShow) {
   moves.forEach(m => m.finish());
 }
 
+// The points of the lesson and which of them are taught, for whoever rests the pointer on the title.
+function showPlan(l) {
+  if (l === lesson) $('#lesson-title').title = progress(l.plan, l.history, l.mode)?.points.map(p => `${p.taught ? '✓' : '○'} ${p.point}`).join('\n') ?? '';
+}
+
 async function* readSteps(res) {
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = '';
@@ -262,6 +268,8 @@ async function tutorTurn() {
       for await (const s of readSteps(res)) {
         if (s.notice) { if (!warned) notice(s.notice); warned = true; continue; }
         if (s.error) throw new Error(s.error);
+        if (s.plan) { l.plan = s.plan; showPlan(l); keep(l); continue; }
+        if (s.done && !s.say && !s.board) { if (all.length) all.at(-1).done = true; continue; } // only the news that this was the end
         if (s.board?.type === 'title') {
           if (!titled && !all.length) { l.title = s.board.text; if (my === turn) $('#lesson-title').textContent = l.title; }
           else { delete s.board; if (!s.say) continue; } // a title is up already
@@ -314,6 +322,7 @@ async function tutorTurn() {
           l.history.push(next.entry);
         }
         next.entry.steps.push(next.step);
+        showPlan(l);
       });
       if (my !== turn) { keep(l); return; }
       keep(l);
@@ -387,6 +396,7 @@ async function openLesson(l, { start = false } = {}) {
   const my = turn;
   lesson = l;
   $('#lesson-title').textContent = nameOf(l);
+  showPlan(l);
   inLanguage(l.language); $('#board').dir = $('#caption').dir = l.language === 'Arabic' ? 'rtl' : 'ltr';
   $('#recap').hidden = true; $('#recap').replaceChildren();
   $('#answer').value = ''; $('#caption').textContent = '';
@@ -526,7 +536,7 @@ $('.menu').addEventListener('click', async e => {
   try {
     if (kind === 'png') await savePng([...$('#board').querySelectorAll('.block:not(.waiting)')], fileName(nameOf(lesson), 'png'));
     else if (kind === 'pdf') print();
-    else if (kind === 'json') { const { topic, title, mode, level, language, notes, history, recap } = lesson; saveJson({ topic, title, mode, level, language, notes, history, recap }, fileName(nameOf(lesson), 'json')); }
+    else if (kind === 'json') { const { topic, title, mode, level, language, notes, plan, history, recap } = lesson; saveJson({ topic, title, mode, level, language, notes, plan, history, recap }, fileName(nameOf(lesson), 'json')); }
     else {
       if (playing) setPaused(true);
       job = new AbortController();
