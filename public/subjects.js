@@ -19,7 +19,7 @@ export const SUBJECTS = [
     ['simple-pendulum', 'What decides how fast a pendulum swings?'],
     ['block-and-tackle', 'Why do more pulleys in a block and tackle make lifting easier?'],
     ['hydraulic-press', 'How does a hydraulic press turn a small push into a big one?'],
-  ], ask: ['How far does a ball fly if I throw it at 45 degrees?', 'Which forces act on a block on a ramp?', 'Why do heavy and light things fall equally fast?'] },
+  ], ask: ['How far does a ball fly if I throw it at 45 degrees?', 'Which forces act on a block on a ramp?', 'Why do heavy and light things fall equally fast when there is no air?'] },
   { id: 'light-electricity', group: 'Science', name: 'Light, electricity, magnetism', show: [
     ['prism-white-light', 'Why does a prism split white light into colours?'],
     ['bar-magnet-field', 'What do the field lines around a bar magnet show?'],
@@ -116,10 +116,10 @@ export const SUBJECTS = [
     ['printing-press', 'How did the printing press change Europe?'],
     ['first-world-war-trench', 'How was a First World War trench built?'],
     ['river-course', 'How does a river change on its course to the sea?'],
-  ], ask: ['Why was the Bastille attacked in 1789?', 'Why did India spin its own cotton with a spinning wheel?', 'Which countries were in the first European Community?'] },
+  ], ask: ['Why was the Bastille attacked in 1789?', 'Why did India spin its own cotton with a spinning wheel?', 'Which six countries founded the European Community?'] },
 
   { id: 'languages', group: 'Language and arts', name: 'Languages', show: [
-    ['prepositions-of-place', 'When do I say in, on, under or beside? Prepositions of place'],
+    ['prepositions-of-place', 'Prepositions of place: when do I say in, on, under or beside?'],
     ['speech-organs', 'How do the tongue and lips make the sounds of speech?'],
   ], ask: ['When do I use ser and when estar in Spanish?', 'What is the difference between "I did" and "I have done"?', 'How do I order food in French?'] },
   { id: 'arts-sport', group: 'Language and arts', name: 'Arts and sport', show: [
@@ -134,8 +134,8 @@ export const SUBJECTS = [
     ['clock-face', 'How do I tell the time on a clock face?'],
     ['four-seasons', 'What happens to a tree in the four seasons?'],
     ['traffic-light', 'What do the colours of a traffic light mean?'],
-    ['solid-shapes', 'Which solid shapes can roll? A ball, a box, a cone'],
-  ], ask: ['What is 3 + 4? Show me with apples', 'How do I share 12 sweets between 3 friends?'] },
+    ['solid-shapes', 'Which solid shapes can roll: a ball, a box or a cone?'],
+  ], ask: ['What is 3 + 4? Show me with apples.', 'How do I share 12 sweets between 3 friends?'] },
   { id: 'nature', group: 'For small children', name: 'Nature', level: 'primary school', show: [
     ['butterfly-life-cycle', 'How does a caterpillar become a butterfly?'],
     ['honey-bee', 'How does a honey bee carry pollen?'],

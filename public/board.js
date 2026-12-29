@@ -12,6 +12,8 @@ let uid = 0;
 // Fixed words on the pictures are English. In a lesson in another language, signs that are the same everywhere take their place.
 let english = true;
 export const inLanguage = name => { english = !name || name === 'English'; };
+// On a phone some pictures are laid out narrower, because a wide one would shrink until its words cannot be read.
+const phone = globalThis.matchMedia?.('(max-width: 560px)');
 const say = (words, signs) => (english ? words : signs);
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -76,9 +78,9 @@ function wrap(text, max) {
 const width = (text, size = 16) => [...text].reduce((n, c) => n + (/[ilj.,;:'|!()]/.test(c) ? 0.3 : /[ftr1 I-]/.test(c) ? 0.42 : /[mwMW@%]/.test(c) ? 0.92 : /[A-Z]/.test(c) ? 0.7 : c > '\u2e80' ? 1.05 : 0.56), 0) * size;
 // Moves labels that would run over the edge back into the picture.
 function tuck(s) {
-  const W = s.viewBox.baseVal.width;
+  const W = s.viewBox.baseVal.width, big = n => (phone?.matches && W >= 500 ? { 12: 18, 13: 18, 14: 19.5, 15: 19.5, 16: 20 }[n] ?? n : n); // style.css enlarges the words of wide pictures on a phone
   for (const t of s.querySelectorAll('text')) {
-    const w = width(t.textContent, Number(t.getAttribute('font-size'))), x = Number(t.getAttribute('x')), a = t.getAttribute('text-anchor'), left = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x;
+    const w = width(t.textContent, big(Number(t.getAttribute('font-size')))), x = Number(t.getAttribute('x')), a = t.getAttribute('text-anchor'), left = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x;
     if (w > W - 8) { t.setAttribute('textLength', W - 8); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
     const over = left < 4 ? 4 - left : left + w > W - 4 ? Math.max(4 - left, W - 4 - left - w) : 0;
     if (over) t.setAttribute('x', x + over);
@@ -98,7 +100,7 @@ const niceStep = span => { if (!(span > 0)) return 1; const p = 10 ** Math.floor
 const tick = v => (Math.abs(v) >= 1e7 || (v && Math.abs(v) < 1e-4) ? v.toExponential(4).replace(/\.?0*e\+?(-?)(\d+)$/, (_, m, n) => `×10${m ? '⁻' : ''}${[...n].map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}`) : pretty(v));
 
 function graph(b) {
-  const W = 620, H = 380, N = 1200;
+  const W = phone?.matches ? 440 : 620, H = phone?.matches ? 340 : 380, N = 1200;
   const curves = b.functions.map(f => { try { return { ...f, ...curve(f.expr) }; } catch { return { ...f, bad: true }; } });
   const good = curves.filter(c => !c.bad), upright = good.filter(c => c.at !== undefined).map(c => c.at);
   for (const x of upright) { if (x <= b.xmin) b.xmin = x - 1; if (x >= b.xmax) b.xmax = x + 1; }
@@ -167,7 +169,7 @@ function graph(b) {
   });
   b.points.forEach(p => {
     s.append(svg('circle', { cx: X(p.x), cy: Y(p.y), r: 5, class: 'ink dot' }));
-    const t = label(X(p.x) + 9, Y(p.y) - 13, p.label || `(${pretty(Number(p.x.toFixed(2)))}, ${pretty(Number(p.y.toFixed(2)))})`, { anchor: X(p.x) > W - 110 ? 'end' : 'start' }); t.classList.add('halo'); s.append(t);
+    const t = label(X(p.x) + 9, Y(p.y) - 13, p.label || `(${pretty(Number(p.x.toFixed(2)))}, ${pretty(Number(p.y.toFixed(2)))})`, { anchor: X(p.x) > W - 110 || (X(p.x) > W / 2 && X(p.x) + width(p.label) > W - 14) ? 'end' : 'start' }); t.classList.add('halo'); s.append(t);
   });
   s.append(...axes); // on top of the lines, or they could not be read
   const box = el('div');
@@ -185,7 +187,8 @@ function graph(b) {
 function diagram(b) {
   if (b.layout === 'cycle' && !b.edges.length && b.nodes.length > 1) b.edges = b.nodes.map((n, i) => ({ from: n.id, to: b.nodes[(i + 1) % b.nodes.length].id, label: '' }));
   const nodes = b.nodes.map(n => { const lines = wrap(n.label, 16); return { ...n, lines, w: Math.max(70, Math.max(...lines.map(l => l.length)) * 9.5 + 26), h: lines.length * 18 + 22 }; });
-  let W = 640, H;
+  const slim = !!phone?.matches;
+  let W = slim && b.layout === 'cycle' && nodes.length < 5 ? 460 : 640, H;
   // A row only suits a plain chain. Anything that branches is laid out in levels, or its arrows would cross the boxes.
   const order = new Map(nodes.map((n, i) => [n.id, i]));
   const branches = b.layout === 'flow' && b.edges.some(e => Math.abs(order.get(e.to) - order.get(e.from)) > 1);
@@ -214,6 +217,10 @@ function diagram(b) {
     let x = (W - all) / 2;
     for (const n of tops) { place(n.id, x); x += span(n.id); }
     H = Math.max(...nodes.map(n => n.y)) + 52;
+  } else if (slim) { // one under the other
+    W = 400; H = 12;
+    nodes.forEach(n => { n.x = W / 2; n.y = H + n.h / 2; H += n.h + 46; });
+    H -= 34;
   } else {
     const per = nodes.length <= 4 ? nodes.length : Math.ceil(nodes.length / Math.ceil(nodes.length / 3));
     W = Math.max(W, per * (Math.max(...nodes.map(n => n.w)) + 70));
@@ -421,7 +428,7 @@ function incline(b) {
   inPart(s, g => { g.append(stroke('path', { d: `M${x0} ${y0}L${x0 + run} ${y0}L${x0 + run} ${y0 - rise}Z` }), stroke('path', { d: `M${x0 + 50} ${y0}A50 50 0 0 0 ${x0 + 50 * u[0]} ${y0 + 50 * u[1]}` }, 'yellow'), label(x0 + 74, y0 - 74 * Math.tan(a / 2) - 2, `${f(b.angle)}°`, { color: 'yellow' })); });
   const mx = x0 + run * 0.52, my = y0 - rise * 0.52, pt = (i, j) => [mx + u[0] * i + n[0] * j, my + u[1] * i + n[1] * j], c = pt(0, 24);
   inPart(s, g => { const q = [pt(-32, 0), pt(32, 0), pt(32, 48), pt(-32, 48)].map(p => p.map(v => v.toFixed(1)).join(' ')); g.append(stroke('path', { d: `M${q.join('L')}Z` }, 'yellow'), label(...c, `${f(b.mass)} kg`, { size: 14 })); });
-  const force = (from, to, text, color, anchor = 'start', dx = 8, dy = 0) => inPart(s, g => { arrow(g, ...from, ...to, color); g.append(label(to[0] + dx, to[1] + dy, text, { anchor, color, size: 15 })); });
+  const force = (from, to, text, color, anchor = 'start', dx = 8, dy = 0) => inPart(s, g => { arrow(g, ...from, ...to, color); const t = label(to[0] + dx, to[1] + dy, text, { anchor, color, size: 15 }); t.classList.add('halo'); g.append(t); });
   const long = Math.min(388 - c[1] - 30, 112); // all three arrows on one scale
   force(c.map((v, i) => v + [0, 30][i]), [c[0], c[1] + 30 + long], `${say('weight', 'mg =')} ${F(W)} N`, 'pink');
   force(pt(0, 50), pt(0, 50 + Math.max(12, long * Math.cos(real))), `${say('normal', 'N =')} ${F(W * Math.cos(real))} N`, 'blue', 'end', -8);
@@ -462,7 +469,7 @@ const cash = (v, coin) => v.toLocaleString(coin === '₹' ? 'en-IN' : 'en-US', N
 // "$" and "$ per year" stand before the number, "$ trillion" around it.
 const amountOf = (v, unit) => { const m = /^([$€£¥₹])\s*(.*)$/.exec(unit); return m ? `${v < 0 ? '−' : ''}${m[1]}${/illion|crore|lakh|thousand|bn|^m$/i.test(m[2]) ? pretty(Math.abs(v)) : cash(Math.abs(v), m[1])}${m[2] ? ` ${m[2]}` : ''}` : `${tick(v)}${unit === '%' || unit === '°' ? ` ${unit}` : unit ? ` ${unit}` : ''}`; };
 function chart(b) {
-  const row = 38, W = 620, left = 170, s = canvas(W, b.bars.length * row + 16, `Bar chart: ${b.bars.map(x => `${x.label} ${x.value}`).join(', ')}`);
+  const row = 38, slim = phone?.matches, W = slim ? 460 : 620, left = slim ? 140 : 170, s = canvas(W, b.bars.length * row + 16, `Bar chart: ${b.bars.map(x => `${x.label} ${x.value}`).join(', ')}`);
   const value = x => amountOf(x.value, b.unit), room = Math.min(260, Math.max(60, ...b.bars.map(x => width(value(x), 14))) + 24);
   const lo = Math.min(0, ...b.bars.map(x => x.value)), hi = Math.max(0, ...b.bars.map(x => x.value)), X = v => left + (v - lo) / (hi - lo || 1) * (W - left - room);
   b.bars.forEach((x, i) => {
@@ -622,7 +629,7 @@ function photo(b) {
 
 // Everyday things in chalk, side by side, as many of each as needed, with arrows if one leads to the next.
 function icons(b) {
-  const k = b.items.length, cell = Math.min(230, 700 / k), W = Math.max(420, cell * k), s = canvas(W, 200, b.items.map(i => i.label || i.icon).join(', ')), left = (W - cell * k) / 2;
+  const k = b.items.length, cell = Math.min(phone?.matches && k < 4 ? 156 : 230, 700 / k), W = Math.max(420, cell * k), s = canvas(W, 200, b.items.map(i => i.label || i.icon).join(', ')), left = (W - cell * k) / 2;
   b.items.forEach((item, i) => inPart(s, g => {
     const cx = left + cell * (i + 0.5), color = COLORS[i % 4], room = Math.min(120, cell - (b.arrows ? 56 : 24)), cols = Math.ceil(Math.sqrt(item.n)), size = room / cols, rows = Math.ceil(item.n / cols), top = 74 - rows * size / 2;
     if (b.arrows && i) arrow(g, cx - cell / 2 - 18, 74, cx - cell / 2 + 18, 74);
@@ -809,7 +816,7 @@ async function map(b) {
   }).filter(Boolean) }));
   const chosen = picked.flatMap(g => g.shapes);
   if (!chosen.length) return el('p', 'warn', `These places are not on the map: ${missing.join(', ')}`);
-  const W = 640, H = 400, s = canvas(W, H, `Map: ${b.groups.map(g => `${g.label}: ${g.countries.join(', ')}`).join('; ')}`);
+  const W = phone?.matches ? 460 : 640, H = 400, s = canvas(W, H, `Map: ${b.groups.map(g => `${g.label}: ${g.countries.join(', ')}`).join('; ')}`);
   // Frame each country by its largest piece, so overseas territories do not zoom the map out.
   const main = chosen.map(f => (f.geometry.type === 'MultiPolygon'
     ? { type: 'Polygon', coordinates: f.geometry.coordinates.reduce((a, c) => (d3.geoArea({ type: 'Polygon', coordinates: c }) > d3.geoArea({ type: 'Polygon', coordinates: a }) ? c : a)) } : f.geometry));
