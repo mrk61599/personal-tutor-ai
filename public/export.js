@@ -110,7 +110,28 @@ function linesOf(e) {
   return out.length ? out : [whole];
 }
 
-async function makeScene({ step, board, rest: gap = BREATH }, clip, last, width) {
+// On a phone the names in a drawing would be too small to read. They are painted larger there, as far as there is room:
+// a name at the side grows towards the picture, a name beside a moving part grows away from that part.
+const LARGER = [1.5, 1.4, 1.3, 1.2, 1.1];
+function enlarge(scene, unit) {
+  const names = [...Map.groupBy(scene.inks.filter(s => s.of), s => s.of).values()].map(all => {
+    const x0 = Math.min(...all.map(s => s.x)), y0 = Math.min(...all.map(s => s.y)), x1 = Math.max(...all.map(s => s.x + s.w)), y1 = Math.max(...all.map(s => s.y + s.h));
+    const near = (v, a, b) => Math.min(b, Math.max(a, v)), to = all[0].spot;
+    return { all, box: [x0, y0, x1, y1], at: to ? [near(to[0], x0, x1), near(to[1], y0, y1)] : [x0 > scene.w / 2 ? x1 : x0, (y0 + y1) / 2], side: !to };
+  });
+  const grown = z => names.map(({ box: [x0, y0, x1, y1], at: [x, y] }) => [x + (x0 - x) * z, y + (y0 - y) * z, x + (x1 - x) * z, y + (y1 - y) * z]);
+  const fits = boxes => boxes.every((a, i) => a[1] > -4 && a[3] < scene.h + 4 && (!names[i].side || a[2] - a[0] < 125 * unit) && boxes.every((b, j) => j <= i || !names[i].side || !names[j].side || a[2] < b[0] || b[2] < a[0] || a[3] - 6 < b[1] || b[3] - 6 < a[1]));
+  const z = LARGER.find(k => fits(grown(k)));
+  if (!z) return;
+  for (const [i, n] of names.entries()) {
+    const [x0, , x1] = grown(z)[i], id = n.all[0].of;
+    for (const s of n.all) Object.assign(s, { z, by: n.at });
+    // The line to the part begins where the larger name ends.
+    if (n.side) for (const s of scene.strokes) if (s.of === id) { while (s.pts.length > 2 && s.pts[0][0] > x0 - 4 && s.pts[0][0] < x1 + 4) s.pts.shift(); s.pts[0][2] = true; }
+  }
+}
+
+async function makeScene({ step, board, rest: gap = BREATH }, clip, last, width, tall) {
   const scene = { clip, gap, lines: captions(step.say ?? '', clip.duration, clip.quiet), strokes: [], inks: [], block: last };
   const data = await board;
   if (!data) return scene;
@@ -124,18 +145,23 @@ async function makeScene({ step, board, rest: gap = BREATH }, clip, last, width)
     // What moves, and from when on. If the picture is continued from an earlier step, it goes on from there.
     const moves = movement(block), at = moves && block.querySelector('svg.drawing').getScreenCTM();
     if (moves) scene.motion = { moves, at: [at.a, at.b, at.c, at.d, at.e - o.left, at.f - o.top], since: new Map([...drawnAt(block, moves)].map(([set, s]) => [set, s.at])) };
+    const pic = data.type === 'drawing' && block.querySelector('svg.drawing'), k = pic ? pic.getScreenCTM() : null, leads = pic?.lastElementChild;
     for (const e of block.querySelectorAll('.stroke, .ink')) {
+      let of = null; // the name this belongs to, with its line
+      if (tall && leads?.contains(e)) { of = e; while (of.parentNode !== leads) of = of.parentNode; }
+      const name = of && e.matches('text, .name') && { of, ...(e.matches('.name') && { spot: apply([k.a, k.b, k.c, k.d, k.e - o.left, k.f - o.top], [Number(of.dataset.tx), Number(of.dataset.ty)]) }) };
       const css = getComputedStyle(e), g = e.closest('[data-move]'), lead = e.closest('[data-goes]'), move = moves && { ...(g && { m: Number(g.dataset.move) }), ...(lead && !e.matches('text') && { tip: Number(lead.dataset.goes), to: [Number(lead.dataset.tx), Number(lead.dataset.ty)] }) };
-      if (e.matches('.stroke')) { let line = null; try { line = trace(e, o); } catch { /* a path that cannot be measured */ } if (line) scene.strokes.push({ ...line, ...move, ...when(e), color: css.stroke, glow: css.filter !== 'none' }); }
+      if (e.matches('.stroke')) { let line = null; try { line = trace(e, o); } catch { /* a path that cannot be measured */ } if (line) scene.strokes.push({ ...line, of, ...move, ...when(e), color: css.stroke, glow: css.filter !== 'none' }); }
       else if (e.matches('.flow')) { const m = e.getScreenCTM(); scene.strokes.push({ flow: new Path2D(e.getAttribute('d')), long: parseFloat(css.strokeDasharray) || 0, gap: Number(e.dataset.gap), width: parseFloat(css.strokeWidth), box: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...move, ...when(e), color: css.stroke }); }
       else if (e.matches('.wash')) { const m = e.getScreenCTM(); scene.strokes.push({ wash: new Path2D(e.getAttribute('d')), box: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...move, ...when(e), color: css.fill, solid: e.matches('.solid') }); }
       else {
         const all = linesOf(e).filter(r => r.width), long = all.reduce((n, r) => n + r.width, 0), one = all.length === 1, { at, for: span } = when(e);
         let from = at;
-        for (const r of all) { const d = span * r.width / long; scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - (one ? 4 : 0), w: r.width + 4, h: r.height + (one ? 8 : 0), ...move, at: from, for: d }); from += d; }
+        for (const r of all) { const d = span * r.width / long; scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - (one ? 4 : 0), w: r.width + 4, h: r.height + (one ? 8 : 0), ...move, ...name, at: from, for: d }); from += d; }
       }
     }
     scene.w = width; scene.h = Math.ceil(block.getBoundingClientRect().height) + 12;
+    if (k) enlarge(scene, k.a);
     // The part that holds something, so a short equation fills the frame like a large picture does.
     const rects = [...block.querySelectorAll('svg, table, .key, .ink')].map(x => x.getBoundingClientRect()).filter(r => r.width);
     const l = Math.min(...rects.map(r => r.left)) - o.left, r = Math.max(...rects.map(r => r.right)) - o.left;
@@ -187,11 +213,11 @@ function paintScene(g, scene, t) {
   for (const s of scene.inks) {
     const p = part(s), w = s.w * p, x = Math.max(0, s.x), y = Math.max(0, s.y), h = Math.min(s.h, scene.h - y);
     if (w < 0.5 || h <= 0) continue;
-    const e = s.tip !== undefined && gone(s), was = g.globalAlpha;
+    const e = s.tip !== undefined && gone(s), was = g.globalAlpha, z = s.z ?? 1, X = z === 1 ? x : s.by[0] + (x - s.by[0]) * z, Y = z === 1 ? y : s.by[1] + (y - s.by[1]) * z;
     if (e) g.globalAlpha = was * e.a;
-    g.drawImage(ink, x * kx, y * ky, w * kx, h * ky, x + (e ? e.dx : 0), y + (e ? e.dy : 0), w, h);
+    g.drawImage(ink, x * kx, y * ky, w * kx, h * ky, X + (e ? e.dx : 0), Y + (e ? e.dy : 0), w * z, h * z);
     g.globalAlpha = was;
-    if (p < 1) tip = [s.x + w, s.y + s.h * 0.75];
+    if (p < 1) tip = [X + w * z, Y + s.h * z * 0.75];
   }
   return tip;
 }
@@ -233,7 +259,7 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
   for (const [i, item] of items.entries()) {
     signal.throwIfAborted();
     onProgress(`Preparing the voice and pictures: ${i + 1} of ${items.length}`);
-    const s = await or(makeScene(item, await voiced(item.step), last, wide));
+    const s = await or(makeScene(item, await voiced(item.step), last, wide, tall));
     last = s.block; scenes.push(s);
   }
   // A step without a picture keeps the one before it on screen.
