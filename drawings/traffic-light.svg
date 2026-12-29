@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-view="outside" data-title="traffic light" data-also="traffic lights,traffic signal,traffic signals,stoplight,stop light">
+<g id="scene"><path d="M112 372L488 372" fill="none" stroke="grey" stroke-width="3"/><path d="M250 372L260 356L340 356L350 372Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="pole"><path d="M288 356L288 296L312 296L312 356Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M294 352L294 300" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="case"><path d="M250 24L350 24Q362 24 362 36L362 288Q362 300 350 300L250 300Q238 300 238 288L238 36Q238 24 250 24Z" fill="dark" stroke="white" stroke-width="3.4"/><path d="M247 40L247 284M353 40L353 284" fill="none" stroke="grey" stroke-width="2"/></g>
+<g id="red light"><circle cx="300" cy="74" r="32" fill="red" stroke="white" stroke-width="2.4"/><path d="M280 78Q282 94 296 97M308 98h3" fill="none" stroke="white" stroke-width="2.6"/></g>
+<g id="yellow light"><circle cx="300" cy="162" r="32" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M280 166Q282 182 296 185M308 186h3" fill="none" stroke="white" stroke-width="2.6"/></g>
+<g id="green light"><circle cx="300" cy="250" r="32" fill="green" stroke="white" stroke-width="2.4"/><path d="M280 254Q282 270 296 273M308 274h3" fill="none" stroke="white" stroke-width="2.6"/></g>
+<g id="hoods"><path d="M258 82C252 18 348 18 342 82L332 74A32 32 0 0 0 268 74Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M258 170C252 106 348 106 342 170L332 162A32 32 0 0 0 268 162Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M258 258C252 194 348 194 342 258L332 250A32 32 0 0 0 268 250Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<circle id="red light" class="tip" cx="312" cy="80" r="2"/>
+<circle id="yellow light" class="tip" cx="288" cy="168" r="2"/>
+<circle id="green light" class="tip" cx="312" cy="256" r="2"/>
+<circle id="case" class="tip" cx="244" cy="212" r="2"/>
+<circle id="hoods" class="tip" cx="326" cy="130" r="2"/>
+<circle id="pole" class="tip" cx="306" cy="328" r="2"/>
+</svg>

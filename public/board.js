@@ -1,11 +1,17 @@
 // Draws one lesson step on the chalkboard. Every drawing is computed here from data, never from model-written markup.
 import katex from '/vendor/katex/katex.mjs';
+import '/vendor/katex/contrib/mhchem.mjs'; // chemical equations
 import { carryOn } from './art.js';
-import { compile, evaluate, pretty, ticks } from './expr.js';
+import { MATHS, sides, unbold } from './parse.js';
+import { curve, evaluate, jumps, pretty, ticks } from './expr.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['yellow', 'blue', 'pink', 'green'];
 let uid = 0;
+// Fixed words on the pictures are English. In a lesson in another language, signs that are the same everywhere take their place.
+let english = true;
+export const inLanguage = name => { english = !name || name === 'English'; };
+const say = (words, signs) => (english ? words : signs);
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const svg = (tag, attrs = {}, text) => {
@@ -16,9 +22,18 @@ const svg = (tag, attrs = {}, text) => {
 };
 const canvas = (w, h, label) => svg('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label, class: 'drawing' });
 const stroke = (tag, attrs, color = 'chalk') => svg(tag, { ...attrs, pathLength: 1, class: `stroke c-${color}` });
+// V_DS on a line of text
+const low = t => powers(t).split(/_(\p{L}{1,6}|\d{1,3})(?![\p{L}\d_])/u).map((x, i) => (i % 2 ? el('sub', '', x) : x)).filter(Boolean);
+const raise = n => [...String(n)].map(c => ({ '-': '⁻', '+': '' })[c] ?? '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+// A sum as people write it: 10⁻⁶ and π, not 1e-6 and pi.
+const nice = t => t.replace(/\*\*/g, '^').replace(/(\d)e([+-]?\d+)\b/gi, (_, d, n) => `${d}×10${raise(n)}`).replace(/\^\(?(-?\d+)\)?(?![\d.])/g, (_, n) => raise(n)).replace(/\^([nx])\b/g, (_, c) => ({ n: 'ⁿ', x: 'ˣ' }[c])).replace(/\\?\bpi\b/g, 'π').replace(/\btheta\b/g, 'θ').replace(/\bsqrt\b/g, '√').replace(/\s*\*\s*/g, ' × ').replace(/\s*==\s*/g, ' = ');
 const powers = t => t.replace(/\^([0-9])(?![0-9])/g, (_, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-const label = (x, y, text, { anchor = 'middle', color = 'chalk', size = 16 } = {}) =>
-  svg('text', { x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle', 'font-size': size, class: `ink f-${color}` }, powers(text));
+const label = (x, y, text, { anchor = 'middle', color = 'chalk', size = 16 } = {}) => {
+  const t = svg('text', { x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle', 'font-size': size, class: `ink f-${color}` });
+  // V_DS: the index is small and low
+  powers(text).split(/(?<=(?:^|[^\p{L}_])\p{L})_(\p{L}{1,6}|\d{1,3})(?![\p{L}\d_])/u).forEach((x, i, all) => { if (!x) return; if (all.length === 1) t.textContent = x; else t.append(svg('tspan', i % 2 ? { dy: size * 0.25, 'font-size': size * 0.72 } : { dy: i ? -size * 0.25 : 0 }, x)); });
+  return t;
+};
 
 function math(tex, display) {
   const s = el('span', 'ink math');
@@ -29,23 +44,28 @@ function math(tex, display) {
 // Text with $inline math$, one span per word so it can be written out in time with the voice.
 export function rich(text, target = el('span')) {
   // $x$ is a formula. "$5 and $10" is money.
-  for (const [i, part] of text.split(/(\$(?!\s)[^$]*[^\s$]\$(?!\d))/).entries()) {
-    if (i % 2) target.append(math(part.slice(1, -1), false));
+  const all = unbold(text).replace(/\\\$/g, '\u0001'), pieces = [];
+  let from = 0;
+  for (const m of all.matchAll(new RegExp(MATHS, 'g'))) { pieces.push(all.slice(from, m.index), m[1]); from = m.index + m[0].length; }
+  pieces.push(all.slice(from));
+  for (const [i, raw] of pieces.entries()) {
+    const part = raw.replace(/\u0001/g, i % 2 ? '\\$' : '$');
+    if (i % 2) target.append(math(part, false));
     else for (const w of part.split(/(\s+)/)) {
       if (!w) continue;
       const power = /^([(]?)([\w().+-]*\w?\^[\w{}().+-]+?)([,.;:)]?)$/.exec(w); // a bare x^2 the model forgot to mark as math
       if (power && !w.includes('$')) { target.append(power[1], math(power[2], false), power[3]); continue; }
       const named = /^([(]?)([A-Za-z])(?:_\{?([A-Za-z]+|\d+)\}?|(?<=[IRVQCFEPTxyv])(\d))([,.;:)]*)$/.exec(w); // I1 or R_total: a symbol with an index, unreadable by hand
       if (named) { target.append(named[1] ? el('span', 'ink', named[1]) : '', math(`${named[2]}_{${/^[a-z]{2,}$/i.test(named[3] ?? '') ? `\\text{${named[3]}}` : named[3] ?? named[4]}}`, false), named[5] ? el('span', 'ink', named[5]) : ''); continue; }
-      target.append(/^\s+$/.test(w) ? ' ' : el('span', 'ink', w.replace(/\*\*/g, '')));
+      target.append(/^\s+$/.test(w) ? ' ' : el('span', 'ink', w));
     }
   }
   return target;
 }
 
 function wrap(text, max) {
-  const lines = [''];
-  for (const w of text.split(/\s+/)) {
+  const lines = [''], half = Math.max(4, Math.floor(max * 0.55)); // Chinese and Japanese have no spaces, and wide letters
+  for (const w of text.split(/\s+/).flatMap(w => (/[\u3040-\u30ff\u4e00-\u9fff]/.test(w) && w.length > half ? w.match(new RegExp(`.{1,${half}}`, 'gu')) : [w]))) {
     if (lines.at(-1) && (lines.at(-1) + ' ' + w).length > max) lines.push(w);
     else lines[lines.length - 1] += (lines.at(-1) ? ' ' : '') + w;
   }
@@ -77,16 +97,33 @@ const niceStep = span => { if (!(span > 0)) return 1; const p = 10 ** Math.floor
 const tick = v => (Math.abs(v) >= 1e7 || (v && Math.abs(v) < 1e-4) ? v.toExponential(4).replace(/\.?0*e\+?(-?)(\d+)$/, (_, m, n) => `×10${m ? '⁻' : ''}${[...n].map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}`) : pretty(v));
 
 function graph(b) {
-  const W = 620, H = 380, N = 480;
-  const curves = b.functions.map(f => { try { return { ...f, fn: compile(f.expr) }; } catch { return { ...f, bad: true }; } });
-  const good = curves.filter(c => !c.bad);
-  const ys = good.flatMap(c => Array.from({ length: N + 1 }, (_, i) => c.fn(b.xmin + (b.xmax - b.xmin) * i / N))).filter(Number.isFinite).sort((p, q) => p - q);
+  const W = 620, H = 380, N = 1200;
+  const curves = b.functions.map(f => { try { return { ...f, ...curve(f.expr) }; } catch { return { ...f, bad: true }; } });
+  const good = curves.filter(c => !c.bad), upright = good.filter(c => c.at !== undefined).map(c => c.at);
+  for (const x of upright) { if (x <= b.xmin) b.xmin = x - 1; if (x >= b.xmax) b.xmax = x + 1; }
+  const ys = good.filter(c => c.fn).flatMap(c => Array.from({ length: N + 1 }, (_, i) => c.fn(b.xmin + (b.xmax - b.xmin) * i / N))).filter(Number.isFinite).sort((p, q) => p - q);
+  // A wave that is far too fast for the picture would look like another, slower one: then less of it is shown.
+  for (const c of good) if (c.fn) {
+    let turns = 0, up = 0, was = NaN;
+    for (let i = 0; i <= 20011; i++) { const y = c.fn(b.xmin + (b.xmax - b.xmin) * i / 20011), d = Math.sign(y - was); if (d && up && d !== up) turns++; if (d) up = d; was = y; }
+    if (turns > 160 && !b.points.length) { b.xmax = b.xmin + (b.xmax - b.xmin) * 16 / turns; return graph(b); }
+  }
   const fences = b.points.map(p => p.y);
+  // A real peak stays whole. Near a place where the curve runs off to infinity, a closer look finds ever larger values.
+  const h = (b.xmax - b.xmin) / N, tame = side => good.every(c => {
+    if (!c.fn) return true;
+    let best = null, top = -Infinity;
+    for (let i = 0; i <= N; i++) { const x = b.xmin + h * i, y = side * c.fn(x); if (y === Infinity) return false; if (y > top) { top = y; best = x; } }
+    if (best === null) return true;
+    for (let i = -200; i <= 200; i++) { const x = best + h * i / 200, y = side * c.fn(x); if (x >= b.xmin && x <= b.xmax && y > top + Math.abs(top) * 0.5 + 1e-9) return false; }
+    return true;
+  });
   if (ys.length) {
     // Curves such as 1/x or tan run off to infinity: frame the middle of the data instead.
     const q = t => ys[Math.floor(t * (ys.length - 1))], mid = q(0.9) - q(0.1);
-    fences.push(Math.max(ys[0], q(0.1) - 2 * mid), Math.min(ys.at(-1), q(0.9) + 2 * mid));
+    fences.push(tame(-1) ? ys[0] : Math.max(ys[0], q(0.1) - 2 * mid), tame(1) ? ys.at(-1) : Math.min(ys.at(-1), q(0.9) + 2 * mid));
   }
+  if (!fences.length && upright.length) fences.push(-5, 5);
   if (!fences.length) return el('p', 'warn', 'This graph could not be drawn.');
   let lo = Math.min(...fences), hi = Math.max(...fences);
   if (lo > 0 && lo < hi * 0.6) lo = 0;
@@ -109,16 +146,18 @@ function graph(b) {
     if (Math.abs(y) > sy / 1e3) s.append(label(ay - 8, Y(y), tick(y), { anchor: 'end', size: 12, color: 'dim' }));
   }
   arrow(s, pad.l, ax, W - pad.r + 8, ax); arrow(s, ay, H - pad.b, ay, pad.t - 10);
-  s.append(label(W - pad.r, ax - 14, b.xlabel, { anchor: 'end' }), label(ay + 10, pad.t - 8, b.ylabel, { anchor: 'start' }));
+  const axes = [label(W - pad.r, ax - 14, b.xlabel, { anchor: 'end' }), label(ay + 10, pad.t - 8, b.ylabel, { anchor: 'start' })];
+  axes.forEach(t => t.classList.add('halo'));
   const clip = `clip${++uid}`, cp = svg('clipPath', { id: clip });
   cp.append(svg('rect', { x: pad.l, y: pad.t, width: W - pad.l - pad.r, height: H - pad.t - pad.b }));
   const g = svg('g', { 'clip-path': `url(#${clip})` });
   s.append(cp, g);
   good.forEach((c, k) => {
+    if (!c.fn) { g.append(stroke('path', { d: `M${X(c.at)} ${H - pad.b}V${pad.t}` }, COLORS[k % 4])); return; }
     let d = '', pen = false, last = 0;
     for (let i = 0; i <= N; i++) {
       const x = b.xmin + (b.xmax - b.xmin) * i / N, y = c.fn(x);
-      const jump = pen && Math.abs(y - last) > (hi - lo) * 0.8 && Math.sign(y - (hi + lo) / 2) !== Math.sign(last - (hi + lo) / 2);
+      const jump = pen && Math.abs(y - last) > (hi - lo) * 0.02 && jumps(c.fn, x - (b.xmax - b.xmin) / N, x);
       if (!Number.isFinite(y) || Math.abs(y - (hi + lo) / 2) > (hi - lo) * 1e4) { pen = false; continue; }
       d += `${pen && !jump ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
       pen = true; last = y;
@@ -127,20 +166,23 @@ function graph(b) {
   });
   b.points.forEach(p => {
     s.append(svg('circle', { cx: X(p.x), cy: Y(p.y), r: 5, class: 'ink dot' }));
-    s.append(label(X(p.x) + 9, Y(p.y) - 13, p.label || `(${pretty(p.x)}, ${pretty(p.y)})`, { anchor: X(p.x) > W - 110 ? 'end' : 'start' }));
+    const t = label(X(p.x) + 9, Y(p.y) - 13, p.label || `(${pretty(Number(p.x.toFixed(2)))}, ${pretty(Number(p.y.toFixed(2)))})`, { anchor: X(p.x) > W - 110 ? 'end' : 'start' }); t.classList.add('halo'); s.append(t);
   });
+  s.append(...axes); // on top of the lines, or they could not be read
   const box = el('div');
   box.append(s);
   if (curves.length) {
     const key = el('div', 'legend');
     let k = 0;
-    curves.forEach(c => key.append(el('span', c.bad ? 'ink warn' : `ink t-${COLORS[k++ % 4]}`, c.bad ? `Could not read the formula ${c.expr}` : powers(c.label || `y = ${c.expr}`))));
+    curves.forEach(c => key.append(el('span', c.bad ? 'ink warn' : `ink t-${COLORS[k++ % 4]}`, c.bad ? `Could not read the formula ${c.expr}` : '')));
+    [...key.children].forEach((e, i) => { if (!curves[i].bad) e.append(...low(curves[i].label || nice(curves[i].expr.includes('=') ? curves[i].expr : `y = ${curves[i].expr}`))); });
     box.append(key);
   }
   return box;
 }
 
 function diagram(b) {
+  if (b.layout === 'cycle' && !b.edges.length && b.nodes.length > 1) b.edges = b.nodes.map((n, i) => ({ from: n.id, to: b.nodes[(i + 1) % b.nodes.length].id, label: '' }));
   const nodes = b.nodes.map(n => { const lines = wrap(n.label, 16); return { ...n, lines, w: Math.max(70, Math.max(...lines.map(l => l.length)) * 9.5 + 26), h: lines.length * 18 + 22 }; });
   let W = 640, H;
   // A row only suits a plain chain. Anything that branches is laid out in levels, or its arrows would cross the boxes.
@@ -155,11 +197,22 @@ function diagram(b) {
     if (!queue.length) queue.push(nodes[0].id);
     queue.forEach(id => depth.set(id, 0));
     for (let i = 0; i < queue.length; i++) for (const e of b.edges) if (e.from === queue[i] && !depth.has(e.to)) { depth.set(e.to, depth.get(e.from) + 1); queue.push(e.to); }
-    const rows = [];
-    nodes.forEach(n => (rows[depth.get(n.id) ?? 0] ??= []).push(n));
-    W = Math.max(W, ...rows.map(r => r.reduce((t, n) => t + n.w + 24, 24)));
-    H = rows.length * 104;
-    rows.forEach((r, y) => r.forEach((n, i) => { n.x = W * (i + 1) / (r.length + 1); n.y = 52 + y * 104; }));
+    // Every box sits over the middle of the boxes that hang from it, and has the room it needs.
+    const own = new Map(nodes.map(n => [n.id, n])), kids = new Map(nodes.map(n => [n.id, []])), taken = new Set();
+    for (const id of queue) for (const e of b.edges) if (e.from === id && !taken.has(e.to) && depth.get(e.to) === depth.get(id) + 1) { taken.add(e.to); kids.get(id).push(e.to); }
+    const span = id => Math.max(own.get(id).w + 26, kids.get(id).reduce((t, k) => t + span(k), 0));
+    const place = (id, left) => {
+      const n = own.get(id), list = kids.get(id), full = span(id);
+      let x = left + (full - list.reduce((t, k) => t + span(k), 0)) / 2;
+      for (const k of list) { place(k, x); x += span(k); }
+      n.x = list.length ? (own.get(list[0]).x + own.get(list.at(-1)).x) / 2 : left + full / 2;
+      n.y = 52 + (depth.get(id) ?? 0) * 104;
+    };
+    const tops = nodes.filter(n => !taken.has(n.id)), all = tops.reduce((t, n) => t + span(n.id), 0);
+    W = Math.max(W, all);
+    let x = (W - all) / 2;
+    for (const n of tops) { place(n.id, x); x += span(n.id); }
+    H = Math.max(...nodes.map(n => n.y)) + 52;
   } else {
     const per = nodes.length <= 4 ? nodes.length : Math.ceil(nodes.length / Math.ceil(nodes.length / 3));
     W = Math.max(W, per * (Math.max(...nodes.map(n => n.w)) + 70));
@@ -167,6 +220,10 @@ function diagram(b) {
     // Rows alternate direction, so the arrow to the next row stays short.
     nodes.forEach((n, i) => { const row = Math.floor(i / per), c = i % per; n.x = W * ((row % 2 ? per - 1 - c : c) + 0.5) / per; n.y = 56 + row * 112; });
   }
+  // An arrow back over several boxes runs around them, along the side.
+  const far = e => { const p = nodes.find(n => n.id === e.from), q = nodes.find(n => n.id === e.to); return p && q && nodes.some(n => n !== p && n !== q && Array.from({ length: 19 }, (_, i) => (i + 1) / 20).some(t => Math.abs(p.x + (q.x - p.x) * t - n.x) < n.w / 2 + 5 && Math.abs(p.y + (q.y - p.y) * t - n.y) < n.h / 2 + 5)); };
+  const side = Math.max(...nodes.map(n => n.x + n.w / 2)), under = Math.max(...nodes.map(n => n.y + n.h / 2)), level = Math.max(...nodes.map(n => n.y)) - Math.min(...nodes.map(n => n.y)) < 10;
+  if (b.edges.some(far)) { if (level) H = Math.max(H, under + 56); else W = Math.max(W, side + 90); }
   const s = canvas(W, H, `Diagram: ${nodes.map(n => n.label).join(', ')}`);
   const at = Object.fromEntries(nodes.map(n => [n.id, n]));
   const edge = (n, dx, dy) => { const k = Math.min((n.w / 2 + 6) / Math.abs(dx || 1e-9), (n.h / 2 + 6) / Math.abs(dy || 1e-9)); return [n.x + dx * k, n.y + dy * k]; };
@@ -187,6 +244,10 @@ function diagram(b) {
       const [cx, cy] = ways[0], a = Math.atan2(y2 - cy, x2 - cx), k = 10;
       mid = curve(cx, cy)[12];
       s.append(stroke('path', { d: `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}` }, 'blue'), stroke('path', { d: `M${x2 - k * Math.cos(a - 0.45)} ${y2 - k * Math.sin(a - 0.45)}L${x2} ${y2}L${x2 - k * Math.cos(a + 0.45)} ${y2 - k * Math.sin(a + 0.45)}` }, 'blue'));
+    } else if (hits(curve(mx, my))) {
+      const pts = level ? [[p.x, p.y + p.h / 2 + 4], [p.x, under + 26], [q.x, under + 26], [q.x, q.y + q.h / 2 + 6]] : [[p.x + p.w / 2 + 4, p.y], [side + 34, p.y], [side + 34, q.y], [q.x + q.w / 2 + 6, q.y]];
+      mid = level ? [(p.x + q.x) / 2, under + 40] : [side + 38, (p.y + q.y) / 2];
+      s.append(stroke('path', { d: `M${pts.slice(0, 3).join('L')}` }, 'blue')); arrow(s, ...pts[2], ...pts[3], 'blue');
     } else arrow(s, x1 + ox, y1 + oy, x2 + ox, y2 + oy, 'blue');
     if (e.label) {
       const flat = Math.abs(q.y - p.y) < 30;
@@ -279,7 +340,7 @@ function atom(b) {
     const r = 64 + i * 38;
     g.append(stroke('circle', { cx, cy, r }, 'blue'));
     for (let e = 0; e < k; e++) { const a = -Math.PI / 2 + e * 2 * Math.PI / k; g.append(svg('circle', { cx: cx + r * Math.cos(a), cy: cy + r * Math.sin(a), r: 6, class: 'ink electron' })); }
-    g.append(label(440, 90 + i * 34, `shell ${i + 1}: ${k} electron${k === 1 ? '' : 's'}`, { anchor: 'start', color: 'blue' }));
+    g.append(label(440, 90 + i * 34, say(`shell ${i + 1}: ${k} electron${k === 1 ? '' : 's'}`, `${i + 1}: ${k} e⁻`), { anchor: 'start', color: 'blue' }));
   }));
   if (b.name || b.charge) s.append(label(440, 50, `${b.name}${b.charge ? ` (${Math.abs(b.charge) > 1 ? Math.abs(b.charge) : ''}${b.charge > 0 ? '+' : '−'})` : ''}`, { anchor: 'start', color: 'yellow', size: 22 }));
   return s;
@@ -288,41 +349,44 @@ function atom(b) {
 function wave(b) {
   // A unit of time belongs to the period, never to the height of the wave.
   const time = /^([µumn]?s|min|h|(milli|micro)?seconds?|minutes?|hours?)$/i.test(b.unit);
-  const s = canvas(620, 300, `Wave, amplitude ${b.amplitude}, wavelength ${b.wavelength} ${b.unit}`), L = 230, A = 78, x0 = 40, y0 = 160;
+  const s = canvas(620, 300, `Wave, wavelength ${b.wavelength} ${b.unit}`), L = 230, A = 78, x0 = 40, y0 = 160;
   inPart(s, g => arrow(g, x0 - 10, y0, 600, y0));
   let d = ''; for (let x = 0; x <= 540; x += 4) d += `${x ? 'L' : 'M'}${x0 + x} ${(y0 - A * Math.sin(2 * Math.PI * x / L)).toFixed(1)}`;
   inPart(s, g => g.append(stroke('path', { d }, 'yellow')));
-  inPart(s, g => { arrow(g, x0 + L / 4, y0, x0 + L / 4, y0 - A + 3, 'pink'); g.append(label(x0 + L / 4 + 10, y0 - 34, `amplitude ${pretty(b.amplitude)}${time ? '' : ` ${b.unit}`}`, { anchor: 'start', color: 'pink', size: 15 })); });
-  inPart(s, g => { const y = 48, a = x0 + L / 4, c = a + L; arrow(g, (a + c) / 2, y, a, y, 'blue'); arrow(g, (a + c) / 2, y, c, y, 'blue'); g.append(label((a + c) / 2, y - 16, `${time ? 'period' : 'wavelength'} ${pretty(b.wavelength)} ${b.unit}`, { color: 'blue' })); });
+  inPart(s, g => { arrow(g, x0 + L / 4, y0, x0 + L / 4, y0 - A + 3, 'pink'); g.append(label(x0 + L / 4, y0 + 18, b.amplitude ? `${say('amplitude', 'A =')} ${pretty(b.amplitude)}${time ? '' : ` ${b.unit}`}` : say('amplitude', 'A'), { color: 'pink', size: 15 })); });
+  inPart(s, g => { const y = 48, a = x0 + L / 4, c = a + L; arrow(g, (a + c) / 2, y, a, y, 'blue'); arrow(g, (a + c) / 2, y, c, y, 'blue'); g.append(label((a + c) / 2, y - 16, `${time ? say('period', 'T =') : say('wavelength', 'λ =')} ${pretty(b.wavelength)} ${b.unit}`, { color: 'blue' })); });
   return s;
 }
 
 function projectile(b) {
-  const G = 9.81, a = b.angle * Math.PI / 180, vx = b.speed * Math.cos(a), vy = b.speed * Math.sin(a);
+  const G = b.g ?? 9.81, ask = v => (b.hide ? '?' : pretty(Number(v.toPrecision(3)))), a = b.angle * Math.PI / 180, vx = b.speed * Math.cos(a), vy = b.speed * Math.sin(a);
   const T = (vy + Math.sqrt(vy * vy + 2 * G * b.height)) / G, R = b.angle === 90 ? 0 : vx * T, top = b.height + vy * vy / (2 * G);
   const s = canvas(620, 360, `Projectile at ${b.speed} m/s and ${b.angle} degrees`), k = Math.min(500 / Math.max(R, 1e-9), 230 / Math.max(top, 1e-9)), x0 = 60, y0 = 310;
   const X = x => x0 + x * k, Y = y => y0 - y * k;
   inPart(s, g => { g.append(stroke('path', { d: `M20 ${y0}L605 ${y0}` })); if (b.height) g.append(stroke('path', { d: `M20 ${Y(b.height)}L${x0} ${Y(b.height)}L${x0} ${y0}` })); });
-  inPart(s, g => { arrow(g, X(0), Y(b.height), X(0) + 80 * Math.cos(a), Y(b.height) - 80 * Math.sin(a), 'pink'); g.append(label(X(0) + 80 * Math.cos(a) + 8, Math.max(14, Y(b.height) - 80 * Math.sin(a) - 10), `${pretty(b.speed)} m/s at ${pretty(b.angle)}°`, { anchor: 'start', color: 'pink' })); });
+  const tip = Math.max(14, Y(b.height) - 80 * Math.sin(a) - 20), crowded = vy > 0.01 && Math.abs(tip - (b.angle > 70 ? Y(top) + 4 : (Y(top) + y0) / 2 + 20)) < 20 && X(vx * vy / G) < 330;
+  if (!b.speed) inPart(s, g => { arrow(g, X(0) + 24, Y(b.height), X(0) + 24, Y(b.height) + 60, 'pink'); g.append(label(X(0) + 36, Y(b.height) + 30, `${pretty(b.height)} m`, { anchor: 'start', color: 'pink' })); });
+  else inPart(s, g => { arrow(g, X(0), Y(b.height), X(0) + 80 * Math.cos(a), Y(b.height) - 80 * Math.sin(a), 'pink'); g.append(label(a > 1.2 ? X(0) + 40 : 12, crowded ? tip + 26 : tip, `${pretty(b.speed)} m/s${say(' at', ',')} ${pretty(b.angle)}°`, { anchor: 'start', color: 'pink' })); });
   let d = ''; for (let i = 0; i <= 80; i++) { const t = T * i / 80; d += `${i ? 'L' : 'M'}${X(vx * t).toFixed(1)} ${Y(b.height + vy * t - G * t * t / 2).toFixed(1)}`; }
   inPart(s, g => { g.append(stroke('path', { d }, 'yellow')); for (let i = 1; i < 6; i++) { const t = T * i / 6; g.append(svg('circle', { cx: X(vx * t), cy: Y(b.height + vy * t - G * t * t / 2), r: 5, class: 'ink dot' })); } });
-  if (vy > 0.01) inPart(s, g => { const x = X(vx * vy / G); g.append(stroke('path', { d: `M${x} ${Y(top)}L${x} ${y0}` }, 'blue'), label(x + 8, b.angle > 70 ? Y(top) + 4 : (Y(top) + y0) / 2 + 20, `highest ${pretty(Number(top.toPrecision(3)))} m`, { anchor: 'start', color: 'blue' })); });
-  inPart(s, g => g.append(label((X(0) + X(R)) / 2, y0 + 24, `range ${pretty(Number(R.toPrecision(3)))} m, in the air ${pretty(Number(T.toPrecision(3)))} s`, { color: 'green' })));
+  if (vy > 0.01) inPart(s, g => { const x = X(vx * vy / G); g.append(stroke('path', { d: `M${x} ${Y(top)}L${x} ${y0}` }, 'blue'), label(x + 8, b.angle > 70 ? Y(top) + 4 : (Y(top) + y0) / 2 + 20, `${say('highest', 'h =')} ${ask(top)} m`, { anchor: 'start', color: 'blue' })); });
+  inPart(s, g => g.append(label((X(0) + X(R)) / 2, y0 + 24, `${b.speed && b.angle !== 90 ? `${say('range', 'x =')} ${ask(R)} m, ` : ''}${say('in the air', 't =')} ${ask(T)} s`, { color: 'green' })));
   return s;
 }
 
 function incline(b) {
   // Very flat and very steep ramps are drawn a little less so. The numbers stay exact.
-  const real = b.angle * Math.PI / 180, a = Math.min(60, Math.max(8, b.angle)) * Math.PI / 180, W = b.mass * 9.81, s = canvas(620, 400, `Block of ${b.mass} kg on a ${b.angle} degree ramp`), f = v => pretty(Number(v.toPrecision(3)));
-  const run = Math.min(420, 270 / Math.tan(a)), rise = run * Math.tan(a), x0 = 90, y0 = 360, u = [Math.cos(a), -Math.sin(a)], n = [-Math.sin(a), -Math.cos(a)];
+  const real = b.angle * Math.PI / 180, a = Math.min(60, Math.max(8, b.angle)) * Math.PI / 180, W = b.mass * (b.g ?? 9.81), s = canvas(620, 400, `Block of ${b.mass} kg on a ${b.angle} degree ramp`), f = v => pretty(Number(v.toPrecision(3))), F = v => (b.hide ? '?' : f(v));
+  const run = Math.min(420, 270 / Math.tan(a)), rise = run * Math.tan(a), x0 = b.angle > 40 ? 170 : 110, y0 = 360, u = [Math.cos(a), -Math.sin(a)], n = [-Math.sin(a), -Math.cos(a)];
   inPart(s, g => { g.append(stroke('path', { d: `M${x0} ${y0}L${x0 + run} ${y0}L${x0 + run} ${y0 - rise}Z` }), stroke('path', { d: `M${x0 + 50} ${y0}A50 50 0 0 0 ${x0 + 50 * u[0]} ${y0 + 50 * u[1]}` }, 'yellow'), label(x0 + 74, y0 - 74 * Math.tan(a / 2) - 2, `${f(b.angle)}°`, { color: 'yellow' })); });
   const mx = x0 + run * 0.52, my = y0 - rise * 0.52, pt = (i, j) => [mx + u[0] * i + n[0] * j, my + u[1] * i + n[1] * j], c = pt(0, 24);
   inPart(s, g => { const q = [pt(-32, 0), pt(32, 0), pt(32, 48), pt(-32, 48)].map(p => p.map(v => v.toFixed(1)).join(' ')); g.append(stroke('path', { d: `M${q.join('L')}Z` }, 'yellow'), label(...c, `${f(b.mass)} kg`, { size: 14 })); });
-  const force = (from, to, text, color, anchor = 'start', dx = 8) => inPart(s, g => { arrow(g, ...from, ...to, color); g.append(label(to[0] + dx, to[1], text, { anchor, color, size: 15 })); });
-  force(c.map((v, i) => v + [0, 30][i]), [c[0], c[1] + 122], `weight ${f(W)} N`, 'pink');
-  force(pt(0, 50), pt(0, 50 + 92 * Math.cos(a)), `normal ${f(W * Math.cos(real))} N`, 'blue', 'end', -8);
-  force(pt(-34, 24), pt(-34 - 60 - 40 * Math.sin(a), 24), `along ramp ${f(W * Math.sin(real))} N`, 'green', 'middle', -30);
-  if (b.friction) force(pt(34, 24), pt(34 + 60, 24), 'friction', 'chalk');
+  const force = (from, to, text, color, anchor = 'start', dx = 8, dy = 0) => inPart(s, g => { arrow(g, ...from, ...to, color); g.append(label(to[0] + dx, to[1] + dy, text, { anchor, color, size: 15 })); });
+  const long = Math.min(388 - c[1] - 30, 112); // all three arrows on one scale
+  force(c.map((v, i) => v + [0, 30][i]), [c[0], c[1] + 30 + long], `${say('weight', 'mg =')} ${F(W)} N`, 'pink');
+  force(pt(0, 50), pt(0, 50 + Math.max(12, long * Math.cos(real))), `${say('normal', 'N =')} ${F(W * Math.cos(real))} N`, 'blue', 'end', -8);
+  force(pt(-34, 24), pt(-34 - Math.max(12, long * Math.sin(real)), 24), `${say('along ramp', 'mg sin θ =')} ${F(W * Math.sin(real))} N`, 'green', 'end', -10, b.angle > 55 ? 12 : -8);
+  if (b.friction) force(pt(34, 24), pt(34 + 60, 24), say('friction', 'f'), 'chalk', 'end', -8, -8);
   return s;
 }
 
@@ -331,29 +395,41 @@ function triangle(b) {
   // Side c is the base from A to B. Side a is opposite A.
   const A = angle(b.a, b.b, b.c), B = angle(b.b, b.a, b.c), C = Math.PI - A - B, cx = b.b * Math.cos(A), cy = b.b * Math.sin(A);
   const lo = Math.min(0, cx), hi = Math.max(b.c, cx), k = Math.min(400 / (hi - lo), 240 / cy), X = x => 280 + (x - (lo + hi) / 2) * k, Y = y => 180 + (cy / 2 - y) * k;
-  const P = [[X(0), Y(0)], [X(b.c), Y(0)], [X(cx), Y(cy)]], mid = P.reduce((m, p) => [m[0] + p[0] / 3, m[1] + p[1] / 3], [0, 0]);
+  const P = (() => {
+    if (Math.abs(C - Math.PI / 2) > 1e-3) return [[X(0), Y(0)], [X(b.c), Y(0)], [X(cx), Y(cy)]];
+    const q = Math.min(400 / b.a, 240 / b.b), x = 280 - b.a * q / 2, y = 180 + b.b * q / 2; // a right angle stands on the ground: wall, floor and ladder
+    return [[x, y - b.b * q], [x + b.a * q, y], [x, y]];
+  })(), mid = P.reduce((m, p) => [m[0] + p[0] / 3, m[1] + p[1] / 3], [0, 0]);
   const away = (x, y, d) => { const l = Math.hypot(x - mid[0], y - mid[1]) || 1; return [x + (x - mid[0]) / l * d, y + (y - mid[1]) / l * d]; };
   [[1, 2, b.a, 0], [0, 2, b.b, 1], [0, 1, b.c, 2]].forEach(([i, j, v, t]) => inPart(s, g => {
     const m = [(P[i][0] + P[j][0]) / 2, (P[i][1] + P[j][1]) / 2], nx = P[j][1] - P[i][1], ny = P[i][0] - P[j][0], l = Math.hypot(nx, ny), sgn = Math.sign(nx * (m[0] - mid[0]) + ny * (m[1] - mid[1])) || 1;
-    const lx = m[0] + nx / l * sgn * 16, text = b.labels[t] || pretty(v);
+    const lx = m[0] + nx / l * sgn * 16, text = b.labels[t] || (b.hide && b.labels.some(Boolean) ? '?' : pretty(v));
     g.append(stroke('path', { d: `M${P[i]}L${P[j]}` }, 'yellow'), label(lx, m[1] + ny / l * sgn * 18, text, { anchor: Math.abs(nx) < l * 0.3 ? 'middle' : nx * sgn > 0 ? 'start' : 'end' }));
   }));
   [[0, A, 'A'], [1, B, 'B'], [2, C, 'C']].forEach(([i, r, name]) => inPart(s, g => {
     const deg = r * 180 / Math.PI, [x, y] = P[i], to = Math.hypot(mid[0] - x, mid[1] - y) || 1, right = Math.abs(deg - 90) < 0.05;
     if (right) { const o = P.filter((_, j) => j !== i).map(p => { const d = Math.hypot(p[0] - x, p[1] - y); return [(p[0] - x) / d * 18, (p[1] - y) / d * 18]; }); g.append(stroke('path', { d: `M${x + o[0][0]} ${y + o[0][1]}l${o[1][0]} ${o[1][1]}l${-o[0][0]} ${-o[0][1]}` }, 'pink')); }
-    g.append(label(x + (mid[0] - x) / to * 48, y + (mid[1] - y) / to * 48, `${pretty(Number(deg.toFixed(1)))}°`, { color: 'pink', size: 14 }), label(...away(x, y, 18), name));
+    const [m, n] = P.filter((_, j) => j !== i).map(p => { const d = Math.hypot(p[0] - x, p[1] - y); return [(p[0] - x) / d, (p[1] - y) / d]; }), dx = m[0] + n[0], dy = m[1] + n[1], l = Math.hypot(dx, dy) || 1, d = Math.min(to * 1.1, Math.max(right ? 40 : 34, 13 / Math.tan(r / 2) + 16)); // where there is room between the two sides
+    const edge = Math.min(...P.filter((_, j) => j !== i).map(p => Math.hypot(p[0] - x, p[1] - y)));
+    if (edge < 80 && !b.hide) { const next = P.filter((_, j) => j !== i).sort((p, q) => Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y))[0], e = next[0] > x ? -1 : 1; g.append(label(x + e * 10, y, `${name} ${pretty(Number(deg.toFixed(1)))}°`, { anchor: e < 0 ? 'end' : 'start', color: 'pink' })); return; } // no room inside
+    g.append(label(x + dx / l * d, y + dy / l * d, b.hide ? (right ? '' : '?') : `${pretty(Number(deg.toFixed(1)))}°`, { color: 'pink', size: 14 }), label(...away(x, y, 18), name));
   }));
   return s;
 }
 
+// 2100 is $2,100, 3.5 is $3.50, and 0.006 stays $0.006.
+const cash = (v, coin) => v.toLocaleString(coin === '₹' ? 'en-IN' : 'en-US', Number.isInteger(v) ? {} : Math.abs(v - Number(v.toFixed(2))) > Math.abs(v) * 0.01 ? { maximumSignificantDigits: 3 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// "$" and "$ per year" stand before the number, "$ trillion" around it.
+const amountOf = (v, unit) => { const m = /^([$€£¥₹])\s*(.*)$/.exec(unit); return m ? `${v < 0 ? '−' : ''}${m[1]}${/illion|crore|lakh|thousand|bn|^m$/i.test(m[2]) ? pretty(Math.abs(v)) : cash(Math.abs(v), m[1])}${m[2] ? ` ${m[2]}` : ''}` : `${tick(v)}${unit === '%' || unit === '°' ? ` ${unit}` : unit ? ` ${unit}` : ''}`; };
 function chart(b) {
   const row = 38, W = 620, left = 170, s = canvas(W, b.bars.length * row + 16, `Bar chart: ${b.bars.map(x => `${x.label} ${x.value}`).join(', ')}`);
-  const lo = Math.min(0, ...b.bars.map(x => x.value)), hi = Math.max(0, ...b.bars.map(x => x.value)), X = v => left + (v - lo) / (hi - lo || 1) * (W - left - 110);
+  const value = x => amountOf(x.value, b.unit), room = Math.min(260, Math.max(60, ...b.bars.map(x => width(value(x), 14))) + 24);
+  const lo = Math.min(0, ...b.bars.map(x => x.value)), hi = Math.max(0, ...b.bars.map(x => x.value)), X = v => left + (v - lo) / (hi - lo || 1) * (W - left - room);
   b.bars.forEach((x, i) => {
     const y = i * row + 12;
     s.append(label(left - 12, y + 13, x.label.length > 20 ? x.label.slice(0, 19) + '…' : x.label, { anchor: 'end', size: 15 }),
       svg('rect', { x: Math.min(X(0), X(x.value)), y, width: Math.max(2, Math.abs(X(x.value) - X(0))), height: 26, rx: 3, class: 'ink bar' }),
-      label(Math.max(X(0), X(x.value)) + 8, y + 13, /^[$€£¥₹]$/.test(b.unit) ? `${x.value < 0 ? '−' : ''}${b.unit}${pretty(Math.abs(x.value))}` : `${pretty(x.value)} ${b.unit}`.trim(), { anchor: 'start', size: 14 }));
+      label(Math.max(X(0), X(x.value)) + 8, y + 13, value(x), { anchor: 'start', size: 14 }));
   });
   return s;
 }
@@ -368,20 +444,124 @@ function table(b) {
 }
 
 function punnett(b) {
+  // X before Y, I^A before i, and plain letters side by side
+  const rank = g => (/^X/.test(g) ? 0 : /^Y$/.test(g) ? 3 : /^[A-Z]/.test(g) ? 1 : 2), joined = (p, q) => { const two = [p, q].sort((x, y) => rank(x) - rank(y) || (/^X/.test(x) ? 0 : x < y ? -1 : 1)); return two.join(two.some(x => x.length > 1) ? ' ' : ''); };
   const order = (p, q) => (p < q ? p + q : q + p); // capital letters sort first
-  const dom = b.parent1[0].toUpperCase(), kids = [];
+  const listed = Array.isArray(b.parent1), two = !listed && b.parent1.length === 4;
+  const gametes = p => (listed ? p : two ? [p[0] + p[2], p[0] + p[3], p[1] + p[2], p[1] + p[3]] : [...p]), top = gametes(b.parent1), side = gametes(b.parent2);
+  const cross = (p, q) => (listed ? joined(p, q) : [...p].map((c, i) => order(c, q[i])).join('')), shows = g => g.match(/../g).map(x => /[A-Z]/.test(x)), kids = [];
+  const write = (tag, cls, text) => { const e = el(tag, cls); for (const [i, x] of text.split(/\^(\w+|[+-])/).entries()) if (x) e.append(i % 2 ? el('sup', '', x) : x); return e; };
   const t = el('table', 'punnett'), head = t.createTHead().insertRow();
-  head.append(el('th'), ...[...b.parent1].map(a => el('th', 'ink', a)));
+  head.append(el('th'), ...top.map(a => write('th', 'ink', a)));
   const body = t.createTBody();
-  for (const q of b.parent2) {
+  for (const q of side) {
     const tr = body.insertRow();
-    tr.append(el('th', 'ink', q));
-    for (const p of b.parent1) { const g = order(p, q); kids.push(g); tr.append(el('td', `ink ${g.includes(dom) ? 'dom' : 'rec'}`, g)); }
+    tr.append(write('th', 'ink', q));
+    for (const p of top) { const g = cross(p, q); kids.push(g); tr.append(b.hide ? el('td', 'ink', '?') : write('td', `ink ${listed || shows(g)[0] ? 'dom' : 'rec'}`, g)); }
   }
-  const n = kids.filter(g => g.includes(dom)).length, box = el('div', 'punnett-box'), note = el('p');
-  rich(`${n * 25}% ${b.dominant || 'dominant trait'}, ${100 - n * 25}% ${b.recessive || 'recessive trait'}`, note);
-  box.append(t, note);
+  const box = el('div', 'punnett-box'), note = el('p'), of = f => kids.filter(f).length;
+  if (listed) { const same = new Map(); for (const g of kids) { const k = g.includes(' ') ? joined(...g.split(' ').sort()) : g; same.set(k, (same.get(k) ?? 0) + 1); } [...same].forEach(([g, n], i) => note.append(i ? ', ' : '', write('span', 'ink', `${pretty(n / kids.length * 100)}% ${g}`))); }
+  else if (two) { const n = [[1, 1], [1, 0], [0, 1], [0, 0]].map(([x, y]) => of(g => { const s = shows(g); return s[0] === !!x && s[1] === !!y; })); const left = n.filter(Boolean), gcd = (p, q) => (q ? gcd(q, p % q) : p), d = left.reduce(gcd), D = b.dominant, R = b.recessive; rich(left.map(x => x / d).join(' : ') + (D && R && /[,/]| and /.test(D) ? ` (${D}; ${R})` : ''), note); }
+  else { const n = of(g => shows(g)[0]); rich(say(`${n * 25}% ${b.dominant || 'dominant trait'}, ${100 - n * 25}% ${b.recessive || 'recessive trait'}`, `${n * 25}% ${b.dominant}, ${100 - n * 25}% ${b.recessive}`), note); }
+  box.append(t);
+  if (!b.hide) box.append(note);
   return box;
+}
+
+// Code: every space and line as it was written.
+function code(b) {
+  const box = el('pre', 'code');
+  b.text.split('\n').forEach(l => { const d = el('div'); d.dataset.part = ''; d.append(el('span', 'ink', l || ' ')); box.append(d); });
+  return box;
+}
+
+// A circuit with the battery on the left. Parts follow each other along the wire; a group lies in branches side by side.
+function circuit(b) {
+  const deep = Math.max(1, ...b.parts.map(p => (Array.isArray(p) ? p.length : 1))), gap = 74, W = 640, x0 = 118, x1 = 610, y0 = 60, y1 = y0 + Math.max(170, (deep - 1) * gap + 110), s = canvas(W, y1 + 40, `Circuit: ${b.source}, ${b.parts.flat().map(p => `${p.kind} ${p.label}`).join(', ')}`);
+  const path = (g, d, c = 'chalk') => g.append(stroke('path', { d }, c)), cell = (x1 - x0 - 30) / b.parts.length, mid = (y0 + y1) / 2;
+  const swings = /~|\bac\b|a\.c\.|alternating|mains/i.test(b.source);
+  if (swings) inPart(s, g => { path(g, `M${x0} ${mid - 20}V${y0}M${x0} ${mid + 20}V${y1}`); g.append(stroke('circle', { cx: x0, cy: mid, r: 20 }, 'yellow'), stroke('path', { d: `M${x0 - 11} ${mid}q5.5 -12 11 0t11 0` }, 'yellow'), label(x0 - 28, mid, b.source.replace(/~/g, '').trim(), { anchor: 'end', color: 'yellow' })); });
+  else inPart(s, g => {
+    path(g, `M${x0} ${mid - 8}V${y0}`); path(g, `M${x0} ${mid + 8}V${y1}`); path(g, `M${x0 - 24} ${mid - 8}h48`, 'yellow'); path(g, `M${x0 - 12} ${mid + 8}h24`, 'yellow');
+    g.append(label(x0 - 34, mid - 20, '+', { color: 'yellow' }), label(x0 - 34, mid + 20, '−', { color: 'yellow' }), label(x0 - 34, mid, b.source, { anchor: 'end', color: 'yellow' }));
+  });
+  const part = (g, p, a, z, y) => {
+    const c = (a + z) / 2, r = 26, wire = (l, q) => path(g, `M${a} ${y}H${l}M${q} ${y}H${z}`), ring = t => { wire(c - 18, c + 18); g.append(stroke('circle', { cx: c, cy: y, r: 18 }, 'pink')); if (t) g.append(label(c, y, t)); };
+    if (p.kind === 'resistor') { wire(c - r, c + r); path(g, `M${c - r} ${y - 11}h${2 * r}v22h${-2 * r}Z`, 'blue'); }
+    else if (p.kind === 'lamp') { ring(); path(g, `M${c - 12.7} ${y - 12.7}l25.4 25.4M${c + 12.7} ${y - 12.7}l-25.4 25.4`, 'pink'); }
+    else if (p.kind === 'switch') { wire(c - 22, c + 22); path(g, p.open ? `M${c - 22} ${y}L${c + 16} ${y - 24}` : `M${c - 22} ${y}H${c + 22}`, 'green'); g.append(svg('circle', { cx: c - 22, cy: y, r: 4, class: 'ink dot' }), svg('circle', { cx: c + 22, cy: y, r: 4, class: 'ink dot' })); }
+    else if (p.kind === 'capacitor') { wire(c - 6, c + 6); path(g, `M${c - 6} ${y - 18}v36M${c + 6} ${y - 18}v36`, 'blue'); }
+    else if (p.kind === 'diode') { wire(c - 12, c + 12); path(g, `M${c - 12} ${y - 13}v26L${c + 12} ${y}ZM${c + 12} ${y - 13}v26`, 'green'); }
+    else if (p.kind === 'inductor') { wire(c - 32, c + 32); path(g, `M${c - 32} ${y}${'a8 8 0 0 1 16 0'.repeat(4)}`, 'blue'); }
+    else ring({ ammeter: 'A', voltmeter: 'V', motor: 'M' }[p.kind]);
+    if (p.label) g.append(label(c, y - (p.kind === 'switch' && p.open ? 36 : 30), p.label, { color: 'yellow', size: 15 }));
+  };
+  b.parts.forEach((p, i) => {
+    const a = x0 + 30 + i * cell, z = a + cell;
+    if (!i) inPart(s, g => path(g, `M${x0} ${y0}H${a}`)).removeAttribute('data-part');
+    inPart(s, g => {
+      if (!Array.isArray(p)) return part(g, p, a, z, y0);
+      const l = a + 16, q = z - 16;
+      path(g, `M${a} ${y0}H${l}M${q} ${y0}H${z}M${l} ${y0}V${y0 + (p.length - 1) * gap}M${q} ${y0}V${y0 + (p.length - 1) * gap}`);
+      g.append(svg('circle', { cx: l, cy: y0, r: 4, class: 'ink dot' }), svg('circle', { cx: q, cy: y0, r: 4, class: 'ink dot' }));
+      p.forEach((x, k) => part(g, x, l, q, y0 + k * gap));
+    });
+  });
+  inPart(s, g => path(g, `M${x1} ${y0}V${y1}H${x0}`)).removeAttribute('data-part');
+  return s;
+}
+
+function clock(b) {
+  const s = canvas(420, 330, `Clock at ${b.hour}:${String(b.minute).padStart(2, '0')}`), cx = 210, cy = 150, at = (turn, r) => [cx + r * Math.sin(turn * 2 * Math.PI), cy - r * Math.cos(turn * 2 * Math.PI)];
+  inPart(s, g => { g.append(stroke('circle', { cx, cy, r: 138 })); for (let m = 0; m < 60; m++) { const [x, y] = at(m / 60, 134), [p, q] = at(m / 60, m % 5 ? 129 : 124); g.append(stroke('path', { d: `M${x} ${y}L${p} ${q}` }, 'dim')); } for (let h = 1; h <= 12; h++) g.append(label(...at(h / 12, 108), String(h), { size: 22 })); });
+  const hand = (turn, r, w, c) => inPart(s, g => { const [x, y] = at(turn, r), l = stroke('path', { d: `M${cx} ${cy}L${x} ${y}` }, c); l.style.strokeWidth = w; g.append(l); });
+  hand((b.hour % 12 + b.minute / 60) / 12, 62, 7, 'yellow'); hand(b.minute / 60, 94, 4, 'blue');
+  s.append(svg('circle', { cx, cy, r: 7, class: 'ink dot' }));
+  if (!b.hide) s.append(label(cx, 312, `${b.hour}:${String(b.minute).padStart(2, '0')}`, { size: 22, color: 'yellow' }));
+  return s;
+}
+
+// Reactions of a beam on two supports, or on one fixed end, from the balance of forces and turning effects.
+export function reactions({ supports, loads }) {
+  const force = l => (l.to === undefined ? l.size : l.size * (l.to - l.x)), place = l => (l.to === undefined ? l.x : (l.x + l.to) / 2), all = loads.reduce((t, l) => t + force(l), 0);
+  if (supports.length === 1) return supports[0].kind === 'fixed' ? [all] : null;
+  if (supports.length > 2 || supports.some(s => s.kind === 'fixed') || supports[0].x === supports[1].x) return null; // more unknowns than balances
+  const [p, q] = supports, R = loads.reduce((t, l) => t + force(l) * (place(l) - p.x), 0) / (q.x - p.x);
+  return [all - R, R];
+}
+function beam(b) {
+  const s = canvas(640, 330, `Beam of ${b.length} m`), X = x => 60 + x / b.length * 520, y = 160, R = b.hide ? null : reactions(b), f = v => pretty(Number(v.toPrecision(Math.abs(v) >= 1000 ? 6 : 4))), arrows = v => (v < 0 ? '↓' : '↑');
+  const end = p => p.x > b.length / 2;
+  inPart(s, g => {
+    g.append(stroke('path', { d: `M60 ${y}H580v14H60Z` }, 'blue'));
+    b.supports.forEach((p, i) => {
+      const x = X(p.x);
+      if (p.kind === 'fixed') { const e = end(p) ? 1 : -1; let d = `M${x} ${y - 40}v94`; for (let k = 0; k < 7; k++) d += `M${x} ${y - 36 + k * 14}l${e * 14} 12`; g.append(stroke('path', { d })); }
+      else g.append(stroke('path', { d: `M${x} ${y + 14}l-14 24h28Z${p.kind === 'pin' ? `M${x - 22} ${y + 46}h44` : ''}` }), ...(p.kind === 'roller' ? [stroke('circle', { cx: x - 7, cy: y + 44, r: 5 }), stroke('circle', { cx: x + 7, cy: y + 44, r: 5 })] : []));
+      if (!R) return;
+      if (p.kind === 'fixed') { // the wall holds the beam up and also keeps it from turning
+        const turn = b.loads.reduce((t, l) => t + (l.to === undefined ? l.size * Math.abs(l.x - p.x) : l.size * (l.to - l.x) * Math.abs((l.x + l.to) / 2 - p.x)), 0), o = { color: 'green', size: 15, anchor: end(p) ? 'end' : 'start' }, tx = x + (end(p) ? -10 : 10);
+        g.append(label(tx, y + 36, `R = ${f(Math.abs(R[i]))} ${b.unit} ${arrows(R[i])}`, o), label(tx, y + 58, `M = ${f(turn)} ${b.unit}·m`, o));
+      } else { const close = b.supports.length > 1 && Math.abs(X(b.supports[0].x) - X(b.supports[1].x)) < 130; g.append(label(x, y + (close && i ? 92 : 72), `R${b.supports.length > 1 ? '₁₂'[i] : ''} = ${f(Math.abs(R[i]))} ${b.unit} ${arrows(R[i])}`, { color: 'green', size: 15 })); }
+    });
+    // How far apart everything is: the supports, and both ends.
+    const marks = [...new Set([0, ...b.supports.map(p => p.x), b.length])].sort((p, q) => p - q), dy = 288;
+    for (let i = 1; i < marks.length; i++) { const p = X(marks[i - 1]), q = X(marks[i]), m = (p + q) / 2; arrow(g, m, dy, p, dy, 'blue'); arrow(g, m, dy, q, dy, 'blue'); g.append(label(m, dy + 18, `${pretty(marks[i] - marks[i - 1])} m`, { color: 'blue', size: 15 })); }
+    if (!R && !b.hide) g.append(label(320, y + 92, say('These supports need more than the balance of forces.', ''), { size: 14, color: 'dim' }));
+  });
+  // Labels that would touch go one line higher.
+  const taken = [], free = (x, text, from) => { const w = width(text) / 2 + 4; let at = from; while (taken.some(t => Math.abs(t.x - x) < t.w + w && Math.abs(t.y - at) < 18)) at -= 18; taken.push({ x, w, y: at }); return at; };
+  const crowd = l => b.loads.some(o => o !== l && o.to === undefined && X(o.x) > X(l.x) && X(o.x) - X(l.x) < 46);
+  const upright = (g, x, top, up, c) => (up ? arrow(g, x, y - 3, x, top, c) : arrow(g, x, top, x, y - 3, c));
+  b.loads.forEach(l => inPart(s, g => {
+    if (l.to === undefined) { const t = `${pretty(Math.abs(l.size))} ${b.unit}`; upright(g, X(l.x), 62, l.size < 0, 'pink'); g.append(label(X(l.x), free(X(l.x), t, 48), t, { color: 'pink' }), label(X(l.x) + (crowd(l) ? -8 : 8), y - 16, `${pretty(l.x)} m`, { anchor: crowd(l) ? 'end' : 'start', size: 13, color: 'dim' })); }
+    else {
+      const a = X(l.x), z = X(l.to), n = Math.max(2, Math.round((z - a) / 34)), t = `${pretty(Math.abs(l.size))} ${b.unit}/m${l.x > 0 || l.to < b.length ? `, ${pretty(l.x)}–${pretty(l.to)} m` : ''}`;
+      g.append(stroke('path', { d: `M${a} 106H${z}` }, 'yellow')); for (let k = 0; k <= n; k++) upright(g, a + (z - a) * k / n, 106, l.size < 0, 'yellow');
+      g.append(label((a + z) / 2, free((a + z) / 2, t, 92), t, { color: 'yellow' }));
+    }
+  }));
+  return s;
 }
 
 function photo(b) {
@@ -409,10 +589,10 @@ function icons(b) {
     for (let j = 0; j < item.n; j++) {
       const x = cx - cols * size / 2 + (j % cols) * size, y = top + Math.floor(j / cols) * size, z = size * 0.94 / 24, h = svg('g', { transform: `translate(${x} ${y}) scale(${z})` });
       if (item.strokes.length) item.strokes.forEach(d => { const q = stroke('path', { d }, color); q.style.strokeWidth = 2.6 / z; h.append(q); });
-      else { const q = stroke('circle', { cx: 12, cy: 12, r: 9 }, color); q.style.strokeWidth = 2.6 / z; h.append(q); }
+      else continue; // no picture of it: the name alone, never an empty circle
       g.append(h);
     }
-    g.append(...multiline(cx, 164, wrap(item.label || item.icon, Math.max(10, Math.floor(cell / 10))), { color, size: 17 }, 19));
+    g.append(...multiline(cx, item.strokes.length && item.n ? 164 : 74, wrap(item.label || item.icon, Math.max(10, Math.floor(cell / 10))), { color, size: 17 }, 19));
   }));
   return s;
 }
@@ -424,58 +604,70 @@ const brick = (x, y, w, h, color) => svg('rect', { x, y, width: w, height: h, cl
 function fraction(b) {
   const items = b.items, one = items.length === 1, row = one ? 190 : 92, s = canvas(640, items.length * row, items.map(f => `${f.n} of ${f.d} equal parts`).join(', '));
   items.forEach((f, i) => {
-    const color = COLORS[i % 4], wholes = Math.max(1, Math.ceil(f.n / f.d)), x0 = one ? 210 : 110, W = 410, gap = 10, w = (W - gap * (wholes - 1)) / wholes, y = i * row + (one ? 66 : 18), h = 56, c = w / f.d;
+    const color = COLORS[i % 4], wholes = Math.max(1, Math.ceil(f.n / f.d)), x0 = one ? 210 : 110, W = !one && items.some(q => q.label) ? 330 : 410, gap = 10, w = (W - gap * (wholes - 1)) / wholes, y = i * row + (one ? 66 : 18), h = 56, c = w / f.d;
     const round = one && wholes === 1, cx = 100, cy = 94, r = 74, at = k => { const a = -Math.PI / 2 + k / f.d * 2 * Math.PI; return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; };
     inPart(s, g => {
-      for (let q = 0; q < wholes; q++) { const x = x0 + q * (w + gap); g.append(stroke('path', { d: `M${x} ${y}h${w}v${h}h${-w}Z` })); for (let k = 1; k < f.d; k++) g.append(stroke('path', { d: `M${x + k * c} ${y}v${h}` })); }
-      if (round) { g.append(stroke('circle', { cx, cy, r })); if (f.d > 1) for (let k = 0; k < f.d; k++) g.append(stroke('path', { d: `M${cx} ${cy}L${at(k)}` })); }
+      for (let q = 0; q < wholes; q++) { const x = x0 + q * (w + gap); g.append(stroke('path', { d: `M${x} ${y}h${w}v${h}h${-w}Z` })); if (c >= 5) for (let k = 1; k < f.d; k++) g.append(stroke('path', { d: `M${x + k * c} ${y}v${h}` })); }
+      if (round) { g.append(stroke('circle', { cx, cy, r })); if (f.d > 1 && f.d <= 40) for (let k = 0; k < f.d; k++) g.append(stroke('path', { d: `M${cx} ${cy}L${at(k)}` })); }
     });
     inPart(s, g => {
-      for (let k = 0; k < f.n; k++) { const q = Math.floor(k / f.d); g.append(brick(x0 + q * (w + gap) + (k % f.d) * c + 2, y + 2, Math.max(1, c - 4), h - 4, color)); }
+      if (c < 5) for (let q = 0; q < wholes; q++) { const n = Math.min(f.d, f.n - q * f.d); if (n > 0) g.append(brick(x0 + q * (w + gap), y + 2, n * c, h - 4, color)); }
+      else for (let k = 0; k < f.n; k++) { const q = Math.floor(k / f.d); g.append(brick(x0 + q * (w + gap) + (k % f.d) * c + 2, y + 2, Math.max(1, c - 4), h - 4, color)); }
       if (round) g.append(f.n === f.d ? svg('circle', { cx, cy, r: r - 2, class: `ink f-${color}`, 'fill-opacity': 0.85 }) : svg('path', { d: `M${cx} ${cy}L${at(0)}A${r} ${r} 0 ${f.n / f.d > 0.5 ? 1 : 0} 1 ${at(f.n)}Z`, class: `ink f-${color}`, 'fill-opacity': 0.85 }));
-      const text = f.label || `${f.n} out of ${f.d} equal parts`;
+      const text = f.label || say(`${f.n} out of ${f.d} equal parts`, `${f.n}/${f.d}`);
       if (one) g.append(label(x0 + W / 2, y + h + 26, text, { color, size: 18 }));
-      else g.append(label(98, y + h / 2, `${f.n}/${f.d}`, { anchor: 'end', color, size: 22 }), label(530, y + h / 2, f.label, { anchor: 'start', color, size: 15 }));
+      else g.append(label(98, y + h / 2, `${f.n}/${f.d}`, { anchor: 'end', color, size: 22 }), ...multiline(456, y + h / 2, wrap(f.label, 20), { anchor: 'start', color, size: 15 }));
     });
   });
   return s;
 }
 
 function numberline(b) {
-  const s = canvas(640, 190, `Number line from ${b.from} to ${b.to}`), X = v => 40 + (v - b.from) / (b.to - b.from) * 560, y = 130, span = b.to - b.from, step = span <= 1 && span > 0.5 ? 0.1 : span >= 3 && span <= 20 && Number.isInteger(b.from) ? 1 : niceStep(span);
+  const s = canvas(640, 224, `Number line from ${b.from} to ${b.to}`), X = v => 40 + (v - b.from) / (b.to - b.from) * 560, y = 130, span = b.to - b.from, step = span <= 1 && span > 0.5 ? 0.1 : span >= 3 && span <= 20 && Number.isInteger(b.from) ? 1 : niceStep(span);
   inPart(s, g => {
     arrow(g, 20, y, 625, y);
-    for (const v of ticks(b.from, b.to, step)) g.append(stroke('path', { d: `M${X(v)} ${y - 7}v14` }), label(X(v), y + 24, pretty(v), { size: 14, color: 'dim' }));
+    const marks = ticks(b.from, b.to, step), every = Math.ceil((Math.max(...marks.map(v => width(tick(v), 14))) + 8) / Math.max(1, X(b.from + step) - X(b.from))) || 1;
+    marks.forEach((v, i) => { g.append(stroke('path', { d: `M${X(v)} ${y - 7}v14` })); if (i % every === 0) g.append(label(X(v), y + 24, tick(v), { size: 14, color: 'dim' })); });
   });
   b.jumps.forEach((j, i) => inPart(s, g => {
     const p = X(j.from), q = X(j.to), top = y - Math.min(90, 26 + Math.abs(q - p) * 0.35), c = COLORS[(i + 1) % 4], d = Math.sign(q - p) || 1;
     g.append(stroke('path', { d: `M${p} ${y - 8}Q${(p + q) / 2} ${2 * top - y + 8} ${q} ${y - 8}` }, c), stroke('path', { d: `M${q - 10 * d} ${y - 14}L${q} ${y - 8}L${q - 2 * d} ${y - 20}` }, c), label((p + q) / 2, top - 12, j.label || `${j.to >= j.from ? '+' : '−'}${pretty(Math.abs(j.to - j.from))}`, { color: c }));
   }));
-  b.points.forEach(p => inPart(s, g => { g.append(svg('circle', { cx: X(p.x), cy: y, r: 8, class: 'ink dot' })); if (p.label) g.append(label(X(p.x), y + 46, p.label, { color: 'pink' })); }));
+  const line = new Map(), ends = [-Infinity, -Infinity, -Infinity];
+  for (const p of [...b.points].filter(p => p.label).sort((p, q) => p.x - q.x)) { const w = width(p.label) / 2, free = ends.findIndex(e => X(p.x) - w > e + 6), k = free < 0 ? 2 : free; line.set(p, k * 18); ends[k] = X(p.x) + w; } // close neighbours: one label lower
+  b.points.forEach(p => inPart(s, g => { g.append(svg('circle', { cx: X(p.x), cy: y, r: 8, class: 'ink dot' })); if (p.label) g.append(label(X(p.x), y + 46 + line.get(p), p.label, { color: 'pink' })); }));
   return s;
 }
 
 // a + b, a - b, a × b and a ÷ b with dots.
-function count({ a, op, b, what }) {
+function count({ a, op, b, what, hide }) {
   const kind = { '+': 'plus', '-': 'minus', '*': 'times', '/': 'shared by' }[op], dot = (g, x, y, c, r = 11) => g.append(svg('circle', { cx: x, cy: y, r, class: `ink f-${c}`, 'fill-opacity': 0.9 }));
+  if (op === '/' && hide) { // the sharing itself is the question: the things, and the empty boxes
+    const rows = Math.ceil(a / 15), s = canvas(620, rows * 30 + 110, `${a} ${kind} ${b}`), w = Math.min(90, 560 / b - 8);
+    inPart(s, g => { for (let i = 0; i < a; i++) dot(g, 100 + (i % 15) * 30, 18 + Math.floor(i / 15) * 30, 'yellow'); });
+    inPart(s, g => { for (let k = 0; k < b; k++) g.append(stroke('path', { d: `M${310 + (k - b / 2) * (w + 8)} ${rows * 30 + 20}h${w}v44h${-w}Z` }, 'blue')); });
+    s.append(label(310, rows * 30 + 88, `${a}${what ? ` ${what}` : ''} ÷ ${b} = ?`, { size: 17 }));
+    return s;
+  }
   if (op === '*' || op === '/') {
     // Groups in a row: b groups of a / b, or a rows of b.
-    const groups = op === '/' ? b : a, each = op === '/' ? a / b : b, across = Math.min(groups, 5), cols = Math.ceil(Math.sqrt(each)), size = Math.max(74, cols * 27 + 18), tall = Math.max(1, Math.ceil(each / cols)) * 27 + 18, lines = Math.ceil(groups / across);
-    const W = Math.max(420, across * (size + 16) + 16), s = canvas(W, lines * (tall + 34) + 40, `${a} ${kind} ${b}`), left = (W - across * (size + 16) + 16) / 2;
+    const groups = op === '/' ? b : a, each = op === '/' ? Math.floor(a / b) : b, over = op === '/' ? a % b : 0, across = Math.min(groups, 5), cols = Math.ceil(Math.sqrt(each)), size = Math.max(74, cols * 27 + 18), tall = Math.max(1, Math.ceil(each / cols)) * 27 + 18, lines = Math.ceil(groups / across);
+    const W = Math.max(420, across * (size + 16) + 16), s = canvas(W, lines * (tall + 34) + (over ? 76 : 40), `${a} ${kind} ${b}`), left = (W - across * (size + 16) + 16) / 2;
     for (let k = 0; k < groups; k++) inPart(s, g => {
       const x = left + (k % across) * (size + 16), y = 8 + Math.floor(k / across) * (tall + 34);
       g.append(stroke('path', { d: `M${x} ${y}h${size}v${tall}h${-size}Z` }));
       for (let i = 0; i < each; i++) dot(g, x + size / 2 + (i % cols - (cols - 1) / 2) * 27, y + 22 + Math.floor(i / cols) * 27, COLORS[k % 4]);
       g.append(label(x + size / 2, y + tall + 14, pretty(each), { size: 15, color: COLORS[k % 4] === 'chalk' ? 'dim' : COLORS[k % 4] }));
     });
-    s.append(label(W / 2, lines * (tall + 34) + 26, op === '/' ? `${a}${what ? ` ${what}` : ''} in ${b} equal groups: ${pretty(each)} in each` : `${a} groups of ${b}${what ? ` ${what}` : ''}: ${a * b} in all`, { size: 17 }));
+    if (over) { inPart(s, g => { for (let i = 0; i < over; i++) dot(g, W / 2 + (i - (over - 1) / 2) * 27, lines * (tall + 34) + 18, 'chalk'); }); s.append(label(W / 2, lines * (tall + 34) + 54, say(`${a}${what ? ` ${what}` : ''} in ${b} equal groups: ${each} in each, ${over} left over`, `${a} = ${b} × ${each} + ${over}`), { size: 17 })); return s; }
+    s.append(label(W / 2, lines * (tall + 34) + 26, op === '/' ? say(`${a}${what ? ` ${what}` : ''} in ${b} equal groups: ${pretty(each)} in each`, `${a} ÷ ${b} = ${pretty(each)}`) : say(`${a} groups of ${b}${what ? ` ${what}` : ''}: ${hide ? '?' : a * b} in all`, `${a} × ${b} = ${hide ? '?' : a * b}`), { size: 17 }));
     return s;
   }
   const all = op === '+' ? a + b : a, s = canvas(620, Math.ceil(all / 10) * 34 + 50, `${a} ${kind} ${b}`), left = 310 - (Math.min(10, all) - 1) * 17;
   const spot = i => [left + (i % 10) * 34, 22 + Math.floor(i / 10) * 34], first = op === '+' ? a : a - b;
   inPart(s, g => { for (let i = 0; i < (op === '+' ? a : all); i++) dot(g, ...spot(i), 'yellow'); });
   inPart(s, g => { for (let i = first; i < all; i++) { const [x, y] = spot(i); if (op === '+') dot(g, x, y, 'blue'); else g.append(stroke('path', { d: `M${x - 13} ${y - 13}L${x + 13} ${y + 13}M${x + 13} ${y - 13}L${x - 13} ${y + 13}` }, 'pink')); } });
-  s.append(label(310, Math.ceil(all / 10) * 34 + 28, op === '+' ? `${a} and ${b} more make ${a + b}` : `${a} take away ${b} leaves ${a - b}`, { size: 17 }));
+  s.append(label(310, Math.ceil(all / 10) * 34 + 28, op === '+' ? say(`${a} and ${b} more make ${hide ? '?' : a + b}`, `${a} + ${b} = ${hide ? '?' : a + b}`) : say(`${a} take away ${b} leaves ${hide ? '?' : a - b}`, `${a} − ${b} = ${hide ? '?' : a - b}`), { size: 17 }));
   return s;
 }
 
@@ -510,11 +702,19 @@ function calc(b) {
   const p = el('p', 'calc');
   let out;
   const seen = b.hide ? null : sumPicture(b.expr);
-  try { out = pretty(evaluate(b.expr)); } catch { out = null; }
+  // An angle is wanted in degrees when the unit says so.
+  const degrees = /°|deg/i.test(b.unit), two = sides(b.expr);
+  let sign = '=';
+  try {
+    const v = two ? NaN : evaluate(b.expr, { degrees });
+    if (two) out = `${pretty(two[0])} ${Math.abs(two[0] - two[1]) < 1e-9 * Math.max(1, Math.abs(two[0])) ? '=' : '≠'} ${pretty(two[1])}`;
+    else if (Number.isFinite(v)) { out = amountOf(v, b.unit); const shown = /^[$€£¥₹]/.test(b.unit) ? Number(v.toFixed(2)) : Number(v.toPrecision(6)); if (Math.abs(shown - v) > 1e-9 * Math.max(1e-9, Math.abs(v))) sign = '≈'; }
+    else out = pretty(v);
+  } catch { out = null; }
   if (b.label) p.append(rich(`${b.label}:`), ' ');
-  p.append(el('span', 'ink', powers(b.expr.replace(/\*\*/g, '^').replace(/\s*\*\s*/g, ' × '))));
+  p.append(el('span', 'ink', powers(nice(b.expr))));
   if (b.hide) p.append(el('span', 'ink result', ' = ?')); // homework: the student works it out
-  else if (out) p.append(el('span', 'ink', ' = '), el('span', 'ink result', `${out}${b.unit ? ' ' + b.unit : ''}`));
+  else if (out) p.append(el('span', 'ink', two ? ' → ' : ` ${sign} `), el('span', 'ink result', out));
   if (seen) { const box = el('div'); box.append(seen, p); return box; }
   return p;
 }
@@ -531,32 +731,39 @@ const script = src => {
   return scripts.get(src);
 };
 
+// Plain formulas that models write where a structure is wanted.
+const FORMULAS = { H2O: '[H]O[H]', O: '[H]O[H]', N: '[H]N([H])[H]', C: '[H]C([H])([H])[H]', C2H5OH: 'CCO', CH3OH: 'CO', CH3COOH: 'CC(=O)O', C6H12O6: 'OCC1OC(O)C(O)C(O)C1O', NaCl: '[Na+].[Cl-]', NaOH: '[Na+].[OH-]', CO2: 'O=C=O', O2: 'O=O', N2: 'N#N', H2: '[H][H]', NH3: '[H]N([H])[H]', CH4: '[H]C([H])([H])[H]', HCl: 'Cl', H2O2: 'OO', CO: '[C-]#[O+]', C2H6: 'CC', C2H4: 'C=C', C2H2: 'C#C', SO2: 'O=S=O', SO3: 'O=S(=O)=O', H2SO4: 'OS(=O)(=O)O', HNO3: 'O[N+](=O)[O-]', O3: 'O=[O+][O-]', C6H6: 'c1ccccc1' };
 async function molecule(b) {
   await script('/vendor/smiles/smiles-drawer.min.js');
   const box = el('figure', 'molecule'), s = svg('svg', { class: 'ink', role: 'img', 'aria-label': `Structure of ${b.name || b.smiles}` });
   box.append(s);
   const { SmilesDrawer } = window;
-  await new Promise((ok, no) => SmilesDrawer.parse(b.smiles, tree => {
-    try { new SmilesDrawer.SvgDrawer({ width: 340, height: 230, bondThickness: 1.4, explicitHydrogens: true, terminalCarbons: true }).draw(tree, s, 'dark'); ok(); } catch (e) { no(e); }
-  }, no));
+  try { await new Promise((ok, no) => SmilesDrawer.parse(FORMULAS[b.smiles] ?? b.smiles, tree => {
+    try { new SmilesDrawer.SvgDrawer({ width: 340, height: 230, bondThickness: 1.4, explicitHydrogens: true, terminalCarbons: true, compactDrawing: false }).draw(tree, s, 'dark'); ok(); } catch (e) { no(e); }
+  }, no)); } catch { s.remove(); return rich(b.name || b.smiles, el('p', 'key')); } // not a structure: its name at least
   if (b.name) box.append(rich(b.name, el('figcaption')));
   return box;
 }
 
+const flat = c => c.normalize('NFD').replace(/[\u0300-\u036f.’']/g, '').toLowerCase().replace(/^the\s+|\s*\(.*\)/g, '').replace(/&/g, 'and').replace(/[\s-]+/g, ' ').trim();
 const ALIAS = {
-  usa: 'united states of america', us: 'united states of america', 'united states': 'united states of america', uk: 'united kingdom', britain: 'united kingdom', 'great britain': 'united kingdom',
-  england: 'united kingdom', 'czech republic': 'czechia', turkiye: 'turkey', 'türkiye': 'turkey', 'bosnia and herzegovina': 'bosnia and herz.', 'north macedonia': 'macedonia', holland: 'netherlands',
-  'south sudan': 's. sudan', 'central african republic': 'central african rep.', 'democratic republic of the congo': 'dem. rep. congo', drc: 'dem. rep. congo', 'dominican republic': 'dominican rep.',
-  'ivory coast': "côte d'ivoire", burma: 'myanmar', swaziland: 'eswatini', uae: 'united arab emirates', 'western sahara': 'w. sahara', 'equatorial guinea': 'eq. guinea', 'solomon islands': 'solomon is.', 'timor-leste': 'timor-leste', 'east timor': 'timor-leste',
+  usa: 'united states of america', us: 'united states of america', america: 'united states of america', 'united states': 'united states of america', uk: 'united kingdom', britain: 'united kingdom', 'great britain': 'united kingdom',
+  england: 'united kingdom', scotland: 'united kingdom', wales: 'united kingdom', 'northern ireland': 'united kingdom', 'czech republic': 'czechia', turkiye: 'turkey', bosnia: 'bosnia and herz', 'bosnia and herzegovina': 'bosnia and herz', 'north macedonia': 'macedonia', holland: 'netherlands', 'republic of ireland': 'ireland',
+  'south sudan': 's sudan', 'central african republic': 'central african rep', 'democratic republic of the congo': 'dem rep congo', 'democratic republic of congo': 'dem rep congo', 'dr congo': 'dem rep congo', drc: 'dem rep congo', 'republic of the congo': 'congo', 'congo brazzaville': 'congo', 'dominican republic': 'dominican rep',
+  'ivory coast': 'cote divoire', burma: 'myanmar', swaziland: 'eswatini', uae: 'united arab emirates', 'western sahara': 'w sahara', 'equatorial guinea': 'eq guinea', 'solomon islands': 'solomon is', 'east timor': 'timor leste', 'cape verde': 'cabo verde', 'vatican city': 'vatican', 'holy see': 'vatican', korea: 'south korea', 'russian federation': 'russia', "people's republic of china": 'china', 'st lucia': 'saint lucia', 'st kitts and nevis': 'st kitts and nevis', 'st vincent and the grenadines': 'st vin and gren', 'st vincent': 'st vin and gren', 'republic of congo': 'congo', 'bosnia herzegovina': 'bosnia and herz', 'republic of korea': 'south korea', dprk: 'north korea', "democratic people's republic of korea": 'north korea', 'viet nam': 'vietnam', macau: 'macao', 'falkland islands': 'falkland is', 'faroe islands': 'faeroe is', 'cook islands': 'cook is', 'french polynesia': 'fr polynesia', 'northern cyprus': 'n cyprus', phillipines: 'philippines', philipines: 'philippines', 'northern mariana islands': 'n mariana is', 'cayman islands': 'cayman is', 'syrian arab republic': 'syria', 'lao pdr': 'laos', 'brunei darussalam': 'brunei', 'state of palestine': 'palestine', 'cabo verde': 'cabo verde', 'marshall islands': 'marshall is', 'antigua and barbuda': 'antigua and barb', 'saint kitts and nevis': 'st kitts and nevis', 'saint vincent and the grenadines': 'st vin and gren', 'sao tome and principe': 'sao tome and principe',
 };
-let atlas;
+// Short names on the map file, written out.
+const FULL = { 'St. Vin. and Gren.': 'St Vincent and the Grenadines', 'Antigua and Barb.': 'Antigua and Barbuda', 'Marshall Is.': 'Marshall Islands', 'Falkland Is.': 'Falkland Islands', 'Faeroe Is.': 'Faroe Islands', 'Cook Is.': 'Cook Islands', 'Fr. Polynesia': 'French Polynesia', 'N. Cyprus': 'Northern Cyprus', 'Cayman Is.': 'Cayman Islands', 'N. Mariana Is.': 'Northern Mariana Islands', Macao: 'Macau', Macedonia: 'North Macedonia', 'Dem. Rep. Congo': 'DR Congo', 'S. Sudan': 'South Sudan', 'Bosnia and Herz.': 'Bosnia and Herzegovina', 'Central African Rep.': 'Central African Republic', 'Dominican Rep.': 'Dominican Republic', 'Eq. Guinea': 'Equatorial Guinea', 'W. Sahara': 'Western Sahara', 'Solomon Is.': 'Solomon Islands', 'United States of America': 'United States' };
+const loadAtlas = size => (atlases[size] ??= fetch(`/vendor/atlas/countries-${size}.json`).then(r => r.json()).catch(e => { delete atlases[size]; throw e; }));
+const atlases = {};
 async function map(b) {
   await script('/vendor/d3array/d3-array.min.js');
   await Promise.all([script('/vendor/d3geo/d3-geo.min.js'), script('/vendor/topojson/topojson-client.min.js')]);
-  atlas ??= await (await fetch('/vendor/atlas/countries-110m.json')).json();
-  const { d3, topojson } = window, all = topojson.feature(atlas, atlas.objects.countries).features;
+  const { d3, topojson } = window, want = b.groups.flatMap(g => g.countries).map(c => ALIAS[flat(c)] ?? flat(c)), features = a => topojson.feature(a, a.objects.countries).features;
+  let atlas = await loadAtlas('110m'), all = features(atlas);
+  if (want.some(k => !all.some(x => flat(x.properties.name) === k))) { atlas = await loadAtlas('50m'); all = features(atlas); } // small states are only on the finer map
   const missing = [], picked = b.groups.map(g => ({ ...g, shapes: g.countries.map(c => {
-    const k = c.toLowerCase().trim(), f = all.find(x => x.properties.name.toLowerCase() === (ALIAS[k] ?? k));
+    const k = flat(c), f = all.find(x => flat(x.properties.name) === (ALIAS[k] ?? k));
     if (!f) missing.push(c);
     return f;
   }).filter(Boolean) }));
@@ -568,7 +775,7 @@ async function map(b) {
     ? { type: 'Polygon', coordinates: f.geometry.coordinates.reduce((a, c) => (d3.geoArea({ type: 'Polygon', coordinates: c }) > d3.geoArea({ type: 'Polygon', coordinates: a }) ? c : a)) } : f.geometry));
   // One giant such as Russia should not shrink everything else: let it run off the edge.
   const areas = main.map(g => d3.geoArea(g)), median = [...areas].sort((p, q) => p - q)[Math.floor(areas.length / 2)];
-  const framed = main.filter((_, i) => areas.length < 3 || areas[i] < median * 12);
+  const centre = d3.geoCentroid({ type: 'GeometryCollection', geometries: main.filter((_, i) => areas[i] <= median) }), framed = main.filter((g, i) => areas.length < 3 || areas[i] < median * 12 || d3.geoDistance(d3.geoCentroid(g), centre) > 0.7); // only a neighbour may run off
   const target = { type: 'GeometryCollection', geometries: framed }, [lon] = d3.geoCentroid(target);
   const proj = d3.geoNaturalEarth1().rotate([-lon, 0]).fitExtent([[60, 40], [W - 60, H - 40]], target);
   if (proj.scale() > 1400) { const c = proj.invert([W / 2, H / 2]); proj.scale(1400).translate([0, 0]); const [x, y] = proj(c); proj.translate([W / 2 - x, H / 2 - y]); }
@@ -581,13 +788,20 @@ async function map(b) {
   });
   const seen = new Set(), placed = [];
   chosen.forEach((f, i) => { if (seen.has(f)) return; seen.add(f); 
-    let [x, y] = proj(d3.geoCentroid(main[i]));
-    x = Math.min(W - 50, Math.max(50, x)); y = Math.min(H - 14, Math.max(14, y));
-    while (placed.some(p => Math.abs(p[0] - x) < 70 && Math.abs(p[1] - y) < 15)) y += 15;
-    placed.push([x, y]);
-    s.append(label(x, y, f.properties.name, { size: 14 }));
+    const [px, py] = proj(d3.geoCentroid(main[i])), [[l, t], [r, d]] = draw.bounds(f), name = FULL[f.properties.name] ?? f.properties.name, half = width(name, 14) / 2;
+    if (!Number.isFinite(l) || (px < -30 || px > W + 30 || py < -20 || py > H + 20)) return; // it lies outside the frame
+    const small = r - l < 9 && d - t < 9, home = small ? [(l + r) / 2, (t + d) / 2 + 15] : [px, py];
+    if (small) s.append(svg('circle', { cx: (l + r) / 2, cy: (t + d) / 2, r: 5, class: 'ink dot' }));
+    const inside = ([x, y]) => [Math.min(W - half - 4, Math.max(half + 4, x)), Math.min(H - 10, Math.max(10, y))], free = ([x, y]) => !placed.some(p => Math.abs(p[0] - x) < p[2] + half + 4 && Math.abs(p[1] - y) < 15);
+    // The nearest free place. A name that ends up away from its country gets a line to it.
+    const spots = [[0, 0]]; for (const q of [16, 32, 50, 70, 92]) for (let k = 0; k < 12; k++) spots.push([Math.cos(k * Math.PI / 6 + Math.PI / 2) * q * 1.4, Math.sin(k * Math.PI / 6 + Math.PI / 2) * q]);
+    const at = spots.map(([x, y]) => inside([home[0] + x, home[1] + y])).find(free);
+    if (!at) return; // no room: the colour and the key still show it
+    placed.push([...at, half]);
+    if (Math.hypot(at[0] - home[0], at[1] - home[1]) > 24) s.append(stroke('path', { d: `M${at[0]} ${at[1] + (at[1] < home[1] ? 8 : -8)}L${px} ${py}` }, 'dim'));
+    s.append(label(...at, name, { size: 14 }));
   });
-  key.append(el('span', 'ink note', `Present-day borders${missing.length ? `. Not found: ${missing.join(', ')}` : ''}`));
+  key.append(el('span', 'ink note', `${say('Present-day borders', '')}${missing.length ? `${say('. Not found:', '?')} ${missing.join(', ')}` : ''}`));
   box.append(s, key);
   return box;
 }
@@ -598,7 +812,7 @@ const draw = {
   key: b => rich(b.text, el('p', 'key')),
   math: b => { const d = el('div', 'maths'); b.lines.forEach(l => d.append(math(l, true))); return d; },
   list: b => { const u = el('ul'); b.items.forEach(i => u.append(rich(i, el('li')))); return u; },
-  drawing, atom, wave, projectile, incline, triangle, table, graph, diagram, sketch, calc, chart, molecule, punnett, timeline, map, photo, icons, fraction, numberline, count, balance,
+  drawing, atom, wave, projectile, incline, triangle, table, graph, diagram, sketch, calc, chart, molecule, punnett, timeline, map, photo, icons, fraction, numberline, count, balance, code, circuit, clock, beam,
 };
 
 export async function render(board) {

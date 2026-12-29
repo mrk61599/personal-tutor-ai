@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="hydraulic press" data-also="hydraulics,hydraulic lift,pascal principle,pascals principle,pascals law,hydraulic jack">
+<g id="fluid"><path d="M150 226L206 226L206 306L330 306L330 226L442 226L442 354L150 354Z" fill="blue" stroke="blue" stroke-width="2"/></g>
+<g id="cylinders"><path d="M150 168L150 354L442 354L442 168M206 168L206 306L330 306L330 168" fill="none" stroke="white" stroke-width="5"/></g>
+<g id="small piston"><rect x="172" y="134" width="12" height="72" rx="0" fill="grey" stroke="white" stroke-width="2.6"/><rect x="160" y="124" width="36" height="10" rx="0" fill="grey" stroke="white" stroke-width="2.6"/><rect x="153" y="206" width="50" height="20" rx="0" fill="orange" stroke="white" stroke-width="2.6"/></g>
+<g id="large piston"><rect x="374" y="148" width="24" height="58" rx="0" fill="grey" stroke="white" stroke-width="2.6"/><rect x="346" y="136" width="80" height="12" rx="0" fill="grey" stroke="white" stroke-width="2.6"/><rect x="333" y="206" width="106" height="20" rx="0" fill="orange" stroke="white" stroke-width="2.6"/></g>
+<g id="equal pressure"><path d="M178 250L178 237.2" fill="none" stroke="white" stroke-width="2.5"/><path d="M173.7 237.9L178 230L182.3 237.9Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M358 250L358 237.2" fill="none" stroke="white" stroke-width="2.5"/><path d="M353.7 237.9L358 230L362.3 237.9Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M414 250L414 237.2" fill="none" stroke="white" stroke-width="2.5"/><path d="M409.7 237.9L414 230L418.3 237.9Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M178 330L178 342.8" fill="none" stroke="white" stroke-width="2.5"/><path d="M182.3 342.1L178 350L173.7 342.1Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M386 330L386 342.8" fill="none" stroke="white" stroke-width="2.5"/><path d="M390.3 342.1L386 350L381.7 342.1Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M268 330L268 342.8" fill="none" stroke="white" stroke-width="2.5"/><path d="M272.3 342.1L268 350L263.7 342.1Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M174 278L161.2 278" fill="none" stroke="white" stroke-width="2.5"/><path d="M161.9 282.3L154 278L161.9 273.7Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M418 278L430.8 278" fill="none" stroke="white" stroke-width="2.5"/><path d="M430.1 273.7L438 278L430.1 282.3Z" fill="white" stroke="white" stroke-width="1.5"/></g>
+<g id="input force"><path d="M178 96L178 111.6" fill="none" stroke="yellow" stroke-width="5"/><path d="M184.2 110.6L178 122L171.8 110.6Z" fill="yellow" stroke="yellow" stroke-width="1.5"/></g>
+<g id="output force"><path d="M386 134L386 42.8" fill="none" stroke="red" stroke-width="6"/><path d="M378.3 44L386 30L393.7 44Z" fill="red" stroke="red" stroke-width="1.5"/></g>
+<circle id="fluid" class="tip" cx="230" cy="322" r="2"/>
+<circle id="cylinders" class="tip" cx="442" cy="186" r="2"/>
+<circle id="small piston" class="tip" cx="160" cy="216" r="2"/>
+<circle id="large piston" class="tip" cx="432" cy="216" r="2"/>
+<circle id="equal pressure" class="tip" cx="414" cy="238" r="2"/>
+<circle id="input force" class="tip" cx="178" cy="106" r="2"/>
+<circle id="output force" class="tip" cx="386" cy="80" r="2"/>
+</svg>

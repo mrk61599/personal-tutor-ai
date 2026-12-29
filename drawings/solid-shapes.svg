@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="solid shapes" data-also="3d shapes,3 d shapes,three dimensional shapes,solid figures,3d figures">
+<g id="cube"><path d="M150 58h72v72h-72Z" fill="red" stroke="white" stroke-width="2.4"/><path d="M150 58l28 -28h72l-28 28Z" fill="pink" stroke="white" stroke-width="2.4"/><path d="M222 58l28 -28v72l-28 28Z" fill="red" stroke="white" stroke-width="2.4"/><path d="M227.6 59.4V117.4M233.2 53.8V111.8M238.8 48.2V106.2M244.4 42.6V100.6" fill="none" stroke="white" stroke-width="1.4"/></g>
+<g id="cuboid"><path d="M336 72h116v56h-116Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M336 72l30 -26h116l-30 26Z" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M452 72l30 -26v56l-30 26Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M458 73.8V115.8M464 68.6V110.6M470 63.4V105.4M476 58.2V100.2" fill="none" stroke="white" stroke-width="1.4"/></g>
+<g id="sphere"><circle cx="200" cy="206" r="48" fill="blue" stroke="white" stroke-width="2.4"/><path d="M170 190Q176 174 192 170" fill="none" stroke="white" stroke-width="4"/><path d="M242 214Q236 240 212 249M234 214Q229 233 210 241" fill="none" stroke="white" stroke-width="1.6"/></g>
+<g id="cylinder"><path d="M356 172V240A42 13 0 0 0 440 240V172Z" fill="green" stroke="white" stroke-width="2.4"/><ellipse cx="398" cy="172" rx="42" ry="13" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M408 192V246M417 191V244M426 189V241M433 187V237" fill="none" stroke="white" stroke-width="1.4"/></g>
+<g id="cone"><path d="M200 274L152 362A48 14 0 0 0 248 362Z" fill="purple" stroke="white" stroke-width="2.4"/><path d="M203 288L214 370M205 288L226 368M207 289L236 364" fill="none" stroke="white" stroke-width="1.4"/></g>
+<g id="pyramid"><path d="M392 274L344 356L408 380Z" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M392 274L408 380L454 350Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M399 304L417 368M402 304L427 362M404 304L438 355" fill="none" stroke="white" stroke-width="1.4"/></g>
+<circle id="cube" class="tip" cx="176" cy="96" r="2"/>
+<circle id="cuboid" class="tip" cx="400" cy="100" r="2"/>
+<circle id="sphere" class="tip" cx="182" cy="212" r="2"/>
+<circle id="cylinder" class="tip" cx="384" cy="216" r="2"/>
+<circle id="cone" class="tip" cx="186" cy="336" r="2"/>
+<circle id="pyramid" class="tip" cx="424" cy="338" r="2"/>
+</svg>

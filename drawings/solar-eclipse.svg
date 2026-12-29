@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="a solar eclipse" data-also="total solar eclipse,partial solar eclipse,umbra and penumbra,eclipse of the sun">
+<g id="Moon's orbit"><path d="M408.2 271.1L401.2 268L394.5 264.4L388 260.4L381.9 255.9L376.1 251L370.6 245.7L365.5 240.1L360.8 234.1L356.6 227.8L352.8 221.2L349.4 214.3L346.6 207.3L344.2 200L342.4 192.7L341.1 185.2L340.3 177.6L340 170L340.3 162.4L341.1 154.8L342.4 147.3L344.2 140L346.6 132.7L349.4 125.7L352.8 118.8L356.6 112.2L360.8 105.9L365.5 99.9L370.6 94.3L376.1 89L381.9 84.1L388 79.6L394.5 75.6L401.2 72L408.2 68.9" fill="none" stroke="grey" stroke-width="1.8"/></g>
+<g id="Sun"><circle cx="152" cy="170" r="42" fill="yellow" stroke="orange" stroke-width="2.4"/><path d="M199 170L208 170M195.4 188L203.7 191.4M185.2 203.2L191.6 209.6M170 213.4L173.4 221.7M152 217L152 226M134 213.4L130.6 221.7M118.8 203.2L112.4 209.6M108.6 188L100.3 191.4M105 170L96 170M108.6 152L100.3 148.6M118.8 136.8L112.4 130.4M134 126.6L130.6 118.3M152 123L152 114M170 126.6L173.4 118.3M185.2 136.8L191.6 130.4M195.4 152L203.7 148.6" fill="none" stroke="yellow" stroke-width="2.4"/></g>
+<g id="Earth"><circle cx="449" cy="170" r="44" fill="blue" stroke="white" stroke-width="2"/><path d="M435 133Q453 126 451 140Q439 148 431 142ZM437 192Q451 188 449 202Q443 212 435 204Z" fill="green" stroke="green" stroke-width="1"/><path d="M449 126A44 44 0 0 1 449 214Z" fill="dark" stroke="white" stroke-width="2"/></g>
+<g id="penumbra"><path d="M340 158.5L422.2 135.1A44 44 0 0 0 422.2 204.9L340 181.5Z" fill="grey" stroke="white" stroke-width="1.6"/></g>
+<g id="umbra"><path d="M340 158.5L405 169L405 171L340 181.5Z" fill="dark" stroke="dark" stroke-width="1.6"/></g>
+<g id="sunlight"><path d="M158 128L340 158.5M158 212L340 181.5M163 129L422.2 204.9M163 211L422.2 135.1" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="Moon"><circle cx="340" cy="170" r="11.5" fill="dark" stroke="white" stroke-width="2"/><path d="M340 158.5A11.5 11.5 0 0 0 340 181.5Z" fill="white" stroke="white" stroke-width="2"/></g>
+<g id="total eclipse"><path d="M180 296H272V364H180Z" fill="none" stroke="grey" stroke-width="1.6"/><path d="M246 330L251 330M245 336.2L253.6 339M242.2 341.8L246.2 344.7M237.8 346.2L243 353.5M232.2 349L233.7 353.8M226 350L226 359M219.8 349L218.3 353.8M214.2 346.2L209 353.5M209.8 341.8L205.8 344.7M207 336.2L198.4 339M206 330L201 330M207 323.8L198.4 321M209.8 318.2L205.8 315.3M214.2 313.8L209 306.5M219.8 311L218.3 306.2M226 310L226 301M232.2 311L233.7 306.2M237.8 313.8L243 306.5M242.2 318.2L246.2 315.3M245 323.8L253.6 321" fill="none" stroke="white" stroke-width="2"/><circle cx="226" cy="330" r="20" fill="dark" stroke="white" stroke-width="2.6"/></g>
+<g id="partial eclipse"><path d="M338 296H430V364H338Z" fill="none" stroke="grey" stroke-width="1.6"/><circle cx="384" cy="330" r="22" fill="yellow" stroke="orange" stroke-width="2.4"/><circle cx="399" cy="321" r="21" fill="dark" stroke="dark" stroke-width="2"/></g>
+<circle id="Moon's orbit" class="tip" cx="381.9" cy="84.1" r="2"/>
+<circle id="Sun" class="tip" cx="132" cy="156" r="2"/>
+<circle id="Earth" class="tip" cx="473" cy="146" r="2"/>
+<circle id="penumbra" class="tip" cx="388" cy="183" r="2"/>
+<circle id="umbra" class="tip" cx="362" cy="170" r="2"/>
+<circle id="sunlight" class="tip" cx="240" cy="141.5" r="2"/>
+<circle id="Moon" class="tip" cx="335" cy="166" r="2"/>
+<circle id="total eclipse" class="tip" cx="214" cy="330" r="2"/>
+<circle id="partial eclipse" class="tip" cx="380" cy="346" r="2"/>
+</svg>

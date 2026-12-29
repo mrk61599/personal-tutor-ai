@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="aeroplane and its control surfaces" data-also="aeroplane,airplane,aircraft,control surfaces,ailerons,parts of an aeroplane,parts of an airplane,passenger jet,plane,airplane control surfaces,aeroplane control surfaces,aircraft control surfaces,rudder,plane controls">
+<g id="engines"><path d="M212 242L212 240L213 237L215 233L217 230L219 227L221 225L223 224L225 224L234 228L235 229L255 246L255 247L255 249L254 252L253 254L251 257L249 259L247 261L246 262L244 262L221 251L219 250L212 244Z" fill="purple" stroke="white" stroke-width="2.4"/><path d="M285 165L285 162L286 159L288 156L290 153L292 150L294 148L297 146L298 146L307 150L309 151L328 168L328 170L328 172L327 174L326 177L324 179L322 181L320 183L319 184L317 184L294 174L292 173L285 166Z" fill="purple" stroke="white" stroke-width="2.4"/></g>
+<g id="wings"><path d="M308 234L277 264L233 353L218 343L235 238L243 192Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M324 217L355 181L455 118L440 108L314 155L259 175Z" fill="grey" stroke="white" stroke-width="2.2"/></g>
+<g id="flaps"><path d="M302 239L277 264L258 301L252 297L268 258L289 231Z" fill="green" stroke="white" stroke-width="1.8"/><path d="M329 210L355 181L397 155L390 150L346 175L316 202Z" fill="green" stroke="white" stroke-width="1.8"/></g>
+<g id="ailerons"><path d="M255 308L236 347L231 344L247 303Z" fill="red" stroke="white" stroke-width="1.8"/><path d="M404 150L449 122L444 119L396 145Z" fill="red" stroke="white" stroke-width="1.8"/></g>
+<g id="spoilers"><path d="M279 239L266 257L253 290L249 287L260 254L272 234Z" fill="yellow" stroke="white" stroke-width="1.6"/><path d="M324 192L344 174L381 154L377 151L338 171L316 187Z" fill="yellow" stroke="white" stroke-width="1.6"/></g>
+<g id="tailplane"><path d="M439 300L411 348L398 340L407 279Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M444 294L494 260L481 251L412 273Z" fill="grey" stroke="white" stroke-width="2.2"/></g>
+<g id="elevators"><path d="M436 305L412 346L407 343L426 299Z" fill="orange" stroke="white" stroke-width="1.8"/><path d="M450 290L492 261L487 258L440 284Z" fill="orange" stroke="white" stroke-width="1.8"/></g>
+<g id="fuselage"><path d="M142 113L142 113L142 112L143 111L143 111L144 110L144 110L145 109L154 107L155 106L172 108L191 116L379 237L381 239L419 268L459 302L459 303L459 303L459 304L458 305L458 306L457 307L456 308L456 308L455 308L404 290L359 272L171 150L169 149L154 135L144 123L142 114Z" fill="white" stroke="grey" stroke-width="2"/><path d="M182.5 148.5L186.7 151.2M194.7 156.4L198.8 159.1M206.8 164.2L210.9 166.9M218.9 172.1L223.1 174.8M231.0 179.9L235.2 182.6M243.1 187.8L247.3 190.5M255.2 195.6L259.4 198.3M267.3 203.5L271.5 206.2M279.4 211.3L283.6 214.0M291.5 219.1L295.7 221.9M303.7 227.0L307.8 229.7M315.8 234.8L319.9 237.5M327.9 242.7L332.1 245.4M340.0 250.5L344.2 253.2M352.1 258.4L356.3 261.1M364.2 266.2L368.4 268.9" fill="none" stroke="dark" stroke-width="2.4"/></g>
+<g id="fin"><path d="M439 293L458 265L438 252L389 261Z" fill="grey" stroke="white" stroke-width="2.2"/></g>
+<g id="rudder"><path d="M441 290L457 266L449 261L424 279Z" fill="blue" stroke="white" stroke-width="1.8"/></g>
+<circle id="engines" class="tip" cx="227" cy="238" r="2"/>
+<circle id="wings" class="tip" cx="412" cy="125" r="2"/>
+<circle id="flaps" class="tip" cx="263" cy="282" r="2"/>
+<circle id="ailerons" class="tip" cx="242" cy="327" r="2"/>
+<circle id="spoilers" class="tip" cx="361" cy="162" r="2"/>
+<circle id="tailplane" class="tip" cx="406" cy="319" r="2"/>
+<circle id="elevators" class="tip" cx="467" cy="273" r="2"/>
+<circle id="fuselage" class="tip" cx="194" cy="130" r="2"/>
+<circle id="fin" class="tip" cx="432" cy="257" r="2"/>
+<circle id="rudder" class="tip" cx="443" cy="274" r="2"/>
+</svg>

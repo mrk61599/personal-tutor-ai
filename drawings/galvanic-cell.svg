@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="galvanic cell of zinc and copper" data-also="voltaic cell,daniell cell,zinc copper cell,galvanic cells,galvanic cell">
+<g id="zinc sulfate solution"><path d="M122 250L268 250" fill="none" stroke="white" stroke-width="2.4"/><path d="M186 276h16M206 298h14M130 300h10M184 322h14M206 346h14M130 340h10M150 364h20M236 356h20M254 280h10M254 320h10" fill="none" stroke="grey" stroke-width="2.4"/></g>
+<g id="copper sulfate solution"><path d="M332 250L478 250L478 374L332 374Z" fill="blue" stroke="blue" stroke-width="1"/></g>
+<g id="scene"><path d="M114 210L120 217L120 368Q120 376 128 376L262 376Q270 376 270 368L270 217L276 210" fill="none" stroke="white" stroke-width="2.4"/><path d="M324 210L330 217L330 368Q330 376 338 376L472 376Q480 376 480 368L480 217L486 210" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="zinc anode"><path d="M146 160L176 160L176 350L146 350Z" fill="grey" stroke="white" stroke-width="3"/></g>
+<g id="copper cathode"><path d="M424 160L454 160L454 350L424 350Z" fill="orange" stroke="white" stroke-width="3"/></g>
+<g id="salt bridge"><path d="M226 330L226 206Q226 176 256 176L344 176Q374 176 374 206L374 330L352 330L352 210Q352 198 340 198L260 198Q248 198 248 210L248 330Z" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M226 322L248 322L248 334L226 334ZM352 322L374 322L374 334L352 334Z" fill="white" stroke="white" stroke-width="2.4"/></g>
+<g id="wire"><path d="M161 160L161 76L268 76M332 76L439 76L439 160" fill="none" stroke="white" stroke-width="3.4"/></g>
+<g id="voltmeter"><circle cx="300" cy="76" r="32" fill="dark" stroke="white" stroke-width="3"/><path d="M288 62L300 92L312 62" fill="none" stroke="yellow" stroke-width="4"/></g>
+<g id="electron flow"><path d="M186 54L250 54M241 48.6L250 54L241 59.4" fill="none" stroke="pink" stroke-width="3.4"/><path d="M350 54L414 54M405 48.6L414 54L405 59.4" fill="none" stroke="pink" stroke-width="3.4"/></g>
+<circle id="zinc sulfate solution" class="tip" cx="200" cy="290" r="2"/>
+<circle id="copper sulfate solution" class="tip" cx="466" cy="300" r="2"/>
+<circle id="zinc anode" class="tip" cx="152" cy="200" r="2"/>
+<circle id="copper cathode" class="tip" cx="448" cy="200" r="2"/>
+<circle id="salt bridge" class="tip" cx="316" cy="187" r="2"/>
+<circle id="wire" class="tip" cx="161" cy="110" r="2"/>
+<circle id="voltmeter" class="tip" cx="322" cy="88" r="2"/>
+<circle id="electron flow" class="tip" cx="190" cy="54" r="2"/>
+</svg>

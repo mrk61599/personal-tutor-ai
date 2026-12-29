@@ -33,13 +33,17 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
 
   | Subject | On the board |
   |---|---|
-  | Maths | fractions as cut-up bars and circles, sums as dots, number lines, equations as scales, plotted functions, typeset formulas |
-  | Physics, machines | atoms, waves, projectiles, ramps with forces, circuits, lenses, steam engine, car engine, electric motor, rocket, dam, wind turbine, nuclear plant, bicycle |
-  | Chemistry | molecule structures |
-  | Biology | heart, lungs, brain, kidney, digestion, skin, eye, ear, tooth, cells, bacterium, leaf, flower, bee, fish, butterfly, DNA, photosynthesis, Punnett squares |
-  | Earth and space | volcano, plate tectonics, water cycle, greenhouse effect, layers of the Earth, solar system |
-  | History, geography | castle, pyramid, aqueduct, explorers' ship, Bastille, First World War trench, spinning wheel, timelines, maps with present-day borders |
-  | Economics, statistics | bar charts, tables |
+  | Maths | fractions as cut-up bars and circles, sums as dots, number lines, equations as scales, plotted functions, triangles to scale, unit circle, Pythagoras, normal curve, clocks, typeset formulas |
+  | Physics, machines | atoms, waves, projectiles, ramps with forces, circuits, lenses, steam engine, car engine, electric motor, rocket, dam, wind turbine, nuclear plant, bicycle, refrigerator, jet engine, prism, pendulum |
+  | Electrical, electronics | circuits with parts in series and parallel, transformer, induction motor, power grid, p-n junction, MOSFET, op-amp, battery |
+  | Civil, mechanical | beams with loads and reactions, truss and suspension bridges, foundations, disc brake, hydraulic press |
+  | Computing | program code, inside a computer, hard disk, how data crosses the internet, neural network |
+  | Chemistry | molecule structures, reaction equations, distillation, titration, electrolysis, galvanic cell |
+  | Biology | heart, lungs, brain, kidney, digestion, skin, eye, ear, tooth, cells, bacterium, leaf, flower, bee, fish, butterfly, DNA, photosynthesis, mitosis, nephron, synapse, knee, Punnett squares |
+  | Earth and space | volcano, plate tectonics, water cycle, greenhouse effect, layers of the Earth, solar system, moon phases, eclipse, rock cycle, course of a river |
+  | History, geography | castle, pyramid, aqueduct, explorers' ship, Bastille, First World War trench, spinning wheel, Greek temple, Taj Mahal, printing press, timelines, maps with present-day borders |
+  | Economics, business, government | supply and demand, break-even, compound interest, how a bank works, candlestick chart, branches of government, courtroom, voting, bar charts, tables |
+  | Small children | counting with things, telling the time, shapes, seasons, traffic light, where things are (in, on, under), animals |
 
   Labelled diagrams, science drawings and clear photos come from Wikimedia Commons, Wikipedia and [Bioicons](https://bioicons.com), with the author and licence shown under each one. Drawings come first, the only people shown are world-famous ones (checked with Wikidata), from their own Wikipedia article, and with a hosted model the AI looks at the choices and shows none if none helps. Everyday things are drawn in chalk from three free icon sets stored in the app. Forty detailed, labelled drawings were made for this project (`drawings/`), and a few simpler ones (`public/art.js`); they are used before anything from the internet.
 

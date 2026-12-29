@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="right knee joint, front view, kneecap removed" data-also="knee,knees,human knee,knee anatomy,knee ligaments,acl,torn acl,anterior cruciate ligament">
+<g id="femur"><path d="M264 20C266 66 250 92 215 114C194 130 188 168 200 194C212 218 250 224 268 208C280 196 272 168 280 152Q300 134 320 152C328 168 320 196 332 208C350 224 388 218 400 194C412 168 406 130 385 114C350 92 334 66 336 20Z" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M264 20Q300 30 336 20" fill="none" stroke="orange" stroke-width="2"/></g>
+<g id="posterior cruciate ligament"><path d="M284 246L306 246C314 220 324 200 327 178L322 156C306 172 290 210 284 246Z" fill="orange" stroke="white" stroke-width="2.4"/></g>
+<g id="fibula"><path d="M200 290C206 276 232 274 242 286C248 298 238 312 230 324L230 385L206 385L206 324C198 314 194 302 200 290Z" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<g id="tibia"><path d="M202 246L284 246Q290 234 297 243L303 243Q310 234 316 246L398 246C406 270 374 290 352 320C342 345 340 370 340 385L262 385C262 350 256 322 240 302C214 288 196 270 202 246Z" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M282 312C284 296 316 296 318 312C316 330 306 338 300 344C294 338 284 330 282 312Z" fill="none" stroke="orange" stroke-width="2"/></g>
+<g id="cartilage"><path d="M196 180C204 210 250 222 270 200L274 208C254 234 200 222 190 188ZM404 180C396 210 350 222 330 200L326 208C346 234 400 222 410 188ZM206 246L280 246L280 252L206 252ZM320 246L394 246L394 252L320 252Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="lateral meniscus"><path d="M196 208C206 222 226 228 262 230L262 240C240 246 214 247 198 245C192 236 192 220 196 208Z" fill="purple" stroke="white" stroke-width="2.4"/></g>
+<g id="medial meniscus"><path d="M404 208C394 222 374 228 338 230L338 240C360 246 386 247 402 245C408 236 408 220 404 208Z" fill="purple" stroke="white" stroke-width="2.4"/></g>
+<g id="anterior cruciate ligament"><path d="M296 248L318 248C312 214 300 186 280 156L274 178C284 204 292 224 296 248Z" fill="red" stroke="white" stroke-width="2.4"/><path d="M306 244C300 216 292 194 281 174" fill="none" stroke="pink" stroke-width="2"/></g>
+<g id="lateral collateral ligament"><path d="M196 150C182 190 182 244 200 294L212 290C196 244 196 194 208 154Z" fill="pink" stroke="white" stroke-width="2.4"/></g>
+<g id="medial collateral ligament"><path d="M392 154C402 200 398 250 334 322L348 332C416 264 420 196 406 150Z" fill="pink" stroke="white" stroke-width="2.4"/></g>
+<circle id="femur" class="tip" cx="300" cy="80" r="2"/>
+<circle id="posterior cruciate ligament" class="tip" cx="320" cy="180" r="2"/>
+<circle id="fibula" class="tip" cx="218" cy="350" r="2"/>
+<circle id="tibia" class="tip" cx="330" cy="350" r="2"/>
+<circle id="cartilage" class="tip" cx="362" cy="215" r="2"/>
+<circle id="lateral meniscus" class="tip" cx="215" cy="236" r="2"/>
+<circle id="medial meniscus" class="tip" cx="385" cy="236" r="2"/>
+<circle id="anterior cruciate ligament" class="tip" cx="284" cy="186" r="2"/>
+<circle id="lateral collateral ligament" class="tip" cx="190" cy="180" r="2"/>
+<circle id="medial collateral ligament" class="tip" cx="408" cy="190" r="2"/>
+</svg>

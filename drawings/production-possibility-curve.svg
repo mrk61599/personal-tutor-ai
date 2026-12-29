@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="production possibility curve" data-also="production possibilities curve,production possibility frontier,production possibilities frontier,ppc,ppf,production possibility">
+<g id="capital goods"><path d="M130 365L130 22M123.3 34.3L130 22L136.7 34.3" fill="none" stroke="white" stroke-width="3.4"/></g>
+<g id="consumer goods"><path d="M130 365L488 365M475.7 358.3L488 365L475.7 371.7" fill="none" stroke="white" stroke-width="3.4"/></g>
+<g id="economic growth"><path d="M130 45L141.2 45.2M146.7 45.4L157.9 46.2M163.4 46.8L174.5 48.1M180.1 48.9L191.1 50.9M196.5 52L207.4 54.5M212.8 55.9L223.6 59M228.9 60.7L239.4 64.3M244.7 66.3L255 70.4M260.2 72.7L270.3 77.4M275.3 79.9L285.1 85.1M290 87.9L299.6 93.6M304.3 96.6L313.5 102.9M318.1 106.1L327 112.8M331.4 116.3L339.9 123.5M344.1 127.2L352.3 134.8M356.3 138.7L364 146.8M367.8 150.9L375.1 159.3M378.7 163.6L385.6 172.4M388.9 176.9L395.3 186.1M398.4 190.7L404.3 200.2M407.1 205L412.5 214.8M415.1 219.7L420 229.8M422.3 234.8L426.7 245.1M428.7 250.3L432.6 260.8M434.3 266.1L437.6 276.8M439.1 282.2L441.8 293M443 298.5L445.1 309.4M446.1 314.9L447.6 326M448.2 331.6L449.2 342.7M449.6 348.3L450 359.4" fill="none" stroke="green" stroke-width="3"/><path d="M312 177L347 141M335.5 144.5L347 141L343.8 152.6" fill="none" stroke="green" stroke-width="3.4"/></g>
+<g id="production possibility curve"><path d="M130 115C268.1 115 380 226.9 380 365" fill="none" stroke="yellow" stroke-width="5"/></g>
+<g id="scene"><path d="M247 240L255 240M262 240L270 240M277 240L285 240M292 240L300 240M307 240L315 240M322 240L330 240M337 240L345 240" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="opportunity cost"><path d="M247 144L247 240M252.8 229.5L247 240L241.2 229.5" fill="none" stroke="pink" stroke-width="4"/></g>
+<g id="efficient point"><circle cx="247" cy="144" r="8" fill="orange" stroke="white" stroke-width="2.4"/><circle cx="347" cy="240" r="8" fill="orange" stroke="white" stroke-width="2.4"/></g>
+<g id="unused resources"><circle cx="200" cy="310" r="8" fill="red" stroke="white" stroke-width="2.4"/></g>
+<g id="out of reach"><circle cx="430" cy="110" r="8" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<circle id="capital goods" class="tip" cx="130" cy="90" r="2"/>
+<circle id="consumer goods" class="tip" cx="465" cy="365" r="2"/>
+<circle id="economic growth" class="tip" cx="213" cy="56" r="2"/>
+<circle id="production possibility curve" class="tip" cx="373" cy="305" r="2"/>
+<circle id="opportunity cost" class="tip" cx="247" cy="164" r="2"/>
+<circle id="efficient point" class="tip" cx="347" cy="240" r="2"/>
+<circle id="unused resources" class="tip" cx="200" cy="310" r="2"/>
+<circle id="out of reach" class="tip" cx="430" cy="110" r="2"/>
+</svg>

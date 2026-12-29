@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="digital camera cut open, side view" data-also="camera,digital camera,inside a camera,how a camera works,camera parts,camera lens,camera aperture">
+<g id="body"><path d="M330 118Q330 104 344 104H458Q472 104 472 118V302Q472 316 458 316H344Q330 316 330 302V290H342V304H460V116H342V130H330Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="scene"><path d="M172 128H342V140H172ZM172 280H342V292H172Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M305 140H315V160H305ZM305 280H315V260H305ZM437 172H460V184H437ZM437 236H460V248H437Z" fill="grey" stroke="white" stroke-width="2"/></g>
+<g id="focus ring"><path d="M222 118H282V128H222ZM222 292H282V302H222Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M232 119V127M242 119V127M252 119V127M262 119V127M272 119V127M232 293V301M242 293V301M252 293V301M262 293V301M272 293V301" fill="none" stroke="dark" stroke-width="1.6"/></g>
+<g id="screen"><path d="M472 150H484V270H472Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="shutter button"><path d="M368 104V94H396V104Z" fill="red" stroke="white" stroke-width="2.4"/></g>
+<g id="sensor"><path d="M428 160H437V260H428Z" fill="green" stroke="white" stroke-width="2.4"/></g>
+<g id="lens"><path d="M200 142Q236 210 200 278Q164 210 200 142Z" fill="blue" stroke="white" stroke-width="2.4"/><path d="M310 158Q336 210 310 262Q284 210 310 158Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="light"><path d="M112 165L200 165L310 181.5L427 210" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M138 160L148 165L138 170" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M112 210L200 210L310 210L427 210" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M138 205L148 210L138 215" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M112 255L200 255L310 238.5L427 210" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M138 250L148 255L138 260" fill="none" stroke="yellow" stroke-width="2.4"/></g>
+<g id="aperture"><path d="M258 140H266V165L262 169L258 165ZM258 280H266V255L262 251L258 255Z" fill="red" stroke="white" stroke-width="2"/></g>
+<g id="shutter"><path d="M404 116H410V170H404ZM404 304H410V250H404Z" fill="purple" stroke="white" stroke-width="2"/></g>
+<circle id="light" class="tip" cx="122" cy="165" r="2"/>
+<circle id="lens" class="tip" cx="200" cy="240" r="2"/>
+<circle id="focus ring" class="tip" cx="228" cy="297" r="2"/>
+<circle id="aperture" class="tip" cx="262" cy="158" r="2"/>
+<circle id="shutter button" class="tip" cx="382" cy="99" r="2"/>
+<circle id="body" class="tip" cx="466" cy="130" r="2"/>
+<circle id="sensor" class="tip" cx="432" cy="240" r="2"/>
+<circle id="shutter" class="tip" cx="407" cy="280" r="2"/>
+<circle id="screen" class="tip" cx="478" cy="210" r="2"/>
+</svg>

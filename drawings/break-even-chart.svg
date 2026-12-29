@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="break-even chart" data-also="break even chart,breakeven chart,break-even graph,break even graph,break-even analysis,break even analysis,break-even point,break even point,breakeven point,breakeven analysis,breakeven graph,break even,break-even,breakeven">
+<g id="loss"><path d="M130 350L130 280L300 210Z" fill="red" stroke="none" stroke-width="0"/></g>
+<g id="profit"><path d="M300 210L470 140L470 70Z" fill="green" stroke="none" stroke-width="0"/></g>
+<g id="break-even output"><path d="M300 222v9M300 238v9M300 254v9M300 270v9M300 286v9M300 302v9M300 318v9M300 334v9" fill="none" stroke="grey" stroke-width="2.5"/></g>
+<g id="fixed costs"><path d="M130 280H470" fill="none" stroke="purple" stroke-width="4"/></g>
+<g id="total costs"><path d="M130 280L470 140" fill="none" stroke="orange" stroke-width="4"/></g>
+<g id="sales revenue"><path d="M130 350L470 70" fill="none" stroke="blue" stroke-width="4"/></g>
+<g id="money"><path d="M130 350V34M122 48L130 32L138 48" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="units sold"><path d="M130 350H486M470 342L486 350L470 358" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="break-even point"><circle cx="300" cy="210" r="8" fill="yellow" stroke="white" stroke-width="2.5"/></g>
+<circle id="loss" class="tip" cx="150" cy="300" r="2"/>
+<circle id="profit" class="tip" cx="440" cy="120" r="2"/>
+<circle id="break-even output" class="tip" cx="300" cy="320" r="2"/>
+<circle id="fixed costs" class="tip" cx="430" cy="280" r="2"/>
+<circle id="total costs" class="tip" cx="455" cy="146" r="2"/>
+<circle id="sales revenue" class="tip" cx="455" cy="82" r="2"/>
+<circle id="money" class="tip" cx="130" cy="70" r="2"/>
+<circle id="units sold" class="tip" cx="455" cy="350" r="2"/>
+<circle id="break-even point" class="tip" cx="300" cy="210" r="2"/>
+</svg>

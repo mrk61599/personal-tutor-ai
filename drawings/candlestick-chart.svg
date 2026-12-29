@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="candlestick of a share price" data-also="candlestick chart,candlestick charts,candlestick pattern,open high low close,ohlc chart">
+<g id="scene"><path d="M118 352V24M111 36L118 22L125 36M118 352H490" fill="none" stroke="grey" stroke-width="2.6"/></g>
+<g id="price during the day"><path d="M136 255L146 270L153 262L164 306L172 325L182 286L190 296L200 214L208 226L220 132L227 142L238 55L247 92L254 84L266 120" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="wick"><path d="M331 55V120M331 255V325M440 80V130M440 270V310" fill="none" stroke="white" stroke-width="5"/></g>
+<g id="rising candle"><path d="M308 120H354V255H308Z" fill="green" stroke="white" stroke-width="3"/></g>
+<g id="falling candle"><path d="M417 130H463V270H417Z" fill="red" stroke="white" stroke-width="3"/></g>
+<g id="highest price"><path d="M248 55h6M260 55h6M272 55h6M284 55h6M296 55h6M308 55h6M320 55h6" fill="none" stroke="orange" stroke-width="2.4"/><path d="M232 55A6 6 0 1 1 244 55A6 6 0 1 1 232 55Z" fill="orange" stroke="white" stroke-width="2"/><path d="M325 55A6 6 0 1 1 337 55A6 6 0 1 1 325 55Z" fill="orange" stroke="white" stroke-width="2"/><path d="M434 80A6 6 0 1 1 446 80A6 6 0 1 1 434 80Z" fill="orange" stroke="white" stroke-width="2"/></g>
+<g id="lowest price"><path d="M182 325h6M194 325h6M206 325h6M218 325h6M230 325h6M242 325h6M254 325h6M266 325h6M278 325h6M290 325h6M302 325h6M314 325h6" fill="none" stroke="purple" stroke-width="2.4"/><path d="M166 325A6 6 0 1 1 178 325A6 6 0 1 1 166 325Z" fill="purple" stroke="white" stroke-width="2"/><path d="M325 325A6 6 0 1 1 337 325A6 6 0 1 1 325 325Z" fill="purple" stroke="white" stroke-width="2"/><path d="M434 310A6 6 0 1 1 446 310A6 6 0 1 1 434 310Z" fill="purple" stroke="white" stroke-width="2"/></g>
+<g id="opening price"><path d="M148 255h6M160 255h6M172 255h6M184 255h6M196 255h6M208 255h6M220 255h6M232 255h6M244 255h6M256 255h6M268 255h6M280 255h6M292 255h6M304 255h6" fill="none" stroke="blue" stroke-width="2.4"/><path d="M130 255A6 6 0 1 1 142 255A6 6 0 1 1 130 255Z" fill="blue" stroke="white" stroke-width="2"/><path d="M302 255H360M411 130H469" fill="none" stroke="blue" stroke-width="6"/></g>
+<g id="closing price"><path d="M276 120h6M288 120h6M300 120h6" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M260 120A6 6 0 1 1 272 120A6 6 0 1 1 260 120Z" fill="yellow" stroke="white" stroke-width="2"/><path d="M302 120H360M411 270H469" fill="none" stroke="yellow" stroke-width="6"/></g>
+<circle id="price during the day" class="tip" cx="204" cy="220" r="2"/>
+<circle id="wick" class="tip" cx="331" cy="288" r="2"/>
+<circle id="rising candle" class="tip" cx="331" cy="190" r="2"/>
+<circle id="falling candle" class="tip" cx="440" cy="200" r="2"/>
+<circle id="highest price" class="tip" cx="238" cy="55" r="2"/>
+<circle id="lowest price" class="tip" cx="172" cy="325" r="2"/>
+<circle id="opening price" class="tip" cx="136" cy="255" r="2"/>
+<circle id="closing price" class="tip" cx="463" cy="270" r="2"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="inside a hard disk drive" data-also="hard disk,hard disk drive,hard drive,hdd,how a hard disk works">
+<g id="case"><path d="M184 24H416Q428 24 428 36V364Q428 376 416 376H184Q172 376 172 364V36Q172 24 184 24Z" fill="grey" stroke="white" stroke-width="3"/><circle cx="186" cy="38" r="5" fill="dark" stroke="white" stroke-width="2"/><circle cx="186" cy="362" r="5" fill="dark" stroke="white" stroke-width="2"/><circle cx="414" cy="38" r="5" fill="dark" stroke="white" stroke-width="2"/><circle cx="414" cy="362" r="5" fill="dark" stroke="white" stroke-width="2"/></g>
+<g id="platter"><circle cx="300" cy="150" r="112" fill="white" stroke="white" stroke-width="2.6"/><circle cx="300" cy="150" r="110" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="tracks"><circle cx="300" cy="150" r="96" fill="none" stroke="white" stroke-width="1.4"/><circle cx="300" cy="150" r="80" fill="none" stroke="white" stroke-width="1.4"/><circle cx="300" cy="150" r="64" fill="none" stroke="white" stroke-width="1.4"/><circle cx="300" cy="150" r="48" fill="none" stroke="white" stroke-width="1.4"/></g>
+<g id="spindle"><circle cx="300" cy="150" r="26" fill="yellow" stroke="white" stroke-width="2.4"/><circle cx="300" cy="150" r="9" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="voice coil motor"><path d="M388 315L417 325A56 56 0 0 1 332 352L349 327A26 26 0 0 0 388 315Z" fill="brown" stroke="white" stroke-width="2.4"/></g>
+<g id="actuator arm"><path d="M352 314L376 298L402 336Q386 352 362 350Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M372 322L390 334Q380 342 368 341Z" fill="none" stroke="yellow" stroke-width="4"/><path d="M349 308L380 300L334 194L322 198Z" fill="orange" stroke="white" stroke-width="2.4"/><circle cx="364" cy="306" r="17" fill="orange" stroke="white" stroke-width="2.4"/><circle cx="364" cy="306" r="6" fill="dark" stroke="white" stroke-width="2.4"/></g>
+<g id="read and write head"><path d="M318 188L332 184L337 200L323 204Z" fill="red" stroke="white" stroke-width="2.4"/></g>
+<g id="circuit connector"><path d="M190 300H250V340H190Z" fill="green" stroke="white" stroke-width="2.4"/><path d="M250 322C286 340 310 330 347 312" fill="none" stroke="yellow" stroke-width="5"/><path d="M200 310V330M210 310V330M220 310V330M230 310V330M240 310V330" fill="none" stroke="white" stroke-width="2"/></g>
+<circle id="case" class="tip" cx="180" cy="270" r="2"/>
+<circle id="platter" class="tip" cx="208" cy="110" r="2"/>
+<circle id="tracks" class="tip" cx="236" cy="150" r="2"/>
+<circle id="spindle" class="tip" cx="284" cy="138" r="2"/>
+<circle id="voice coil motor" class="tip" cx="408" cy="330" r="2"/>
+<circle id="actuator arm" class="tip" cx="350" cy="258" r="2"/>
+<circle id="read and write head" class="tip" cx="328" cy="194" r="2"/>
+<circle id="circuit connector" class="tip" cx="195" cy="336" r="2"/>
+
+</svg>

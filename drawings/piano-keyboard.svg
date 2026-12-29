@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-view="outside" data-title="piano keyboard, one octave" data-also="piano keys,piano octave,piano notes,keyboard notes,octave">
+<g id="note c"><path d="M110 30L143.6 30L143.6 248L164.3 248L164.3 375L110 375Z" fill="white" stroke="dark" stroke-width="2.6"/></g>
+<g id="note d"><path d="M174.6 30L208.2 30L208.2 248L218.6 248L218.6 375L164.3 375L164.3 248L174.6 248Z" fill="white" stroke="dark" stroke-width="2.6"/></g>
+<g id="note e"><path d="M239.2 30L272.9 30L272.9 375L218.6 375L218.6 248L239.2 248Z" fill="white" stroke="dark" stroke-width="2.6"/></g>
+<g id="note f"><path d="M272.9 30L303.9 30L303.9 248L327.1 248L327.1 375L272.9 375Z" fill="white" stroke="dark" stroke-width="2.6"/></g>
+<g id="note g"><path d="M334.9 30L365.9 30L365.9 248L381.4 248L381.4 375L327.1 375L327.1 248L334.9 248Z" fill="white" stroke="dark" stroke-width="2.6"/></g>
+<g id="note a"><path d="M396.9 30L428 30L428 248L435.7 248L435.7 375L381.4 375L381.4 248L396.9 248Z" fill="white" stroke="dark" stroke-width="2.6"/></g>
+<g id="note b"><path d="M459 30L490 30L490 375L435.7 375L435.7 248L459 248Z" fill="white" stroke="dark" stroke-width="2.6"/></g>
+<g id="two black keys"><path d="M143.6 30H174.6V248H143.6Z" fill="dark" stroke="grey" stroke-width="2.4"/><path d="M149.6 38V232H168.6V38" fill="none" stroke="grey" stroke-width="1.4"/><path d="M208.2 30H239.2V248H208.2Z" fill="dark" stroke="grey" stroke-width="2.4"/><path d="M214.2 38V232H233.2V38" fill="none" stroke="grey" stroke-width="1.4"/></g>
+<g id="three black keys"><path d="M303.9 30H334.9V248H303.9Z" fill="dark" stroke="grey" stroke-width="2.4"/><path d="M309.9 38V232H328.9V38" fill="none" stroke="grey" stroke-width="1.4"/><path d="M365.9 30H396.9V248H365.9Z" fill="dark" stroke="grey" stroke-width="2.4"/><path d="M371.9 38V232H390.9V38" fill="none" stroke="grey" stroke-width="1.4"/><path d="M428 30H459V248H428Z" fill="dark" stroke="grey" stroke-width="2.4"/><path d="M434 38V232H453V38" fill="none" stroke="grey" stroke-width="1.4"/></g>
+<circle id="note c" class="tip" cx="137.1" cy="285" r="2"/>
+<circle id="note d" class="tip" cx="191.4" cy="325" r="2"/>
+<circle id="note e" class="tip" cx="245.7" cy="360" r="2"/>
+<circle id="note f" class="tip" cx="300" cy="360" r="2"/>
+<circle id="note g" class="tip" cx="354.3" cy="335" r="2"/>
+<circle id="note a" class="tip" cx="408.6" cy="310" r="2"/>
+<circle id="note b" class="tip" cx="462.9" cy="285" r="2"/>
+<circle id="two black keys" class="tip" cx="158.6" cy="90" r="2"/>
+<circle id="three black keys" class="tip" cx="443" cy="90" r="2"/>
+</svg>

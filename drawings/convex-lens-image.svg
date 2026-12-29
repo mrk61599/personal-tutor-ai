@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="convex lens forming an image" data-also="convex lens,converging lens,convex lens image,lens ray diagram,convex lens ray diagram,converging lens ray diagram">
+<g id="convex lens"><path d="M290 47Q342 185 290 323Q238 185 290 47Z" fill="blue" stroke="white" stroke-width="2.8"/></g>
+<g id="principal axis"><path d="M112 185H490" fill="none" stroke="grey" stroke-width="2"/></g>
+<g id="object"><path d="M166 145.6H186V185H166Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M176 145.6V137.4" fill="none" stroke="white" stroke-width="2"/><path d="M176 117Q191 133.3 176 140.1Q161 133.3 176 117Z" fill="yellow" stroke="orange" stroke-width="2"/></g>
+<g id="image"><path d="M443.7 243.3H473.3V185H443.7Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M458.5 243.3V255.4" fill="none" stroke="white" stroke-width="2"/><path d="M458.5 285.5Q480.7 261.4 458.5 251.3Q436.3 261.4 458.5 285.5Z" fill="yellow" stroke="orange" stroke-width="2"/></g>
+<g id="parallel ray"><path d="M176 117L290 117L458.5 285.5" fill="none" stroke="red" stroke-width="2.6"/><path d="M234.7 122.3L244.4 117L234.7 111.7" fill="none" stroke="red" stroke-width="2.8"/><path d="M383.9 218.4L394.5 221.5L391.4 210.9" fill="none" stroke="red" stroke-width="2.8"/></g>
+<g id="ray through the centre"><path d="M176 117L290 185L458.5 285.5" fill="none" stroke="green" stroke-width="2.6"/><path d="M233.4 157.4L244.4 157.8L238.8 148.3" fill="none" stroke="green" stroke-width="2.8"/><path d="M363.3 234.8L374.3 235.3L368.7 225.8" fill="none" stroke="green" stroke-width="2.8"/></g>
+<g id="ray through the focus"><path d="M176 117L290 285.5L458.5 285.5" fill="none" stroke="orange" stroke-width="2.6"/><path d="M243.7 226.6L253.5 231.6L252.5 220.6" fill="none" stroke="orange" stroke-width="2.8"/><path d="M364.6 290.8L374.3 285.5L364.6 280.2" fill="none" stroke="orange" stroke-width="2.8"/></g>
+<g id="focal points"><circle cx="222" cy="185" r="5.5" fill="yellow" stroke="white" stroke-width="2"/><circle cx="358" cy="185" r="5.5" fill="yellow" stroke="white" stroke-width="2"/></g>
+<circle id="convex lens" class="tip" cx="290" cy="69" r="2"/>
+<circle id="principal axis" class="tip" cx="128" cy="185" r="2"/>
+<circle id="object" class="tip" cx="176" cy="171" r="2"/>
+<circle id="image" class="tip" cx="458.5" cy="199" r="2"/>
+<circle id="parallel ray" class="tip" cx="340.6" cy="167.6" r="2"/>
+<circle id="ray through the centre" class="tip" cx="411.3" cy="257.4" r="2"/>
+<circle id="ray through the focus" class="tip" cx="274" cy="261.9" r="2"/>
+<circle id="focal points" class="tip" cx="358" cy="185" r="2"/>
+</svg>

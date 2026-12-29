@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="inverting op-amp amplifier" data-also="inverting amplifier,inverting amplifier circuit,inverting op-amp,inverting op amp,inverting operational amplifier,op-amp inverting amplifier,inverting op-amp circuit,inverting op amp circuit">
+<g id="scene"><path d="M128 165H156M226 165H280M250 165V72H296M370 72H434V200M400 200H470" fill="none" stroke="white" stroke-width="2.5"/></g>
+<g id="scene"><path d="M112 115H164M436 275H488" fill="none" stroke="grey" stroke-width="1.4"/></g>
+<g id="input resistor"><path d="M156 165L161.8 154L173.5 176L185.2 154L196.8 176L208.5 154L220.2 176L226 165" fill="none" stroke="orange" stroke-width="3"/></g>
+<g id="feedback resistor"><path d="M296 72L302.2 61L314.5 83L326.8 61L339.2 83L351.5 61L363.8 83L370 72" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="op-amp"><path d="M280 125L280 275L400 200Z" fill="blue" stroke="white" stroke-width="3"/></g>
+<g id="non-inverting input"><path d="M294 232H306M300 226V238" fill="none" stroke="white" stroke-width="3"/><path d="M280 235H250V300" fill="none" stroke="white" stroke-width="2.5"/></g>
+<g id="inverting input"><path d="M296 168H308" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="signal ground"><path d="M230 300H270M237 308H263M244 316H256" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="power supply"><path d="M340 162.5V116M340 237.5V290" fill="none" stroke="red" stroke-width="2.5"/><circle cx="340" cy="109" r="6" fill="none" stroke="red" stroke-width="2.5"/><circle cx="340" cy="297" r="6" fill="none" stroke="red" stroke-width="2.5"/><path d="M355 109H365M360 104V114M355 297H365" fill="none" stroke="red" stroke-width="2.5"/></g>
+<g id="virtual ground"><circle cx="250" cy="165" r="14" fill="none" stroke="green" stroke-width="2.4"/><circle cx="250" cy="165" r="5" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="input voltage"><circle cx="121" cy="165" r="7" fill="none" stroke="white" stroke-width="2.5"/><path d="M112 115C120.7 101.7 127.3 101.7 136 115C144.7 128.3 151.3 128.3 160 115" fill="none" stroke="pink" stroke-width="3"/></g>
+<g id="output voltage"><circle cx="434" cy="200" r="4" fill="white" stroke="white" stroke-width="2"/><circle cx="477" cy="200" r="7" fill="none" stroke="white" stroke-width="2.5"/><path d="M436 275C444.7 315 451.3 315 460 275C468.7 235 475.3 235 484 275" fill="none" stroke="pink" stroke-width="3"/></g>
+<circle id="input resistor" class="tip" cx="173.5" cy="176" r="2"/>
+<circle id="feedback resistor" class="tip" cx="320" cy="66" r="2"/>
+<circle id="op-amp" class="tip" cx="350" cy="222" r="2"/>
+<circle id="inverting input" class="tip" cx="305" cy="168" r="2"/>
+<circle id="non-inverting input" class="tip" cx="250" cy="262" r="2"/>
+<circle id="signal ground" class="tip" cx="235" cy="300" r="2"/>
+<circle id="power supply" class="tip" cx="340" cy="132" r="2"/>
+<circle id="virtual ground" class="tip" cx="250" cy="152" r="2"/>
+<circle id="input voltage" class="tip" cx="124" cy="106" r="2"/>
+<circle id="output voltage" class="tip" cx="477" cy="200" r="2"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="simple distillation" data-also="distillation apparatus,simple distillation apparatus,liebig condenser">
+<g id="scene"><path d="M128 300L252 300" fill="none" stroke="grey" stroke-width="4"/><path d="M138 300L128 382M242 300L252 382" fill="none" stroke="grey" stroke-width="4"/></g>
+<g id="heat"><path d="M180 340L200 340L200 372L222 372L222 382L158 382L158 372L180 372Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M190 302C178 316 176 330 183 340L197 340C204 330 202 316 190 302Z" fill="blue" stroke="orange" stroke-width="2"/></g>
+<g id="liquid mixture"><path d="M145.4 262L234.6 262A46 46 0 0 1 145.4 262Z" fill="green" stroke="green" stroke-width="1"/></g>
+<g id="flask"><path d="M176 94L176 206A47 47 0 1 0 204 206L204 128M204 116L204 94" fill="none" stroke="white" stroke-width="2.4"/><path d="M172 80L208 80L204 98L176 98Z" fill="brown" stroke="orange" stroke-width="2"/></g>
+<g id="vapour"><path d="M168 250q-6 -7 0 -14t0 -14M190 250q-6 -7 0 -14t0 -14M212 250q-6 -7 0 -14t0 -14" fill="none" stroke="pink" stroke-width="2.4"/><path d="M190 196L190 150M185.8 157L190 150L194.2 157" fill="none" stroke="pink" stroke-width="2.4"/></g>
+<g id="condenser"><path d="M253.3 125.1L403.7 195.3L388.5 227.9L238.1 157.7Z" fill="blue" stroke="white" stroke-width="2.4"/><path d="M205.6 116.1L434.8 223.1Q442 226 442 246L442 296L431 296L431 248Q431 240 424.3 231.4L205.1 129.1Z" fill="dark" stroke="white" stroke-width="2.4"/></g>
+<g id="water in"><path d="M364.3 218.4L364.3 262M376.3 222.4L376.3 262" fill="none" stroke="white" stroke-width="2.4"/><path d="M370.3 292L370.3 236M364.9 245L370.3 236L375.7 245" fill="none" stroke="blue" stroke-width="3.4"/></g>
+<g id="water out"><path d="M270.8 133.1L270.8 104M282.8 137.1L282.8 104" fill="none" stroke="white" stroke-width="2.4"/><path d="M276.8 126L276.8 74M271.4 83L276.8 74L282.2 83" fill="none" stroke="blue" stroke-width="3.4"/></g>
+<g id="distillate"><path d="M405 356L468 356L477 378L396 378Z" fill="blue" stroke="blue" stroke-width="1"/><path d="M436.5 302C432 310 432 316 436.5 316C441 316 441 310 436.5 302Z" fill="blue" stroke="blue" stroke-width="1"/></g>
+<g id="receiver"><path d="M418 282L418 318L392 376Q391 382 397 382L476 382Q482 382 481 376L455 318L455 282M413 282L423 282M450 282L460 282" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="thermometer"><path d="M186 28Q190 22 194 28L194 112L186 112Z" fill="grey" stroke="white" stroke-width="2"/><path d="M190 48L190 116" fill="none" stroke="red" stroke-width="3"/><path d="M190 111A7 7 0 1 0 190.1 111Z" fill="red" stroke="white" stroke-width="1.6"/></g>
+<circle id="heat" class="tip" cx="190" cy="328" r="2"/>
+<circle id="liquid mixture" class="tip" cx="160" cy="274" r="2"/>
+<circle id="flask" class="tip" cx="146" cy="232" r="2"/>
+<circle id="vapour" class="tip" cx="190" cy="184" r="2"/>
+<circle id="condenser" class="tip" cx="327.3" cy="165.2" r="2"/>
+<circle id="water in" class="tip" cx="370.3" cy="280" r="2"/>
+<circle id="water out" class="tip" cx="276.8" cy="88" r="2"/>
+<circle id="distillate" class="tip" cx="455" cy="368" r="2"/>
+<circle id="receiver" class="tip" cx="461" cy="331" r="2"/>
+<circle id="thermometer" class="tip" cx="190" cy="38" r="2"/>
+</svg>

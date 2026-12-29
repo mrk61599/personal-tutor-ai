@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="turbofan jet engine cut open" data-also="turbofan,jet engines,turbofan engine,aeroplane engine,airplane engine,turbofan jet engine">
+<g id="scene"><path d="M202 71L212 71L222 122L214 127ZM202 329L212 329L222 278L214 273Z" fill="grey" stroke="white" stroke-width="1.6"/><path d="M178 180L200 180L290 176L302 186L346 186L356 180L398 184L398 216L356 220L346 214L302 214L290 224L200 220L178 220Z" fill="dark" stroke="grey" stroke-width="1.6"/></g>
+<g id="casing"><path d="M118 66Q122 46 160 42Q270 34 362 84L362 88Q290 70 230 70L150 70Q128 70 118 66Z M118 334Q122 354 160 358Q270 366 362 316L362 312Q290 330 230 330L150 330Q128 330 118 334Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M200 138Q250 100 330 112Q368 119 402 133L402 142L356 158L346 148L302 148L290 164L200 144Z M200 262Q250 300 330 288Q368 281 402 267L402 258L356 242L346 252L302 252L290 236L200 256Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="nozzle"><path d="M402 133Q430 145 454 160L454 164Q424 146 402 142Z M402 267Q430 255 454 240L454 236Q424 254 402 258Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M398 182Q440 186 474 200Q440 214 400 218Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="bypass air"><path d="M236 88L330 92L400 108M393.3 102.0L400.0 108.0L391.3 110.4M236 312L330 308L400 292M391.3 289.6L400.0 292.0L393.3 298.0M110 96L142 96M134.1 91.7L142.0 96.0L134.1 100.3M110 304L142 304M134.1 299.7L142.0 304.0L134.1 308.3" fill="none" stroke="blue" stroke-width="3.4"/></g>
+<g id="shaft"><path d="M166 194L392 194L392 206L166 206Z" fill="yellow" stroke="white" stroke-width="1.8"/></g>
+<g id="fan"><path d="M152 73L172 73L176 180L158 180ZM152 327L172 327L176 220L158 220Z" fill="green" stroke="white" stroke-width="2.4"/><path d="M178 178L178 222L158 222Q134 214 124 200Q134 186 158 178Z" fill="white" stroke="grey" stroke-width="2"/></g>
+<g id="compressor"><path d="M206 147L213 147L213 180L206 180ZM206 253L213 253L213 220L206 220Z" fill="blue" stroke="white" stroke-width="1.6"/><path d="M220 150L227 150L227 179L220 179ZM220 250L227 250L227 221L220 221Z" fill="blue" stroke="white" stroke-width="1.6"/><path d="M234 153L241 153L241 179L234 179ZM234 247L241 247L241 221L234 221Z" fill="blue" stroke="white" stroke-width="1.6"/><path d="M248 156L255 156L255 178L248 178ZM248 244L255 244L255 222L248 222Z" fill="blue" stroke="white" stroke-width="1.6"/><path d="M262 159L269 159L269 178L262 178ZM262 241L269 241L269 222L262 222Z" fill="blue" stroke="white" stroke-width="1.6"/><path d="M276 162L283 162L283 177L276 177ZM276 238L283 238L283 223L276 223Z" fill="blue" stroke="white" stroke-width="1.6"/></g>
+<g id="combustion chamber"><path d="M298 152L350 152L350 182L298 182ZM298 248L350 248L350 218L298 218Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M306 167Q318 153 342 167Q318 181 306 167Z M306 233Q318 247 342 233Q318 219 306 233Z" fill="yellow" stroke="red" stroke-width="2"/></g>
+<g id="turbine"><path d="M358 158L366 158L366 181L358 181ZM358 242L366 242L366 219L358 219Z" fill="red" stroke="white" stroke-width="1.6"/><path d="M372 153L380 153L380 182L372 182ZM372 247L380 247L380 218L372 218Z" fill="red" stroke="white" stroke-width="1.6"/><path d="M386 148L394 148L394 183L386 183ZM386 252L394 252L394 217L386 217Z" fill="red" stroke="white" stroke-width="1.6"/></g>
+<g id="hot exhaust"><path d="M414 166L488 178M480.9 172.5L488.0 178.0L479.5 181.0M414 234L488 222M479.5 219.0L488.0 222.0L480.9 227.5" fill="none" stroke="red" stroke-width="3.6"/></g>
+<circle id="casing" class="tip" cx="250" cy="56" r="2"/>
+<circle id="nozzle" class="tip" cx="418" cy="143" r="2"/>
+<circle id="bypass air" class="tip" cx="300" cy="90" r="2"/>
+<circle id="shaft" class="tip" cx="320" cy="200" r="2"/>
+<circle id="fan" class="tip" cx="164" cy="100" r="2"/>
+<circle id="compressor" class="tip" cx="223" cy="164" r="2"/>
+<circle id="combustion chamber" class="tip" cx="302" cy="156" r="2"/>
+<circle id="turbine" class="tip" cx="376" cy="164" r="2"/>
+<circle id="hot exhaust" class="tip" cx="440" cy="230" r="2"/>
+</svg>

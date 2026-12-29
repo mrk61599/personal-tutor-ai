@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="colour wheel for paints" data-also="color wheel,colour circle,color circle,primary colours,secondary colours,primary colors,secondary colors,mixing paint">
+<g id="yellow"><path d="M214 53A172 172 0 0 1 386 53L342 129.3A84 84 0 0 0 258 129.3Z" fill="yellow" stroke="white" stroke-width="2.8"/></g>
+<g id="green"><path d="M386 53A172 172 0 0 1 472 202L384 202A84 84 0 0 0 342 129.3Z" fill="green" stroke="white" stroke-width="2.8"/></g>
+<g id="blue"><path d="M472 202A172 172 0 0 1 386 351L342 274.7A84 84 0 0 0 384 202Z" fill="blue" stroke="white" stroke-width="2.8"/></g>
+<g id="purple"><path d="M386 351A172 172 0 0 1 214 351L258 274.7A84 84 0 0 0 342 274.7Z" fill="purple" stroke="white" stroke-width="2.8"/></g>
+<g id="red"><path d="M214 351A172 172 0 0 1 128 202L216 202A84 84 0 0 0 258 274.7Z" fill="red" stroke="white" stroke-width="2.8"/></g>
+<g id="orange"><path d="M128 202A172 172 0 0 1 214 53L258 129.3A84 84 0 0 0 216 202Z" fill="orange" stroke="white" stroke-width="2.8"/></g>
+<g id="secondary colours"><path d="M365.8 164L300 278L234.2 164Z" fill="none" stroke="grey" stroke-width="3"/><circle cx="365.8" cy="164" r="6" fill="green" stroke="grey" stroke-width="2"/><circle cx="300" cy="278" r="6" fill="purple" stroke="grey" stroke-width="2"/><circle cx="234.2" cy="164" r="6" fill="orange" stroke="grey" stroke-width="2"/></g>
+<g id="primary colours"><path d="M300 126L365.8 240L234.2 240Z" fill="none" stroke="white" stroke-width="4"/><circle cx="300" cy="126" r="8" fill="yellow" stroke="white" stroke-width="2.4"/><circle cx="365.8" cy="240" r="8" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="234.2" cy="240" r="8" fill="red" stroke="white" stroke-width="2.4"/></g>
+<circle id="yellow" class="tip" cx="300" cy="74" r="2"/>
+<circle id="green" class="tip" cx="410.9" cy="138" r="2"/>
+<circle id="blue" class="tip" cx="410.9" cy="266" r="2"/>
+<circle id="purple" class="tip" cx="300" cy="330" r="2"/>
+<circle id="red" class="tip" cx="189.1" cy="266" r="2"/>
+<circle id="orange" class="tip" cx="189.1" cy="138" r="2"/>
+<circle id="secondary colours" class="tip" cx="234.2" cy="164" r="2"/>
+<circle id="primary colours" class="tip" cx="365.8" cy="240" r="2"/>
+</svg>

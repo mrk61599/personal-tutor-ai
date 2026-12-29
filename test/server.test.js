@@ -28,7 +28,7 @@ after(() => [llm, app, ollama, broken].forEach(s => { s.close(); s.closeAllConne
 
 test('a turn streams clean steps', async () => {
   reply = '{"say":"Hello","board":{"type":"text","text":"hi"}}\njunk\n{"say":"Why?","ask":true}';
-  const res = await post('/api/turn', { topic: 't', images: ['QUJD'], history: [{ role: 'student', text: 'wait', interrupted: true }] });
+  const res = await post('/api/turn', { topic: 't', mode: 'homework', images: ['QUJD'], history: [{ role: 'student', text: 'wait', interrupted: true }] });
   const steps = (await res.text()).trim().split('\n').map(l => JSON.parse(l));
   assert.deepEqual(steps, [{ say: 'Hello', board: { type: 'text', text: 'hi' } }, { say: 'Why?', ask: true }]);
   assert.equal(seen.auth, 'Bearer k');

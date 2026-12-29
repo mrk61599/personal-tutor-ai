@@ -1,9 +1,13 @@
 // Works out when each part of a drawing should appear, from marks such as {2} inside the spoken text.
 const MARK = /\{(\d{1,2})\}/g;
-export const unmark = say => say.replace(MARK, ' ').replace(/\s+([.,!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
+export const unmark = say => say.replace(MARK, ' ').replace(/\s+([.,!?;:。，、！？；：।؟،؛])/g, '$1').replace(/\s+/g, ' ').replace(/(?<=[\u3040-\u30ff\u4e00-\u9fff]) (?=[\u3040-\u30ff\u4e00-\u9fff])/g, '').trim();
 
-// Sentences end at . ! or ? before a space, not inside 3.14 and not after a title such as Dr.
-const END = /(?<=[.!?…]["'”’)]*)(?<!\b(?:Dr|Mr|Mrs|Ms|Prof|St|vs|Fig|approx|e\.g|i\.e)\.)\s+|(?<=[。！？।])\s*/u;
+// Sentences end at . ! or ? before a space, not inside 3.14, not after a short form such as Dr. or J., and not before a small letter.
+const SHORT = 'Dr|Mr|Mrs|Ms|Prof|St|vs|Fig|No|Nos|approx|e\\.g|i\\.e|a\\.m|p\\.m|ca|cf|Jr|M|MM|Mme|Mlle|Sr|Sra|Srta|Dra|EE|z\\. ?B|d\\. ?h|bzw|Nr|usw|डॉ|श्री|प्रो|पं|ص|Pág|pág|p|S|د|أ|\\p{Lu}';
+const MONTH = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember';
+// "19. Jahrhundert" and "Der 2. Fall" are counted things, not ends.
+const COUNTED = 'Jahrhundert|Jh|Fall|Schritt|Teil|Kapitel|Klasse|Stock|Weltkrieg|Gesetz|Platz|Mal';
+const END = new RegExp(`(?<=[.!?…؟॥।]["'”’»)」』）]*)(?<!(?<![\\p{L}\\p{M}])(?:${SHORT})\\.)(?<!\\d\\.(?=\\s+(?:${MONTH}|${COUNTED})))\\s+(?!\\p{Ll})|(?<=[।॥])(?=\\p{L})|(?<=[。！？][”’」』）]*)(?![”’」』）。！？])\\s*`, 'u');
 export const sentences = text => text.split(END).map(s => s.trim()).filter(Boolean);
 
 // Quiet stretches in the audio, as [start, end] in seconds. They fall between sentences and clauses.

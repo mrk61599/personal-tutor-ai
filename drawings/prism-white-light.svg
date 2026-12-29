@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="prism splitting white light" data-also="glass prism,light through a prism,prism and light,dispersion of light,dispersion of white light,white light spectrum,newton prism,prism splitting light into colours,prism splitting white light into colours,prism splitting light into colors,prism splitting white light into colors,prism separating white light,optical prism,triangular glass prism">
+<g id="glass prism"><path d="M254 90L349 254.5L159 254.5Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="white light"><path d="M112 210.5L206.5 172.3" fill="none" stroke="white" stroke-width="7"/><path d="M161.7 197.6L170.6 186.8L156.7 185.2" fill="none" stroke="white" stroke-width="3.5"/></g>
+<g id="red light"><path d="M206.5 172.3L297.6 165.5L486 190.1L486 202.9L298.6 167.3Z" fill="red" stroke="red" stroke-width="1.2"/></g>
+<g id="orange light"><path d="M206.5 172.3L298.6 167.3L486 202.9L486 216.1L299.6 169Z" fill="orange" stroke="orange" stroke-width="1.2"/></g>
+<g id="yellow light"><path d="M206.5 172.3L299.6 169L486 216.1L486 230.1L300.5 170.6Z" fill="yellow" stroke="yellow" stroke-width="1.2"/></g>
+<g id="green light"><path d="M206.5 172.3L300.5 170.6L486 230.1L486 245.3L301.4 172.1Z" fill="green" stroke="green" stroke-width="1.2"/></g>
+<g id="blue light"><path d="M206.5 172.3L301.4 172.1L486 245.3L486 262.3L302.3 173.6Z" fill="blue" stroke="blue" stroke-width="1.2"/></g>
+<g id="violet light"><path d="M206.5 172.3L302.3 173.6L486 262.3L486 282.2L303.1 175Z" fill="purple" stroke="purple" stroke-width="1.2"/></g>
+<g id="screen"><path d="M486 164.1H495V308.2H486Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<circle id="glass prism" class="tip" cx="254" cy="120" r="2"/>
+<circle id="white light" class="tip" cx="140.3" cy="199" r="2"/>
+<circle id="red light" class="tip" cx="476.6" cy="195" r="2"/>
+<circle id="orange light" class="tip" cx="476.7" cy="207.4" r="2"/>
+<circle id="yellow light" class="tip" cx="476.7" cy="220.5" r="2"/>
+<circle id="green light" class="tip" cx="476.7" cy="234.4" r="2"/>
+<circle id="blue light" class="tip" cx="476.8" cy="249.8" r="2"/>
+<circle id="violet light" class="tip" cx="476.8" cy="267.4" r="2"/>
+<circle id="screen" class="tip" cx="490" cy="172.1" r="2"/>
+</svg>

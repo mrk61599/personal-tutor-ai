@@ -97,7 +97,7 @@ async function makeScene({ step, board }, clip, last, width) {
   if (!data) return scene;
   const { block, old } = await follow(data, last);
   const box = document.createElement('div');
-  box.className = 'board still measure'; box.style.width = `${width}px`;
+  box.className = 'board still measure'; box.dir = document.querySelector('#board')?.dir ?? 'ltr'; box.style.width = `${width}px`;
   box.append(block); document.body.append(box);
   try {
     animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet), clip.duration);

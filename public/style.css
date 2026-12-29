@@ -112,6 +112,9 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
 .board .punnett td { border: 2px solid var(--chalk); text-align: center; padding: 12px 24px; }
 .punnett .dom { color: var(--blue); } .punnett .rec { color: var(--pink); }
 .result { color: var(--yellow); font-weight: 700; }
+.drawing .halo { paint-order: stroke; stroke: var(--board); stroke-width: 5px; stroke-linejoin: round; }
+.board .code { direction: ltr; text-align: left; font: 17px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; margin: 0; padding: 12px 16px; border-left: 3px solid var(--blue); tab-size: 4; }
+.board svg { direction: ltr; }
 .timeline { list-style: none; border-left: 3px solid var(--blue); margin-left: 6px; }
 .timeline li { padding: 4px 0 10px 20px; position: relative; }
 .timeline li::before { content: ""; position: absolute; left: -8px; top: 15px; width: 13px; height: 13px; border-radius: 50%; background: var(--blue); }

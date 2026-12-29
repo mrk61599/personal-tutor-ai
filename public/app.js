@@ -1,5 +1,5 @@
 import { findPicture } from './pictures.js';
-import { animate, chalkAt, follow, parts, render, rich } from './board.js';
+import { animate, chalkAt, follow, parts, render, rich, inLanguage } from './board.js';
 import { captions, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
 import { readFile, readLink } from './sources.js';
@@ -12,6 +12,7 @@ const $ = s => document.querySelector(s);
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 
+let warned = false;     // the notice about the smaller model is shown once
 let lesson = null;      // the lesson on screen
 let turn = 0;           // goes up whenever playback must stop, so older work knows to give up
 let request = null;     // the model call in progress
@@ -259,6 +260,7 @@ async function tutorTurn() {
     try {
       const res = await post('/api/turn', { ...payload(l), history: payload({ ...l, history: told }).history, titled }, signal);
       for await (const s of readSteps(res)) {
+        if (s.notice) { if (!warned) notice(s.notice); warned = true; continue; }
         if (s.error) throw new Error(s.error);
         if (s.board?.type === 'title') {
           if (!titled && !all.length) { l.title = s.board.text; if (my === turn) $('#lesson-title').textContent = l.title; }
@@ -385,6 +387,7 @@ async function openLesson(l, { start = false } = {}) {
   const my = turn;
   lesson = l;
   $('#lesson-title').textContent = nameOf(l);
+  inLanguage(l.language); $('#board').dir = $('#caption').dir = l.language === 'Arabic' ? 'rtl' : 'ltr';
   $('#recap').hidden = true; $('#recap').replaceChildren();
   $('#answer').value = ''; $('#caption').textContent = '';
   for (const e of [$('#answer'), $('#mic'), $('#reply .go')]) e.disabled = !!l.sample;

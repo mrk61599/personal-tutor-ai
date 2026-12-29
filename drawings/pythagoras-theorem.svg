@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="pythagoras theorem" data-also="pythagorean theorem,theorem of pythagoras,pythagoras rule,3-4-5 triangle,right-angled triangle squares,pythagoras">
+<g id="9 unit squares"><path d="M236 246L140 246L140 150L236 150Z" fill="blue" stroke="white" stroke-width="2.4"/><path d="M204 246L204 150M236 214L140 214M172 246L172 150M236 182L140 182" fill="none" stroke="white" stroke-width="1.2"/></g>
+<g id="16 unit squares"><path d="M236 246L364 246L364 374L236 374Z" fill="green" stroke="white" stroke-width="2.4"/><path d="M268 246L268 374M236 278L364 278M300 246L300 374M236 310L364 310M332 246L332 374M236 342L364 342" fill="none" stroke="white" stroke-width="1.2"/></g>
+<g id="25 unit squares"><path d="M364 246L236 150L332 22L460 118Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M338.4 226.8L434.4 98.8M383.2 220.4L255.2 124.4M312.8 207.6L408.8 79.6M402.4 194.8L274.4 98.8M287.2 188.4L383.2 60.4M421.6 169.2L293.6 73.2M261.6 169.2L357.6 41.2M440.8 143.6L312.8 47.6" fill="none" stroke="white" stroke-width="1.2"/></g>
+<g id="right angle"><path d="M252 246L252 230L236 230" fill="none" stroke="pink" stroke-width="3"/></g>
+<g id="short leg"><path d="M236 246L236 150" fill="none" stroke="blue" stroke-width="6"/></g>
+<g id="long leg"><path d="M236 246L364 246" fill="none" stroke="green" stroke-width="6"/></g>
+<g id="hypotenuse"><path d="M364 246L236 150" fill="none" stroke="orange" stroke-width="6"/></g>
+<circle id="9 unit squares" class="tip" cx="156" cy="162.8" r="2"/>
+<circle id="16 unit squares" class="tip" cx="348" cy="326" r="2"/>
+<circle id="25 unit squares" class="tip" cx="412" cy="134" r="2"/>
+<circle id="right angle" class="tip" cx="244" cy="230" r="2"/>
+<circle id="short leg" class="tip" cx="236" cy="201.2" r="2"/>
+<circle id="long leg" class="tip" cx="325.6" cy="246" r="2"/>
+<circle id="hypotenuse" class="tip" cx="338.4" cy="226.8" r="2"/>
+</svg>

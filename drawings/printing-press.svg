@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="wooden printing press with a screw" data-also="gutenberg press,gutenberg printing press,screw press for printing,movable type press">
+<g id="scene"><path d="M110 376H490" fill="none" stroke="grey" stroke-width="2.2"/></g>
+<g id="frame"><path d="M354 240L466 240L466 262L354 262Z" fill="brown" stroke="white" stroke-width="2.2"/><path d="M354 150h112v12h-112Z" fill="brown" stroke="white" stroke-width="2.2"/><path d="M330 48h24v270h-24ZM466 48h24v270h-24Z" fill="brown" stroke="white" stroke-width="2.2"/><path d="M324 34h166v14h-166ZM354 62h112v30h-112Z" fill="brown" stroke="white" stroke-width="2.2"/><path d="M322 318H362V376H322ZM458 318H498V376H458Z" fill="brown" stroke="white" stroke-width="2.2"/></g>
+<g id="screw"><path d="M401 92h18v38h-18Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M401 100L419 96M401 106L419 102M401 112L419 108M401 118L419 114M401 124L419 120M401 130L419 126" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="platen"><path d="M410 144V182" fill="none" stroke="grey" stroke-width="10"/><path d="M384 182L448 182L452 190L368 190Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M368 190h84v16h-84Z" fill="orange" stroke="white" stroke-width="2.2"/></g>
+<g id="rails"><path d="M410.4 219L202.4 284L194.4 284L402.4 219ZM462.4 219L254.4 284L246.4 284L454.4 219Z" fill="yellow" stroke="white" stroke-width="1.8"/><path d="M194.4 284h8v90h-8ZM246.4 284h8v90h-8Z" fill="yellow" stroke="white" stroke-width="1.8"/></g>
+<g id="type bed"><path d="M309.2 239L389.2 239L290 270L210 270Z" fill="brown" stroke="white" stroke-width="2.2"/><path d="M210 270L290 270L290 280L210 280Z" fill="brown" stroke="white" stroke-width="2.2"/><path d="M389.2 239L389.2 249L290 280L290 270Z" fill="brown" stroke="white" stroke-width="2.2"/></g>
+<g id="metal type"><path d="M311.6 239L367.6 239L287.6 264L231.6 264Z" fill="grey" stroke="white" stroke-width="1.8"/><path d="M305.4 242H354.4M295.8 245H344.8M286.2 248H335.2M276.6 251H325.6M267.0 254H316.0M257.4 257H306.4M247.8 260H296.8" fill="none" stroke="dark" stroke-width="1.6"/></g>
+<g id="paper holder"><path d="M210 270L290 270L200 184L120 184Z" fill="none" stroke="yellow" stroke-width="3.4"/></g>
+<g id="paper"><path d="M216 262L268 262L196 193L144 193Z" fill="white" stroke="grey" stroke-width="1.6"/></g>
+<g id="bar"><path d="M418 133L296 150" fill="none" stroke="grey" stroke-width="5"/><path d="M322 146L280 152" fill="none" stroke="orange" stroke-width="10"/><path d="M398 126h24v14h-24Z" fill="grey" stroke="white" stroke-width="1.8"/></g>
+<g id="ink balls"><path d="M376 336h92v8h-92ZM384 344h7v32h-7ZM453 344h7v32h-7Z" fill="brown" stroke="white" stroke-width="1.8"/><path d="M397 318V294h6V318Z" fill="yellow" stroke="white" stroke-width="1.6"/><path d="M385 336Q384 316 400 316Q416 316 415 336Z" fill="dark" stroke="white" stroke-width="2"/><path d="M439 318V294h6V318Z" fill="yellow" stroke="white" stroke-width="1.6"/><path d="M427 336Q426 316 442 316Q458 316 457 336Z" fill="dark" stroke="white" stroke-width="2"/></g>
+<circle id="frame" class="tip" cx="478" cy="110" r="2"/>
+<circle id="screw" class="tip" cx="410" cy="108" r="2"/>
+<circle id="bar" class="tip" cx="300" cy="149" r="2"/>
+<circle id="platen" class="tip" cx="440" cy="198" r="2"/>
+<circle id="type bed" class="tip" cx="250" cy="275" r="2"/>
+<circle id="metal type" class="tip" cx="300" cy="248" r="2"/>
+<circle id="paper holder" class="tip" cx="160" cy="221" r="2"/>
+<circle id="paper" class="tip" cx="200" cy="225" r="2"/>
+<circle id="rails" class="tip" cx="424" cy="229" r="2"/>
+<circle id="ink balls" class="tip" cx="444" cy="326" r="2"/>
+</svg>

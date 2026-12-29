@@ -44,17 +44,24 @@ async function readJson(req) {
 
 // Weaker models sometimes pick a ready picture of something else, or boxes with words in them. Better nothing than the wrong thing.
 const COMMON = new Set('the and for how why what who when where are was has have its this that these those with from into onto out over you your our they their can cut open part inside structure anatomy work working simple human cross section seen side view front top big small main left right upper lower inner outer middle body life'.split(' '));
-const stems = s => new Set((s.toLowerCase().match(/[a-z]{3,}/g) ?? []).map(w => w.replace(/(?<!s)s$/, '')).filter(w => !COMMON.has(w)));
+const word = w => (w.length > 3 ? w.replace(/(?<=ch|sh|ss|x)es$/, '').replace(/(?<!s)s$/, '') : w);
+const stems = s => new Set((s.toLowerCase().match(/[a-z]{3,}/g) ?? []).map(word).filter(w => !COMMON.has(w)));
+const RESULTS = new Set(['calc', 'count', 'projectile', 'incline', 'triangle', 'punnett', 'clock', 'beam']);
+const unmarked = s => s.replace(/\s?\{\d+\}(?=\s?[.,;:!?])|\{\d+\}\s?/g, '');
 export function fits(step, lesson) {
   const b = step?.board;
   // Only English words can be compared with the names of the drawings.
   if (b?.type === 'drawing' && (lesson.language ?? 'English') === 'English' && (b.ready || drawings.items.has(b.key))) {
-    const topic = stems(`${lesson.topic} ${lesson.title ?? ''}`), about = new Set([...topic, ...stems(step.say)]), key = stems(b.ready ? b.ready.replace('circuit', 'circuit battery voltage resistor current electric') : [b.key, ...drawings.items.get(b.key).also].join(' '));
-    // The thing itself is spoken of, or at least two words of its parts are, one of them in the subject of the lesson.
-    const named = [...stems(b.parts.map(p => p.name).join(' '))].filter(w => about.has(w));
-    if (![...key].some(w => about.has(w)) && !(named.length > 1 && named.some(w => topic.has(w)))) delete step.board;
+    const item = b.ready ? null : drawings.items.get(b.key), about = new Set([...stems(`${lesson.topic} ${lesson.title ?? ''}`), ...stems(step.say)]);
+    const spoken = n => { const w = [...stems(n)]; return w.length > 0 && w.every(x => about.has(x)); };
+    // The thing itself is spoken of by a whole name ("seasons" is not "earth layers"), or one of its parts is.
+    const names = b.ready ? [] : [b.key.replace(/-/g, ' '), ...item.also], parts = [...new Set([...b.parts.map(p => p.was ?? p.name), ...(item ? partNames(item) : [])].filter(Boolean))];
+    const itself = b.ready ? [...stems(b.ready.replace('circuit', 'circuit battery voltage resistor current electric'))].some(w => about.has(w)) : names.some(spoken);
+    // A word that many pictures share ("base", "wall") does not say which picture is meant: then it takes two.
+    const said = parts.filter(spoken), rare = said.some(n => drawings.sharing(n) <= 2);
+    if (!itself && !rare && said.length < 2) { delete step.board; step.say = unmarked(step.say); }
   }
-  if (b?.type === 'calc' && lesson.mode === 'homework') b.hide = true; // the student works it out
+  if (RESULTS.has(b?.type) && (lesson.mode === 'homework' || (lesson.mode === 'exam' && step.ask))) { b.hide = true; delete b.note; } // the student works it out, and a note would tell the answer
   if (b?.type === 'sketch' && lesson.mode === 'topic' && b.shapes.every(x => x.kind === 'rect' || x.kind === 'label' || x.text)) {
     const names = b.shapes.map(x => x.text).filter(Boolean).slice(0, 5);
     if (names.length) step.board = { type: 'icons', items: names.map(t => ({ icon: t, n: 1, label: t, strokes: [] })), arrows: b.shapes.some(x => x.kind === 'arrow') }; else delete step.board;
@@ -70,7 +77,7 @@ export function dress(raw, set = drawings) {
   const list = Array.isArray(b.parts) ? b.parts : [], wanted = list.map(p => text(p?.name ?? p)).filter(Boolean), said = Object.fromEntries(list.filter(p => text(p?.name) && text(p.label)).map(p => [p.name, p.label.slice(0, 40)])), photo = b.type === 'photo';
   const art = set.match(text(photo ? b.search : b.ready || b.subject), b.ready ? [] : wanted, photo);
   if (!art) return raw;
-  const extra = { subject: art.title, key: art.key, ...((b.note || b.caption) && { note: b.note || b.caption }) };
+  const note = b.note || b.caption || art.note, extra = { subject: art.title, key: art.key, ...(note && { note }) };
   if (wanted.length) return { ...raw, board: toBoard(art, wanted, extra, said) };
   // No parts were named: take the ones the sentence speaks of, each at its own word.
   let say = text(raw.say).replace(/\{\d+\}\s*/g, '');
@@ -84,6 +91,22 @@ export function prepare(raw, lesson) {
   const step = fits(cleanStep(dress(raw)), lesson);
   return raw?.board?.type === 'photo' && !step?.board ? cleanStep(raw) : step; // the drawing did not belong here: look for the photo after all
 }
+
+// A new drawing takes the model a while, so each part of a lesson gets one. After that, a picture is looked for instead.
+export function oneNew(web) {
+  let first = null;
+  return step => {
+    const b = step?.board;
+    if (b?.type !== 'drawing' || b.key || b.ready || b.parts.some(p => p.strokes.length)) return step;
+    first ??= b.subject;
+    if (b.subject === first) return step;
+    if (web) step.board = { type: 'photo', search: b.subject.replace(/\s*[,(].*$/, '').slice(0, 90), kind: 'diagram', caption: b.note ?? '' }; else delete step.board;
+    return step.say || step.board || step.done ? step : null;
+  };
+}
+
+// Small models sometimes stop after a sentence. A part of a lesson has at least three steps, or two and a question.
+export const cutShort = (steps, mode) => steps.length > 0 && !steps.at(-1).done && steps.length < (mode !== 'topic' && steps.some(s => s.ask || s.say?.trim().endsWith('?')) ? 2 : 3);
 
 // New drawings wait here until a model has looked at them. Only good ones are kept for next time.
 const drafts = new Map();
@@ -122,17 +145,24 @@ const routes = {
   // Streams one lesson step per line as the model produces them.
   async '/api/turn'(b, res, cfg, signal) {
     const l = readLesson(b, cfg);
-    const parser = new ObjectStream();
-    let sent = 0;
+    let parser;
+    const limit = oneNew(l.web), about = `${l.topic} ${str(b.title, 120)} ${l.notes} ${l.history.filter(h => h.role === 'student').at(-1)?.text ?? ''}`, set = drawings.list();
+    const prompt = small => turnPrompt({ ...l, drawings: set, about, small });
     const send = o => { if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }); res.write(JSON.stringify(o) + '\n'); };
+    const steps = [];
     try {
-      for await (const t of chat(cfg, turnPrompt({ ...l, drawings: cfg.provider === 'ollama' ? drawings.list().map(d => d.split(':')[0]) : drawings.list() }), { images: l.images, signal, schema: turnSchema, ...(l.history.length && !cfg.hedgeMs && { hedgeMs: 3500 }) })) { // later parts are written ahead of time, so the better model may take longer
-        for (const raw of parser.push(t)) {
-          const step = prepare(raw, l);
-          if (step) { send(step); sent++; }
+      for (let go = 0; go < 2 && (!go || cutShort(steps, l.mode)); go++) {
+        parser = new ObjectStream();
+        // Stopped too early: the tutor is asked to finish what it began.
+        if (go) l.history = [...l.history, { role: 'tutor', steps: [...steps] }, { role: 'student', text: `Please go on from there${l.mode === 'topic' ? '.' : ', and end with one question for me.'}` }];
+        for await (const t of chat(cfg, prompt(cfg.provider === 'ollama'), { images: l.images, localMessages: () => prompt(true), onLocal: () => send({ notice: 'The free limit for today is used up. A smaller model on this computer is teaching now, so the lesson is simpler.' }), signal, schema: turnSchema, ...(l.history.length && !cfg.hedgeMs && { hedgeMs: 3500 }) })) { // later parts are written ahead of time, so the better model may take longer
+          for (const raw of parser.push(t)) {
+            const step = limit(prepare(raw, l));
+            if (step) { send(step); steps.push(step); }
+          }
         }
       }
-      if (!sent) throw new LLMError('The model did not answer in the lesson format. Try again, or use a larger model.');
+      if (!steps.length) throw new LLMError('The model did not answer in the lesson format. Try again, or use a larger model.');
     } catch (e) {
       if (signal.aborted || !res.headersSent) throw e;
       send({ error: e instanceof LLMError ? e.message : 'The lesson stream broke off.' });

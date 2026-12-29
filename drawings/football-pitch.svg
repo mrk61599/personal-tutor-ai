@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-view="outside" data-title="football pitch" data-also="soccer pitch,soccer field,association football pitch,football ground markings,soccer field markings">
+<g id="scene"><path d="M106 68.1H494V331.9H106Z" fill="green" stroke="green" stroke-width="2"/></g>
+<g id="touchline"><path d="M118 82.1H482M118 317.9H482" fill="none" stroke="white" stroke-width="2.8"/></g>
+<g id="goal line"><path d="M118 82.1V317.9M482 82.1V317.9" fill="none" stroke="white" stroke-width="2.8"/></g>
+<g id="halfway line"><path d="M300 82.1V317.9" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="centre circle"><circle cx="300" cy="200" r="31.7" fill="none" stroke="white" stroke-width="2.4"/><circle cx="300" cy="200" r="2.2" fill="white" stroke="white" stroke-width="1"/></g>
+<g id="penalty area"><path d="M118 130.1H175.2V269.9H118" fill="none" stroke="white" stroke-width="2.4"/><path d="M482 130.1H424.8V269.9H482" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="goal area"><path d="M118 168.2H137.1V231.8H118" fill="none" stroke="white" stroke-width="2.4"/><path d="M482 168.2H462.9V231.8H482" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="penalty arc"><path d="M175.2 174.7A31.7 31.7 0 0 1 175.2 225.3" fill="none" stroke="white" stroke-width="2.4"/><path d="M424.8 174.7A31.7 31.7 0 0 0 424.8 225.3" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="penalty spot"><circle cx="156.1" cy="200" r="2.2" fill="white" stroke="white" stroke-width="1"/><circle cx="443.9" cy="200" r="2.2" fill="white" stroke="white" stroke-width="1"/></g>
+<g id="corner arc"><path d="M121.5 82.1A3.5 3.5 0 0 1 118 85.6" fill="none" stroke="white" stroke-width="2.4"/><path d="M478.5 82.1A3.5 3.5 0 0 0 482 85.6" fill="none" stroke="white" stroke-width="2.4"/><path d="M121.5 317.9A3.5 3.5 0 0 0 118 314.4" fill="none" stroke="white" stroke-width="2.4"/><path d="M478.5 317.9A3.5 3.5 0 0 1 482 314.4" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="goal"><path d="M118 187.3H109.7V212.7H118Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M482 187.3H490.3V212.7H482Z" fill="grey" stroke="white" stroke-width="2.2"/></g>
+<circle id="touchline" class="tip" cx="222" cy="82.1" r="2"/>
+<circle id="goal line" class="tip" cx="118" cy="283.2" r="2"/>
+<circle id="halfway line" class="tip" cx="300" cy="116.8" r="2"/>
+<circle id="centre circle" class="tip" cx="322.4" cy="222.4" r="2"/>
+<circle id="penalty area" class="tip" cx="424.8" cy="137.6" r="2"/>
+<circle id="goal area" class="tip" cx="462.9" cy="224.3" r="2"/>
+<circle id="penalty arc" class="tip" cx="179.3" cy="221.6" r="2"/>
+<circle id="penalty spot" class="tip" cx="443.9" cy="200" r="2"/>
+<circle id="corner arc" class="tip" cx="479.6" cy="315.4" r="2"/>
+<circle id="goal" class="tip" cx="113.8" cy="200" r="2"/>
+</svg>

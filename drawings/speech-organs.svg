@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="mouth and throat cut open, showing the organs of speech" data-also="organs of speech,speech organs,vocal tract,articulators,places of articulation,place of articulation,organs of articulation,mouth and throat">
+<g id="scene"><path d="M206 22C200 56 176 86 152 104C140 114 146 128 162 130C164 138 160 146 158 152L176 172L176 184L160 200C164 208 164 212 160 220C156 234 160 244 168 252C176 268 226 272 278 280C286 288 280 300 280 312C282 324 290 332 290 346L290 385L462 385L462 22Z" fill="brown" stroke="white" stroke-width="2.4"/><path d="M404 60h38q5 24 0 48h-38q5 -24 0 -48ZM404 116h38q5 24 0 48h-38q5 -24 0 -48ZM404 172h38q5 24 0 48h-38q5 -24 0 -48ZM404 228h38q5 24 0 48h-38q5 -24 0 -48ZM404 284h38q5 24 0 48h-38q5 -24 0 -48ZM404 340h38q5 20 0 44h-38q5 -22 0 -44Z" fill="grey" stroke="white" stroke-width="1.8"/><path d="M168 173L186 150L214 152Q240 144 300 144L346 170L340 260L300 250L206 212L190 184L168 181Z" fill="dark" stroke="none"/><path d="M187 206C179 216 176 236 186 247C196 255 209 245 210 231C210 220 208 212 203 206Z" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<g id="nasal cavity"><path d="M164 130C172 112 196 92 212 62C230 42 300 38 330 50L330 128L206 128L182 131Z" fill="dark" stroke="none"/><path d="M164 130C172 112 196 92 212 62C230 42 300 38 330 50M182 131L206 128L300 128" fill="none" stroke="white" stroke-width="2.4"/><path d="M226 66Q262 58 300 68Q308 74 298 78M220 86Q262 80 308 90Q316 97 304 101M216 107Q262 102 308 111Q316 117 304 120" fill="none" stroke="pink" stroke-width="4"/></g>
+<g id="throat"><path d="M330 50C364 60 382 84 382 118L384 385L368 385L368 290L352 280L346 385L314 385L314 268L334 250L342 190L344 150L326 128Z" fill="dark" stroke="none"/><path d="M330 50C364 60 382 84 382 118L384 385M368 385L368 296C368 282 354 274 350 286C348 300 346 306 346 385M314 385L314 268" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="hard palate"><path d="M206 128L300 128L300 142C262 140 232 142 212 150L200 146Z" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<g id="gum ridge"><path d="M182 140C190 132 204 130 216 136C220 144 214 150 208 155C202 159 192 158 184 156Z" fill="pink" stroke="white" stroke-width="2.4"/></g>
+<g id="soft palate"><path d="M300 128C330 128 350 144 356 174C358 190 348 194 343 184C336 164 322 146 300 142Z" fill="red" stroke="white" stroke-width="2.4"/></g>
+<g id="teeth"><path d="M182 148C186 144 194 145 198 150C200 160 194 172 186 178C180 170 180 158 182 148Z" fill="white" stroke="grey" stroke-width="1.6"/><path d="M190 184C197 190 202 202 203 214C198 220 190 219 187 214C185 202 186 192 190 184Z" fill="white" stroke="grey" stroke-width="1.6"/></g>
+<g id="lips"><path d="M160 146C152 150 148 158 150 166C154 174 168 175 177 172C180 164 179 154 176 146C170 143 165 143 160 146Z" fill="pink" stroke="white" stroke-width="2.4"/><path d="M181 183C170 179 156 181 154 190C153 199 160 206 168 208C175 209 180 209 183 208C185 198 184 190 181 183Z" fill="pink" stroke="white" stroke-width="2.4"/></g>
+<g id="tongue"><path d="M202 194C210 178 236 160 268 160C304 160 330 182 334 212C338 234 328 250 318 258L296 268C262 262 226 252 208 240C207 228 209 218 211 211C205 207 201 202 202 194Z" fill="red" stroke="white" stroke-width="2.4"/><path d="M302 250C292 222 268 200 236 190M284 254C274 234 256 220 238 214M314 238C308 214 294 192 268 180" fill="none" stroke="pink" stroke-width="2"/></g>
+<g id="epiglottis"><path d="M314 268C318 252 330 240 346 222C354 224 352 238 344 248C336 260 328 268 318 280Z" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<g id="vocal cords"><path d="M314 304C324 303 336 303 347 304L347 309L314 309Z" fill="pink" stroke="white" stroke-width="1.6"/><path d="M314 318L347 318L347 327C336 326 324 326 314 330Z" fill="white" stroke="yellow" stroke-width="2.4"/></g>
+<circle id="nasal cavity" class="tip" cx="256" cy="94" r="2"/>
+<circle id="throat" class="tip" cx="370" cy="232" r="2"/>
+<circle id="hard palate" class="tip" cx="256" cy="134" r="2"/>
+<circle id="gum ridge" class="tip" cx="208" cy="147" r="2"/>
+<circle id="soft palate" class="tip" cx="340" cy="152" r="2"/>
+<circle id="teeth" class="tip" cx="188" cy="164" r="2"/>
+<circle id="lips" class="tip" cx="164" cy="162" r="2"/>
+<circle id="tongue" class="tip" cx="270" cy="190" r="2"/>
+<circle id="epiglottis" class="tip" cx="338" cy="244" r="2"/>
+<circle id="vocal cords" class="tip" cx="338" cy="322" r="2"/>
+</svg>

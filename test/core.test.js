@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanLesson, cleanRecap, cleanStep, firstObject, ObjectStream } from '../public/parse.js';
+import { cleanLesson, cleanRecap, cleanStep, firstObject, mathLine, ObjectStream, plainMath, spoken } from '../public/parse.js';
 import { compile, evaluate, pretty } from '../public/expr.js';
 import { htmlToText, isPrivate, pickRelevant } from '../lib/source.js';
 
@@ -151,7 +151,8 @@ test('numbers become pictures', () => {
   assert.deepEqual(seen({ type: 'text', text: 'One slice is 1/10' }), ['1/10']);
   assert.deepEqual(seen({ type: 'math', lines: ['\\frac{1}{2} + \\frac{1}{4}'] }), ['1/2', '1/4']);
   assert.equal(seen({ type: 'text', text: 'On 12/10/2020, at 60 km/h, x1/2' }), undefined);
-  assert.equal(cleanStep({ say: 'x', board: { type: 'count', a: 10, op: '/', b: 3 } }).board, undefined);
+  assert.equal(cleanStep({ say: 'x', board: { type: 'count', a: 10, op: '/', b: 3 } }).board.type, 'count'); // one is left over
+  assert.equal(cleanStep({ say: 'x', board: { type: 'count', a: 3, op: '-', b: 10 } }).board.type, 'calc');
   assert.equal(cleanStep({ board: { type: 'count', a: 12, op: '÷', b: 3 } }).board.op, '/');
   assert.deepEqual(cleanStep({ board: { type: 'balance', left: ['x', 3], right: ['7'] } }).board.left, ['x', '3']);
   assert.equal(cleanStep({ board: { type: 'fraction', items: [{ n: 1, d: 10 }], note: '\\frac{1}{10}' } }).board.note, '$\\frac{1}{10}$');
@@ -303,4 +304,84 @@ test('a line that the voice says twice is heard once', async () => {
   assert.equal(hear(two, sound(4.2, -0.5, 2.4, -0.3)), 7.4);
   assert.equal(hear(two, sound(2.4, -0.6, 4.6, -0.3)), 7.9);
   assert.ok(hear(two, sound(4.2, -0.5, 2.4, -0.7, 4.2, -0.5, 2.4)) < 8);
+});
+
+test('sums are read the way people write them', async () => {
+  const { compile, curve, evaluate, pretty } = await import('../public/expr.js');
+  for (const [sum, want] of [['3 1/2 + 1', '4.5'], ['tan(90°)', 'undefined'], ['sin(pi)', '0'], ['15% * 80', '12'], ['5% of 200', '10'], ['$2000*1.05', '2100'], ['1,00,000*2', '200000'], ['10 000*2', '20000'], ['5 x 3', '15'], ['[2+3]*4', '20'], ['½+¼', '0.75'], ['3⁴', '81'], ['\\frac{1}{2}+1', '1.5'], ['3\\times4', '12'], ['max(1,200)', '200'], ['8/2(2+2)', '16']]) assert.equal(pretty(evaluate(sum)), want, sum);
+  assert.equal(compile('sin 2x')(1), Math.sin(2));
+  assert.equal(compile('x^(1/3)')(-8), -2);
+  assert.equal(compile('2|x|')(-3), 6);
+  assert.equal(curve('2x+3y=6').fn(0), 2);
+  assert.equal(curve('x = 3').at, 3);
+  assert.throws(() => curve('x^2 + y^2 = 1'));
+});
+
+test('new boards keep only what can be drawn', () => {
+  const board = b => cleanStep({ say: 'a', board: b })?.board;
+  assert.equal(board({ type: 'calc', expr: '4+2' }).expr, '4+2');
+  assert.equal(board({ type: 'calc', expr: '3' }), undefined);
+  assert.equal(board({ type: 'calc', expr: 'a+b' }).type, 'math');
+  assert.equal(board({ type: 'code', text: 'for i in x:\n    y = i**2' }).text, 'for i in x:\n    y = i**2');
+  assert.equal(board({ type: 'text', text: '```js\nlet a\n```' }).type, 'code');
+  assert.equal(board({ type: 'circuit', source: '9 V', parts: [{ kind: 'bomb' }] }), undefined);
+  assert.equal(board({ type: 'circuit', parts: [{ kind: 'resistor' }, [{ kind: 'bulb' }, { kind: 'motor' }]] }).parts[1][0].kind, 'lamp');
+  assert.equal(board({ type: 'punnett', parent1: 'RrYy', parent2: 'RrYy' }).parent1, 'RrYy');
+  assert.equal(board({ type: 'fraction', n: 1.5, d: 4 }), undefined);
+  assert.equal(board({ type: 'atom', protons: 2, charge: 3 }), undefined);
+  assert.equal(board({ type: 'math', lines: ['5% of $2000'] }).lines[0], '5\\%\\text{ of }\\$2000');
+});
+
+test('answers stay hidden in homework, and a lesson part gets one new drawing', async () => {
+  const { fits, oneNew } = await import('../server.js');
+  for (const b of [{ type: 'calc', expr: '2*3' }, { type: 'count', a: 6, op: '/', b: 2 }, { type: 'projectile', speed: 9, angle: 40 }, { type: 'punnett', parent1: 'Bb', parent2: 'bb' }]) {
+    assert.equal(fits(cleanStep({ say: 'a', board: b }), { mode: 'homework', topic: 'x' }).board.hide, true);
+    assert.equal(fits(cleanStep({ say: 'a', board: b }), { mode: 'topic', topic: 'x' }).board.hide, undefined);
+  }
+  const limit = oneNew(true), step = subject => limit(cleanStep({ say: 'a', board: { type: 'drawing', subject, parts: ['one', 'two'] } })).board.type;
+  assert.deepEqual([step('windmill'), step('windmill'), step('oil rig, side view')], ['drawing', 'drawing', 'photo']);
+});
+
+test('only the drawings that suit a lesson are listed with their parts', async () => {
+  const { readyList } = await import('../lib/prompts.js');
+  const list = readyList(['heart: right atrium, aorta', 'bicycle: chain, pedal'], 'how the heart pumps blood');
+  assert.match(list, /heart: right atrium/);
+  assert.doesNotMatch(list, /bicycle: chain/);
+  assert.match(list, /Others.*bicycle/);
+});
+
+test('a turn that stops too early is noticed', async () => {
+  const { cutShort } = await import('../server.js');
+  const s = (say, more = {}) => ({ say, ...more });
+  assert.equal(cutShort([s('Here is the circuit.', { ask: true })], 'homework'), true);
+  assert.equal(cutShort([s('Here it is.'), s('What is the total?')], 'homework'), false);
+  assert.equal(cutShort([s('a'), s('b')], 'topic'), true);
+  assert.equal(cutShort([s('a', { done: true })], 'topic'), false);
+  assert.equal(cutShort([], 'topic'), false);
+});
+
+test('sums are read the way people write them', () => {
+  const v = (e, how) => Number(evaluate(e, how).toFixed(4));
+  for (const [e, want] of [['$50 - 20%', 40], ['200+10%', 220], ['\\sqrt[3]{27} + 1', 4], ['3\\frac{1}{2} + 1', 4.5], ['max(1,000, 5)', 1000], ['17 % 5', 2], ['7 // 2', 3], ['5C2', 10], ['1/4 of 20', 5], ['1.5 lakh * 8%', 12000], ['5/2.2k', 0.0023]]) assert.equal(v(e), want, e);
+  assert.equal(v('90 - atan(3/4)', { degrees: true }), 53.1301);
+  const board = b => cleanStep({ say: 'x', board: b }).board;
+  assert.equal(board({ type: 'calc', expr: '(210-200)/200*100%', unit: '%' }).expr, '(210-200)/200 * 100');
+  assert.equal(board({ type: 'calc', expr: '200*1.05 = 210 dollars' }).expr, '200*1.05'); // the answer is not written twice, nor given away
+  assert.equal(board({ type: 'calc', expr: '$150/$10' }).unit, '');
+  assert.equal(board({ type: 'calc', expr: '180° - 60° - 70°', unit: '°' }).expr, '180 - 60 - 70');
+  assert.deepEqual(board({ type: 'calc', expr: '3 + ? = 8' }).lines, ['3 + ? = 8']);
+});
+
+test('formulas are said and labelled in words and signs', () => {
+  for (const [s, want] of [['$\\frac{\\sqrt{3}}{2}$', 'the square root of 3 over 2'], ['$Na^+$', 'Na plus'], ['\\sum_{i=1}^{n} i', 'the sum from i equals 1 to n of i'], ['It costs 40$.', 'It costs 40 dollars.'], ['$^{14}_{6}C$', 'C 14']]) assert.equal(spoken(s), want);
+  for (const [s, want] of [['$\\frac{V_{out}}{V_{in}}$', 'V_out/V_in'], ['\\frac{x+1}{x-1}', '(x+1)/(x-1)'], ['CuSO_4', 'CuSO₄'], ['mol/dm^3', 'mol/dm³'], ['**bold** x', 'bold x'], ['2**3', '2**3']]) assert.equal(plainMath(s), want);
+  assert.equal(mathLine('Fe + O2 -> Fe2O3'), '\\ce{Fe + O2 -> Fe2O3}');
+});
+
+test('a board that would show something else is refused', () => {
+  const board = b => cleanStep({ say: 'x', board: b }).board;
+  assert.equal(board({ type: 'circuit', parts: [{ kind: 'resistor' }, { kind: 'transistor' }] }), undefined);
+  assert.equal(board({ type: 'beam', length: 6, supports: [{ x: 0 }, { x: 6 }], loads: [{ x: 8, size: 3 }] }), undefined);
+  assert.deepEqual(board({ type: 'beam', length: 6, supports: [{ x: 0 }, { x: 6 }], loads: [{ from: 6, to: 0, size: '2 kN' }] }).loads, [{ size: 2, x: 0, to: 6 }]);
+  assert.equal(board({ type: 'punnett', parent1: ['X^H', 'X^h'], parent2: 'X^HY' }).parent2.join(), 'X^H,Y');
 });

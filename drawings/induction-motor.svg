@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="three-phase induction motor cut open" data-also="induction motor,induction motors,asynchronous motor,squirrel cage motor,squirrel-cage motor,three phase induction motor">
+<g id="scene"><path d="M410 116H452Q464 118 464 132V298Q464 312 452 314H410" fill="none" stroke="grey" stroke-width="4"/><path d="M459 146H469M459 160H469M459 174H469M459 188H469M459 202H469M459 216H469M459 230H469M459 244H469M459 258H469M459 272H469M459 286H469" fill="none" stroke="dark" stroke-width="3"/><path d="M186 335H226V351H176V345ZM342 335H382L392 345V351H342Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="frame"><path d="M158 187V95H410V187H396V109H172V187Z" fill="blue" stroke="white" stroke-width="2.6"/><path d="M158 243V335H410V243H396V321H172V243Z" fill="blue" stroke="white" stroke-width="2.6"/></g>
+<g id="terminal box"><path d="M178 95V60H238V95Z" fill="pink" stroke="white" stroke-width="2.6"/></g>
+<g id="stator core"><path d="M215 109H365V157H215Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M215 321H365V273H215Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M225 111V133M225 319V297M235 111V133M235 319V297M245 111V133M245 319V297M255 111V133M255 319V297M265 111V133M265 319V297M275 111V133M275 319V297M285 111V133M285 319V297M295 111V133M295 319V297M305 111V133M305 319V297M315 111V133M315 319V297M325 111V133M325 319V297M335 111V133M335 319V297M345 111V133M345 319V297M355 111V133M355 319V297" fill="none" stroke="dark" stroke-width="1.3"/></g>
+<g id="stator windings"><path d="M215 137H365Q368 119 380 119Q392 121 392 137Q392 148 380 149H200Q188 148 188 137Q188 121 200 119Q212 119 215 137Z" fill="orange" stroke="yellow" stroke-width="2.4"/><path d="M215 293H365Q368 311 380 311Q392 309 392 293Q392 282 380 281H200Q188 282 188 293Q188 309 200 311Q212 311 215 293Z" fill="orange" stroke="yellow" stroke-width="2.4"/><path d="M194 129H208M372 129H386M194 140H386M386 140H386M194 301H208M372 301H386M194 290H386M386 290H386" fill="none" stroke="yellow" stroke-width="1.6"/></g>
+<g id="three-phase supply"><path d="M196 20V72" fill="none" stroke="red" stroke-width="4"/><path d="M208 20V72" fill="none" stroke="yellow" stroke-width="4"/><path d="M220 20V72" fill="none" stroke="blue" stroke-width="4"/><path d="M196 72L196 122" fill="none" stroke="red" stroke-width="3"/><path d="M208 72L202 120" fill="none" stroke="yellow" stroke-width="3"/><path d="M220 72L207 124" fill="none" stroke="blue" stroke-width="3"/></g>
+<g id="rotor bars"><rect x="215" y="166" width="150" height="98" fill="grey" stroke="white" stroke-width="2.4"/><path d="M215 260.7L365 254.6M215 251.8L365 242.3M215 238.5L365 226.6M215 222.3L365 209.6M215 205.3L365 193.2M215 189.4L365 179.5M215 176.6L365 170.1" fill="none" stroke="yellow" stroke-width="5"/></g>
+<g id="end rings"><rect x="204" y="166" width="11" height="98" fill="yellow" stroke="white" stroke-width="2.4"/><rect x="365" y="166" width="11" height="98" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<g id="shaft"><path d="M112 204H204V226H112ZM376 204H446V226H376Z" fill="white" stroke="white" stroke-width="2.4"/><path d="M116 215H146" fill="none" stroke="dark" stroke-width="2.2"/></g>
+<g id="bearings"><rect x="158" y="187" width="22" height="17" fill="green" stroke="white" stroke-width="2.4"/><rect x="158" y="226" width="22" height="17" fill="green" stroke="white" stroke-width="2.4"/><circle cx="169" cy="195.5" r="6" fill="white" stroke="white" stroke-width="2.4"/><circle cx="169" cy="234.5" r="6" fill="white" stroke="white" stroke-width="2.4"/><rect x="388" y="187" width="22" height="17" fill="green" stroke="white" stroke-width="2.4"/><rect x="388" y="226" width="22" height="17" fill="green" stroke="white" stroke-width="2.4"/><circle cx="399" cy="195.5" r="6" fill="white" stroke="white" stroke-width="2.4"/><circle cx="399" cy="234.5" r="6" fill="white" stroke="white" stroke-width="2.4"/></g>
+<g id="cooling fan"><path d="M420 204V150L436 142V204ZM420 226V280L436 288V226Z" fill="purple" stroke="white" stroke-width="2.4"/></g>
+<circle id="frame" class="tip" cx="330" cy="322" r="2"/>
+<circle id="terminal box" class="tip" cx="230" cy="86" r="2"/>
+<circle id="stator core" class="tip" cx="300" cy="122" r="2"/>
+<circle id="stator windings" class="tip" cx="384" cy="132" r="2"/>
+<circle id="three-phase supply" class="tip" cx="208" cy="34" r="2"/>
+<circle id="rotor bars" class="tip" cx="290" cy="198" r="2"/>
+<circle id="end rings" class="tip" cx="209" cy="255" r="2"/>
+<circle id="shaft" class="tip" cx="134" cy="209" r="2"/>
+<circle id="bearings" class="tip" cx="169" cy="234" r="2"/>
+<circle id="cooling fan" class="tip" cx="428" cy="262" r="2"/>
+</svg>

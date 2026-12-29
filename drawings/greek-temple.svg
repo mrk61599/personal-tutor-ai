@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-view="outside" data-title="Greek temple with its parts" data-also="greek temples,doric temple,ancient greek temple,temple of hephaestus">
+<g id="scene"><path d="M110 349H490" fill="none" stroke="green" stroke-width="2.4"/></g>
+<g id="steps"><path d="M110 340h380v9h-380Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M118 331h364v9h-364Z" fill="grey" stroke="white" stroke-width="2.2"/><path d="M126 322h348v9h-348Z" fill="grey" stroke="white" stroke-width="2.2"/></g>
+<g id="inner room"><path d="M166 176h268v146h-268Z" fill="dark" stroke="grey" stroke-width="1.6"/><path d="M280 322V214h40V322Z" fill="brown" stroke="white" stroke-width="2"/><path d="M300 214V322M284 250h12M304 250h12M284 286h12M304 286h12" fill="none" stroke="yellow" stroke-width="1.4"/></g>
+<g id="columns"><path d="M131 322C131.2 270 133 230 134 186L153 186C154 230 155.8 270 156 322ZM190 322C190.2 270 192 230 193 186L212 186C213 230 214.8 270 215 322ZM255 322C255.2 270 257 230 258 186L277 186C278 230 279.8 270 280 322ZM320 322C320.2 270 322 230 323 186L342 186C343 230 344.8 270 345 322ZM385 322C385.2 270 387 230 388 186L407 186C408 230 409.8 270 410 322ZM444 322C444.2 270 446 230 447 186L466 186C467 230 468.8 270 469 322Z" fill="white" stroke="grey" stroke-width="2"/><path d="M136.5 320L138.18 188M143.5 320L143.5 188M150.5 320L148.82 188M195.5 320L197.18 188M202.5 320L202.5 188M209.5 320L207.82 188M260.5 320L262.18 188M267.5 320L267.5 188M274.5 320L272.82 188M325.5 320L327.18 188M332.5 320L332.5 188M339.5 320L337.82 188M390.5 320L392.18 188M397.5 320L397.5 188M404.5 320L402.82 188M449.5 320L451.18 188M456.5 320L456.5 188M463.5 320L461.82 188" fill="none" stroke="grey" stroke-width="1.3"/></g>
+<g id="capitals"><path d="M134 186Q132.5 179 128.5 176h30Q154.5 179 153 186ZM128 169h31v7h-31ZM193 186Q191.5 179 187.5 176h30Q213.5 179 212 186ZM187 169h31v7h-31ZM258 186Q256.5 179 252.5 176h30Q278.5 179 277 186ZM252 169h31v7h-31ZM323 186Q321.5 179 317.5 176h30Q343.5 179 342 186ZM317 169h31v7h-31ZM388 186Q386.5 179 382.5 176h30Q408.5 179 407 186ZM382 169h31v7h-31ZM447 186Q445.5 179 441.5 176h30Q467.5 179 466 186ZM441 169h31v7h-31Z" fill="yellow" stroke="white" stroke-width="1.8"/></g>
+<g id="architrave"><path d="M131 147h338v22h-338Z" fill="grey" stroke="white" stroke-width="2.2"/></g>
+<g id="frieze"><path d="M131 122h338v25h-338Z" fill="red" stroke="white" stroke-width="2.2"/><path d="M131 122h13v25h-13ZM163.5 122h13v25h-13ZM196 122h13v25h-13ZM228.5 122h13v25h-13ZM261 122h13v25h-13ZM293.5 122h13v25h-13ZM326 122h13v25h-13ZM358.5 122h13v25h-13ZM391 122h13v25h-13ZM423.5 122h13v25h-13ZM456 122h13v25h-13Z" fill="blue" stroke="white" stroke-width="1.6"/><path d="M135.4 126v21M139.8 126v21M167.9 126v21M172.3 126v21M200.4 126v21M204.8 126v21M232.9 126v21M237.3 126v21M265.4 126v21M269.8 126v21M297.9 126v21M302.3 126v21M330.4 126v21M334.8 126v21M362.9 126v21M367.3 126v21M395.4 126v21M399.8 126v21M427.9 126v21M432.3 126v21M460.4 126v21M464.8 126v21" fill="none" stroke="white" stroke-width="1.2"/></g>
+<g id="pediment"><path d="M140 112L300 71L460 112Z" fill="orange" stroke="white" stroke-width="2"/></g>
+<g id="cornice"><path d="M118 112h364v10h-364Z" fill="yellow" stroke="white" stroke-width="2"/><path d="M118 112L300 63L482 112H458L300 71L142 112Z" fill="yellow" stroke="white" stroke-width="2"/></g>
+<g id="roof ornaments"><path d="M291 65Q286 54 293 49Q294 42 300 38Q306 42 307 49Q314 54 309 65L300 63ZM118 112Q112 104 117 97Q124 100 130 108.5ZM482 112Q488 104 483 97Q476 100 470 108.5Z" fill="green" stroke="white" stroke-width="1.8"/><path d="M300 60V44M296 60L292 51M304 60L308 51" fill="none" stroke="white" stroke-width="1.4"/></g>
+<circle id="roof ornaments" class="tip" cx="303" cy="50" r="2"/>
+<circle id="pediment" class="tip" cx="240" cy="102" r="2"/>
+<circle id="cornice" class="tip" cx="420" cy="95" r="2"/>
+<circle id="frieze" class="tip" cx="152" cy="134" r="2"/>
+<circle id="architrave" class="tip" cx="420" cy="158" r="2"/>
+<circle id="capitals" class="tip" cx="143" cy="173" r="2"/>
+<circle id="columns" class="tip" cx="204" cy="260" r="2"/>
+<circle id="inner room" class="tip" cx="312" cy="235" r="2"/>
+<circle id="steps" class="tip" cx="470" cy="344" r="2"/>
+</svg>

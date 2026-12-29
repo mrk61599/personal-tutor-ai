@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="truss bridge" data-also="truss bridges,pratt truss,bridge truss,truss girder bridge,pratt truss bridge">
+<g id="scene"><path d="M110 252H156V340H110ZM444 252H490V340H444Z" fill="brown" stroke="orange" stroke-width="2"/><path d="M156 326q12-7 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0" fill="none" stroke="blue" stroke-width="3"/></g>
+<g id="bottom chord"><path d="M132 212L468 212" fill="none" stroke="blue" stroke-width="7"/></g>
+<g id="top chord"><path d="M188 130L412 130" fill="none" stroke="red" stroke-width="7"/></g>
+<g id="end posts"><path d="M132 212L188 130M468 212L412 130" fill="none" stroke="red" stroke-width="7"/></g>
+<g id="diagonals"><path d="M188 130L244 212M244 130L300 212M356 130L300 212M412 130L356 212" fill="none" stroke="blue" stroke-width="4.5"/></g>
+<g id="verticals"><path d="M244 130L244 212M356 130L356 212" fill="none" stroke="red" stroke-width="4.5"/></g>
+<g id="hangers"><path d="M188 130L188 212M412 130L412 212" fill="none" stroke="blue" stroke-width="4.5"/></g>
+<g id="zero force member"><path d="M300 130L300 212" fill="none" stroke="grey" stroke-width="4.5"/></g>
+<g id="joints"><circle cx="132" cy="212" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="188" cy="212" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="244" cy="212" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="300" cy="212" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="356" cy="212" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="412" cy="212" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="468" cy="212" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="188" cy="130" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="244" cy="130" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="300" cy="130" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="356" cy="130" r="5" fill="white" stroke="white" stroke-width="2"/><circle cx="412" cy="130" r="5" fill="white" stroke="white" stroke-width="2"/></g>
+<g id="supports"><path d="M132 218L118 250H146Z" fill="green" stroke="white" stroke-width="2.5"/><path d="M468 218L456 238H480Z" fill="green" stroke="white" stroke-width="2.5"/><circle cx="461" cy="245" r="5" fill="green" stroke="white" stroke-width="2"/><circle cx="475" cy="245" r="5" fill="green" stroke="white" stroke-width="2"/><path d="M112 251H154M446 251H488" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="loads"><path d="M188 222L188 264M181.7 255L188 264L194.3 255M244 222L244 264M237.7 255L244 264L250.3 255M300 222L300 264M293.7 255L300 264L306.3 255M356 222L356 264M349.7 255L356 264L362.3 255M412 222L412 264M405.7 255L412 264L418.3 255" fill="none" stroke="yellow" stroke-width="3.5"/></g>
+<circle id="top chord" class="tip" cx="216" cy="130" r="2"/>
+<circle id="zero force member" class="tip" cx="300" cy="150" r="2"/>
+<circle id="end posts" class="tip" cx="160" cy="171" r="2"/>
+<circle id="bottom chord" class="tip" cx="160" cy="212" r="2"/>
+<circle id="loads" class="tip" cx="188" cy="240" r="2"/>
+<circle id="joints" class="tip" cx="412" cy="130" r="2"/>
+<circle id="verticals" class="tip" cx="356" cy="152" r="2"/>
+<circle id="diagonals" class="tip" cx="384" cy="171" r="2"/>
+<circle id="hangers" class="tip" cx="412" cy="190" r="2"/>
+<circle id="supports" class="tip" cx="468" cy="230" r="2"/>
+</svg>

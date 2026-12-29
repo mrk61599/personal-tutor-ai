@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="electrolysis of water" data-also="water electrolysis,electrolysis of acidified water,splitting water into hydrogen and oxygen">
+<g id="water with a little acid"><path d="M152 150L448 150L448 298L152 298Z" fill="blue" stroke="blue" stroke-width="1"/><path d="M207 130L253 130L253 152L207 152ZM347 87L393 87L393 152L347 152Z" fill="blue" stroke="blue" stroke-width="1"/></g>
+<g id="hydrogen gas"><path d="M207 130L207 50Q207 44 213 44L247 44Q253 44 253 50L253 130Z" fill="grey" stroke="white" stroke-width="1.6"/></g>
+<g id="oxygen gas"><path d="M347 87L347 50Q347 44 353 44L387 44Q393 44 393 50L393 87Z" fill="red" stroke="white" stroke-width="1.6"/></g>
+<g id="scene"><path d="M144 126L150 132L150 300L450 300L450 132L456 126" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="cathode"><path d="M224 188L236 188L236 312L224 312Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="anode"><path d="M364 188L376 188L376 312L364 312Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="bubbles"><circle cx="217" cy="214" r="3" fill="none" stroke="white" stroke-width="1.8"/><circle cx="243" cy="200" r="3.4" fill="none" stroke="white" stroke-width="1.8"/><circle cx="218" cy="186" r="3.4" fill="none" stroke="white" stroke-width="1.8"/><circle cx="234" cy="176" r="4" fill="none" stroke="white" stroke-width="1.8"/><circle cx="224" cy="160" r="3" fill="none" stroke="white" stroke-width="1.8"/><circle cx="242" cy="164" r="3" fill="none" stroke="white" stroke-width="1.8"/><circle cx="216" cy="150" r="3.4" fill="none" stroke="white" stroke-width="1.8"/><circle cx="237" cy="142" r="3" fill="none" stroke="white" stroke-width="1.8"/><circle cx="357" cy="206" r="3.2" fill="none" stroke="white" stroke-width="1.8"/><circle cx="382" cy="184" r="3.4" fill="none" stroke="white" stroke-width="1.8"/><circle cx="365" cy="162" r="3.4" fill="none" stroke="white" stroke-width="1.8"/><circle cx="379" cy="126" r="3" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="test tubes"><path d="M205 236L205 50Q205 42 213 42L247 42Q255 42 255 50L255 236" fill="none" stroke="white" stroke-width="2.4"/><path d="M345 236L345 50Q345 42 353 42L387 42Q395 42 395 50L395 236" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="battery"><path d="M230 312L230 360L250 360M370 312L370 360L350 360" fill="none" stroke="white" stroke-width="3"/><path d="M250 340L350 340L350 380L250 380Z" fill="green" stroke="white" stroke-width="2.4"/><path d="M322 340L350 340L350 380L322 380Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M262 360L276 360M329 360L343 360M336 353L336 367" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="electron flow"><path d="M214 356L214 318M208.6 327L214 318L219.4 327" fill="none" stroke="pink" stroke-width="3"/><path d="M386 318L386 356M391.4 347L386 356L380.6 347" fill="none" stroke="pink" stroke-width="3"/></g>
+<circle id="water with a little acid" class="tip" cx="170" cy="250" r="2"/>
+<circle id="hydrogen gas" class="tip" cx="218" cy="80" r="2"/>
+<circle id="oxygen gas" class="tip" cx="384" cy="62" r="2"/>
+<circle id="cathode" class="tip" cx="230" cy="272" r="2"/>
+<circle id="anode" class="tip" cx="370" cy="272" r="2"/>
+<circle id="bubbles" class="tip" cx="382" cy="184" r="2"/>
+<circle id="test tubes" class="tip" cx="205" cy="110" r="2"/>
+<circle id="battery" class="tip" cx="300" cy="372" r="2"/>
+<circle id="electron flow" class="tip" cx="386" cy="336" r="2"/>
+</svg>

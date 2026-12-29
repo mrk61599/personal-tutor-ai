@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="titration set up" data-also="titration apparatus,acid base titration,acid-base titration,burette,titrating">
+<g id="stand"><path d="M196 24L206 24L206 366L196 366Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M172 366L420 366L420 382L172 382Z" fill="brown" stroke="orange" stroke-width="2.4"/></g>
+<g id="solution of known strength"><path d="M291 64Q300 70 309 64L309 227L302.5 236L302.5 276L297.8 276L297.5 236L291 227Z" fill="blue" stroke="blue" stroke-width="1"/></g>
+<g id="burette"><path d="M286 22L290 28L290 228L297 236L297 250M314 22L310 28L310 228L303 236L303 250" fill="none" stroke="white" stroke-width="2.4"/><path d="M310 48L298 48M310 56.2L303 56.2M310 64.4L303 64.4M310 72.6L303 72.6M310 80.8L303 80.8M310 89L298 89M310 97.2L303 97.2M310 105.4L303 105.4M310 113.6L303 113.6M310 121.8L303 121.8M310 130L298 130M310 138.2L303 138.2M310 146.4L303 146.4M310 154.6L303 154.6M310 162.8L303 162.8M310 171L298 171M310 179.2L303 179.2M310 187.4L303 187.4M310 195.6L303 195.6M310 203.8L303 203.8M310 212L298 212" fill="none" stroke="white" stroke-width="1.6"/><path d="M297 256L298 278L302 278L303 256" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="tap"><path d="M292 246L308 246L308 258L292 258Z" fill="green" stroke="white" stroke-width="2.4"/><path d="M308 252L322 252M322 244L322 260" fill="none" stroke="green" stroke-width="4"/></g>
+<g id="clamp"><path d="M190 112L212 112L212 128L190 128Z" fill="red" stroke="white" stroke-width="2.4"/><path d="M212 120L284 120" fill="none" stroke="grey" stroke-width="5"/><path d="M284 108L290 108L290 132L284 132ZM310 108L316 108L316 132L310 132Z" fill="red" stroke="white" stroke-width="2.4"/></g>
+<g id="solution with indicator"><path d="M263.5 326L336.5 326L352 350L248 350Z" fill="pink" stroke="pink" stroke-width="1"/></g>
+<g id="conical flask"><path d="M280 270L284 274L284 298L244 346Q240 354 248 354L352 354Q360 354 356 346L316 298L316 274L320 270" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="white tile"><path d="M226 356L374 356L374 366L226 366Z" fill="white" stroke="white" stroke-width="2.4"/></g>
+<g id="drop"><path d="M300 284C295 293 295 299 300 299C305 299 305 293 300 284Z" fill="blue" stroke="white" stroke-width="1.4"/></g>
+<circle id="stand" class="tip" cx="201" cy="200" r="2"/>
+<circle id="solution of known strength" class="tip" cx="295" cy="180" r="2"/>
+<circle id="burette" class="tip" cx="310" cy="40" r="2"/>
+<circle id="tap" class="tip" cx="322" cy="252" r="2"/>
+<circle id="clamp" class="tip" cx="240" cy="120" r="2"/>
+<circle id="solution with indicator" class="tip" cx="262" cy="342" r="2"/>
+<circle id="conical flask" class="tip" cx="334" cy="320" r="2"/>
+<circle id="white tile" class="tip" cx="366" cy="361" r="2"/>
+<circle id="drop" class="tip" cx="300" cy="294" r="2"/>
+</svg>

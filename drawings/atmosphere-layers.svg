@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="the layers of the atmosphere" data-also="layers of the atmosphere,atmosphere layers,atmosphere,troposphere,stratosphere,mesosphere,thermosphere,exosphere,ozone layer">
+<g id="exosphere"><path d="M110 22L490 22L490 102Q300 74 110 102Z" fill="dark" stroke="white" stroke-width="2"/><path d="M134 40h.1M170 58h.1M232 30h.1M270 60h.1M352 28h.1M330 66h.1M462 34h.1M470 72h.1M210 72h.1M420 64h.1" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="thermosphere"><path d="M110 102Q300 74 490 102L490 184Q300 156 110 184Z" fill="purple" stroke="white" stroke-width="2"/></g>
+<g id="mesosphere"><path d="M110 184Q300 156 490 184L490 252Q300 224 110 252Z" fill="grey" stroke="white" stroke-width="2"/></g>
+<g id="stratosphere"><path d="M110 252Q300 224 490 252L490 316Q300 288 110 316Z" fill="blue" stroke="white" stroke-width="2"/></g>
+<g id="ozone layer"><path d="M110 282Q300 254 490 282L490 305Q300 277 110 305Z" fill="pink" stroke="pink" stroke-width="2"/></g>
+<g id="troposphere"><path d="M110 316Q300 288 490 316L490 376Q300 348 110 376Z" fill="white" stroke="white" stroke-width="2"/></g>
+<g id="Earth's surface"><path d="M110 376Q190 364 262 362L280 336L290 344L306 318L322 340L330 334L350 362Q420 364 490 376L490 385L110 385Z" fill="green" stroke="white" stroke-width="2"/><path d="M298 331L306 318L314 329L309 327L305 332Z" fill="white" stroke="white" stroke-width="1"/></g>
+<g id="scene"><path d="M168 344q-12 -1 -8 -10q4 -8 13 -4q5 -12 17 -5q11 -4 12 7q10 3 3 12Z" fill="white" stroke="white" stroke-width="2"/><path d="M420 346q-12 -1 -8 -10q4 -8 13 -4q5 -12 17 -5q11 -4 12 7q10 3 3 12Z" fill="white" stroke="white" stroke-width="2"/><path d="M206 318l30 -3l6 -8l4 0l-2 8l10 0q5 2 0 4l-10 1l-10 9l-4 0l4 -8l-28 1Z" fill="grey" stroke="dark" stroke-width="1.4"/></g>
+<g id="satellite"><path d="M366 44h22v20h-22Z" fill="grey" stroke="white" stroke-width="2"/><path d="M326 46h34v16h-34ZM394 46h34v16h-34Z" fill="blue" stroke="white" stroke-width="2"/><path d="M337 46v16M349 46v16M405 46v16M417 46v16M360 54h6M388 54h6M377 64v8M369 72q8 9 16 0Z" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="aurora"><path d="M160 160q9 -10 18 0t18 -3l0 -46q-9 -7 -18 3t-18 0Z" fill="green" stroke="white" stroke-width="1.4"/><path d="M169 152v-36M187 152v-36" fill="none" stroke="pink" stroke-width="2"/><path d="M196 157q9 -10 18 0t18 -3l0 -46q-9 -7 -18 3t-18 0Z" fill="green" stroke="white" stroke-width="1.4"/><path d="M205 149v-36M223 149v-36" fill="none" stroke="pink" stroke-width="2"/><path d="M232 154q9 -10 18 0t18 -3l0 -46q-9 -7 -18 3t-18 0Z" fill="green" stroke="white" stroke-width="1.4"/><path d="M241 146v-36M259 146v-36" fill="none" stroke="pink" stroke-width="2"/></g>
+<g id="meteors"><path d="M236 194L194 213M230 206L195 217" fill="none" stroke="yellow" stroke-width="2.6"/><circle cx="190" cy="216" r="4.5" fill="orange" stroke="white" stroke-width="1.4"/><path d="M302 186L260 205M296 198L261 209" fill="none" stroke="yellow" stroke-width="2.6"/><circle cx="256" cy="208" r="4.5" fill="orange" stroke="white" stroke-width="1.4"/><path d="M442 202L400 221M436 214L401 225" fill="none" stroke="yellow" stroke-width="2.6"/><circle cx="396" cy="224" r="4.5" fill="orange" stroke="white" stroke-width="1.4"/></g>
+<circle id="exosphere" class="tip" cx="134" cy="64" r="2"/>
+<circle id="thermosphere" class="tip" cx="470" cy="140" r="2"/>
+<circle id="mesosphere" class="tip" cx="474" cy="212" r="2"/>
+<circle id="stratosphere" class="tip" cx="474" cy="262" r="2"/>
+<circle id="ozone layer" class="tip" cx="130" cy="290" r="2"/>
+<circle id="troposphere" class="tip" cx="480" cy="336" r="2"/>
+<circle id="Earth's surface" class="tip" cx="130" cy="380" r="2"/>
+<circle id="satellite" class="tip" cx="420" cy="50" r="2"/>
+<circle id="aurora" class="tip" cx="168" cy="140" r="2"/>
+<circle id="meteors" class="tip" cx="190" cy="216" r="2"/>
+</svg>

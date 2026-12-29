@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="artificial neural network" data-also="neural network,neural networks,neural net,deep neural network,multilayer perceptron,feedforward neural network,how a neural network learns">
+<g id="weights"><path d="M189 110L241 65M189 110L241 155M189 110L241 245M189 110L241 335M189 200L241 65M189 200L241 155M189 200L241 245M189 200L241 335M189 290L241 65M189 290L241 155M189 290L241 245M189 290L241 335" fill="none" stroke="grey" stroke-width="1.6"/><path d="M279 65L331 65M279 65L331 155M279 65L331 245M279 65L331 335M279 155L331 65M279 155L331 155M279 155L331 245M279 155L331 335M279 245L331 65M279 245L331 155M279 245L331 245M279 245L331 335M279 335L331 65M279 335L331 155M279 335L331 245M279 335L331 335" fill="none" stroke="grey" stroke-width="1.6"/><path d="M369 65L421 155M369 65L421 245M369 155L421 155M369 155L421 245M369 245L421 155M369 245L421 245M369 335L421 155M369 335L421 245" fill="none" stroke="grey" stroke-width="1.6"/></g>
+<g id="input values"><path d="M116 110L148 110M140.3 105.3L148 110L140.3 114.7" fill="none" stroke="yellow" stroke-width="3"/><path d="M116 200L148 200M140.3 195.3L148 200L140.3 204.7" fill="none" stroke="yellow" stroke-width="3"/><path d="M116 290L148 290M140.3 285.3L148 290L140.3 294.7" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="input layer"><circle cx="170" cy="110" r="19" fill="green" stroke="white" stroke-width="2.4"/><circle cx="170" cy="200" r="19" fill="green" stroke="white" stroke-width="2.4"/><circle cx="170" cy="290" r="19" fill="green" stroke="white" stroke-width="2.4"/></g>
+<g id="hidden layers"><circle cx="260" cy="65" r="19" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="260" cy="155" r="19" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="260" cy="245" r="19" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="260" cy="335" r="19" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="350" cy="65" r="19" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="350" cy="155" r="19" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="350" cy="245" r="19" fill="blue" stroke="white" stroke-width="2.4"/><circle cx="350" cy="335" r="19" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="output layer"><circle cx="440" cy="155" r="19" fill="orange" stroke="white" stroke-width="2.4"/><circle cx="440" cy="245" r="19" fill="orange" stroke="white" stroke-width="2.4"/></g>
+<g id="prediction"><path d="M462 155L492 155M484.3 150.3L492 155L484.3 159.7" fill="none" stroke="pink" stroke-width="3"/><path d="M462 245L492 245M484.3 240.3L492 245L484.3 249.7" fill="none" stroke="pink" stroke-width="3"/></g>
+<circle id="weights" class="tip" cx="215" cy="312.5" r="2"/>
+<circle id="input values" class="tip" cx="128" cy="290" r="2"/>
+<circle id="input layer" class="tip" cx="164" cy="104" r="2"/>
+<circle id="hidden layers" class="tip" cx="350" cy="58" r="2"/>
+<circle id="output layer" class="tip" cx="440" cy="141" r="2"/>
+<circle id="prediction" class="tip" cx="476" cy="245" r="2"/>
+
+</svg>

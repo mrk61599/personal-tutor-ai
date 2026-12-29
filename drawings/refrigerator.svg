@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="how a refrigerator moves heat" data-also="fridge,refrigerators,refrigeration cycle,refrigerator cycle,vapour compression cycle,vapor compression cycle,freezer,refrigeration,vapour compression refrigeration cycle,vapor compression refrigeration cycle">
+<g id="scene"><path d="M112 384L490 384" fill="none" stroke="brown" stroke-width="4"/><path d="M150 236L306 236M150 300L306 300" fill="none" stroke="grey" stroke-width="4"/><path d="M166 232L166 202L172 192L172 182L184 182L184 192L190 202L190 232Z" fill="white" stroke="grey" stroke-width="2"/><path d="M232 204Q246 196 250 212Q250 230 238 234Q232 231 226 234Q214 230 214 212Q218 196 232 204Z" fill="red" stroke="white" stroke-width="2"/><path d="M232 204Q231 196 236 190" fill="none" stroke="green" stroke-width="3"/><path d="M218 296L218 268L290 268L290 296Z" fill="orange" stroke="white" stroke-width="2"/><path d="M180 296m-22 0q0 -26 22 -26q22 0 22 26Z" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="insulated cabinet"><path d="M122 26L332 26L332 380L122 380ZM140 44L140 362L314 362L314 44Z" fill="grey" stroke="white" stroke-width="2.4" fill-rule="evenodd"/></g>
+<g id="condenser"><path d="M476 50L476 66L396 66L396 88L476 88L476 110L396 110L396 132L476 132L476 154L396 154" fill="none" stroke="red" stroke-width="6"/><path d="M396 154L396 176L476 176L476 198L396 198L396 220L384 220" fill="none" stroke="orange" stroke-width="6"/></g>
+<g id="evaporator"><path d="M300 62L160 62L160 84L296 84L296 106L160 106L160 128L300 128" fill="none" stroke="blue" stroke-width="7"/></g>
+<g id="refrigerant pipes"><path d="M430 336L488 336L488 50L476 50" fill="none" stroke="red" stroke-width="6"/><path d="M384 220L372 220L372 150" fill="none" stroke="orange" stroke-width="6"/><path d="M372 112L372 62L300 62" fill="none" stroke="blue" stroke-width="6"/><path d="M300 128L352 128L352 336L372 336" fill="none" stroke="purple" stroke-width="6"/></g>
+<g id="expansion valve"><path d="M356 112L388 112L356 150L388 150Z" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<g id="compressor"><path d="M366 380L366 330Q366 300 402 300Q438 300 438 330L438 380Z" fill="green" stroke="white" stroke-width="2.4"/><path d="M358 380L446 380" fill="none" stroke="white" stroke-width="4"/></g>
+<g id="flow direction"><path d="M488 280L488 230M483.2 238.8L488.0 230.0L492.8 238.8M372 206L372 176M367.2 184.8L372.0 176.0L376.8 184.8M340 62L318 62M326.8 66.8L318.0 62.0L326.8 57.2M352 200L352 240M356.8 231.2L352.0 240.0L347.2 231.2M250 62L210 62M218.8 66.8L210.0 62.0L218.8 57.2M210 128L250 128M241.2 123.2L250.0 128.0L241.2 132.8M420 88L450 88M441.2 83.2L450 88L441.2 92.8M424 176L450 176M441.2 171.2L450.0 176.0L441.2 180.8" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="heat taken in"><path d="M200 184L194 164L206 156L200 138M198.4 146.9L200.0 138.0L206.6 144.1M232 184L226 164L238 156L232 138M230.4 146.9L232.0 138.0L238.6 144.1M264 184L258 164L270 156L264 138M262.4 146.9L264.0 138.0L270.6 144.1" fill="none" stroke="pink" stroke-width="3"/></g>
+<g id="heat given out"><path d="M406 56L400 46L412 38L406 22M404.7 30.9L406.0 22.0L412.8 27.9M432 56L426 46L438 38L432 22M430.7 30.9L432.0 22.0L438.8 27.9M458 56L452 46L464 38L458 22M456.7 30.9L458.0 22.0L464.8 27.9" fill="none" stroke="orange" stroke-width="3"/></g>
+<circle id="insulated cabinet" class="tip" cx="131" cy="330" r="2"/>
+<circle id="condenser" class="tip" cx="476" cy="99" r="2"/>
+<circle id="evaporator" class="tip" cx="160" cy="73" r="2"/>
+<circle id="refrigerant pipes" class="tip" cx="352" cy="280" r="2"/>
+<circle id="expansion valve" class="tip" cx="372" cy="120" r="2"/>
+<circle id="compressor" class="tip" cx="402" cy="350" r="2"/>
+<circle id="flow direction" class="tip" cx="488" cy="236" r="2"/>
+<circle id="heat taken in" class="tip" cx="200" cy="170" r="2"/>
+<circle id="heat given out" class="tip" cx="458" cy="30" r="2"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="strip foundation of a house" data-also="strip footing,strip foundations,house foundation,foundation of a house,building foundation,foundations of a building,wall footing,shallow foundation">
+<g id="subsoil"><path d="M110 172H276V162H490V384H110Z" fill="brown" stroke="brown" stroke-width="1"/><path d="M140 210h9M180 250h9M130 300h9M200 330h9M160 356h9M380 210h9M430 240h9M400 300h9M460 330h9M420 360h9M210 200h9M470 200h9" fill="none" stroke="orange" stroke-width="2"/></g>
+<g id="topsoil"><path d="M110 150H276V174H110Z" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="footing"><rect x="245" y="280" width="110" height="45" fill="grey" stroke="white" stroke-width="3"/></g>
+<g id="hardcore"><path d="M324 128H490V162H324Z" fill="dark" stroke="white" stroke-width="2"/><path d="M334 138l4-5l6 1l2 5l-5 4l-6-1ZM348 138l4-5l6 1l2 5l-5 4l-6-1ZM362 138l4-5l6 1l2 5l-5 4l-6-1ZM376 138l4-5l6 1l2 5l-5 4l-6-1ZM390 138l4-5l6 1l2 5l-5 4l-6-1ZM404 138l4-5l6 1l2 5l-5 4l-6-1ZM418 138l4-5l6 1l2 5l-5 4l-6-1ZM432 138l4-5l6 1l2 5l-5 4l-6-1ZM446 138l4-5l6 1l2 5l-5 4l-6-1ZM460 138l4-5l6 1l2 5l-5 4l-6-1ZM474 138l4-5l6 1l2 5l-5 4l-6-1ZM340 150l4-5l6 1l2 5l-5 4l-6-1ZM354 150l4-5l6 1l2 5l-5 4l-6-1ZM368 150l4-5l6 1l2 5l-5 4l-6-1ZM382 150l4-5l6 1l2 5l-5 4l-6-1ZM396 150l4-5l6 1l2 5l-5 4l-6-1ZM410 150l4-5l6 1l2 5l-5 4l-6-1ZM424 150l4-5l6 1l2 5l-5 4l-6-1ZM438 150l4-5l6 1l2 5l-5 4l-6-1ZM452 150l4-5l6 1l2 5l-5 4l-6-1ZM466 150l4-5l6 1l2 5l-5 4l-6-1ZM480 150l4-5l6 1l2 5l-5 4l-6-1Z" fill="grey" stroke="white" stroke-width="1.2"/></g>
+<g id="floor slab"><rect x="324" y="98" width="166" height="27" fill="grey" stroke="white" stroke-width="2.5"/></g>
+<g id="wall"><rect x="276" y="48" width="48" height="232" fill="red" stroke="white" stroke-width="2.5"/><path d="M276 48H324M288 48V62M312 48V62M276 62H324M300 62V76M276 76H324M288 76V90M312 76V90M276 90H324M300 90V104M276 104H324M288 104V118M312 104V118M276 118H324M300 118V132M276 132H324M288 132V146M312 132V146M276 146H324M300 146V160M276 160H324M288 160V174M312 160V174M276 174H324M300 174V188M276 188H324M288 188V202M312 188V202M276 202H324M300 202V216M276 216H324M288 216V230M312 216V230M276 230H324M300 230V244M276 244H324M288 244V258M312 244V258M276 258H324M300 258V272M276 272H324M288 272V280M312 272V280" fill="none" stroke="white" stroke-width="1.3"/></g>
+<g id="damp proof layer"><path d="M272 126H490" fill="none" stroke="yellow" stroke-width="5"/></g>
+<g id="load"><path d="M300 18L300 45M293 35L300 45L307 35" fill="none" stroke="pink" stroke-width="5"/></g>
+<g id="soil pressure"><path d="M255 366L255 329M248.7 338L255 329L261.3 338M277 366L277 329M270.7 338L277 329L283.3 338M300 366L300 329M293.7 338L300 329L306.3 338M323 366L323 329M316.7 338L323 329L329.3 338M345 366L345 329M338.7 338L345 329L351.3 338" fill="none" stroke="blue" stroke-width="3.5"/></g>
+<circle id="load" class="tip" cx="300" cy="28" r="2"/>
+<circle id="wall" class="tip" cx="288" cy="80" r="2"/>
+<circle id="topsoil" class="tip" cx="160" cy="162" r="2"/>
+<circle id="subsoil" class="tip" cx="150" cy="270" r="2"/>
+<circle id="footing" class="tip" cx="262" cy="302" r="2"/>
+<circle id="soil pressure" class="tip" cx="345" cy="350" r="2"/>
+<circle id="floor slab" class="tip" cx="440" cy="111" r="2"/>
+<circle id="damp proof layer" class="tip" cx="400" cy="126" r="2"/>
+<circle id="hardcore" class="tip" cx="445" cy="149" r="2"/>
+</svg>

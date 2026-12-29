@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="lever" data-also="levers,first class lever,class 1 lever,lever and fulcrum,law of the lever,seesaw">
+<g id="scene"><path d="M112 270L488 270" fill="none" stroke="grey" stroke-width="3"/></g>
+<g id="fulcrum"><path d="M222 198L256 270L188 270Z" fill="green" stroke="white" stroke-width="2.8"/></g>
+<g id="beam"><rect x="114" y="184" width="340" height="14" rx="3" fill="brown" stroke="orange" stroke-width="2.6"/></g>
+<g id="load"><rect x="116" y="120" width="68" height="64" rx="3" fill="blue" stroke="white" stroke-width="2.6"/></g>
+<g id="weight of load"><path d="M150 148L150 233.6" fill="none" stroke="red" stroke-width="5"/><path d="M156.2 232.6L150 244L143.8 232.6Z" fill="red" stroke="red" stroke-width="1.5"/></g>
+<g id="effort"><path d="M438 152L438 173.6" fill="none" stroke="yellow" stroke-width="5"/><path d="M444.2 172.6L438 184L431.8 172.6Z" fill="yellow" stroke="yellow" stroke-width="1.5"/></g>
+<g id="load arm"><path d="M150 290L150 314M222 290L222 314" fill="none" stroke="grey" stroke-width="2"/><path d="M186 302L159 302" fill="none" stroke="red" stroke-width="3"/><path d="M159.8 306.8L151 302L159.8 297.2Z" fill="red" stroke="red" stroke-width="1.5"/><path d="M186 302L213 302" fill="none" stroke="red" stroke-width="3"/><path d="M212.2 297.2L221 302L212.2 306.8Z" fill="red" stroke="red" stroke-width="1.5"/></g>
+<g id="effort arm"><path d="M438 290L438 314" fill="none" stroke="grey" stroke-width="2"/><path d="M330 302L231 302" fill="none" stroke="yellow" stroke-width="3"/><path d="M231.8 306.8L223 302L231.8 297.2Z" fill="yellow" stroke="yellow" stroke-width="1.5"/><path d="M330 302L429 302" fill="none" stroke="yellow" stroke-width="3"/><path d="M428.2 297.2L437 302L428.2 306.8Z" fill="yellow" stroke="yellow" stroke-width="1.5"/></g>
+<circle id="fulcrum" class="tip" cx="230" cy="246" r="2"/>
+<circle id="beam" class="tip" cx="330" cy="191" r="2"/>
+<circle id="load" class="tip" cx="126" cy="132" r="2"/>
+<circle id="weight of load" class="tip" cx="150" cy="220" r="2"/>
+<circle id="effort" class="tip" cx="438" cy="164" r="2"/>
+<circle id="load arm" class="tip" cx="174" cy="302" r="2"/>
+<circle id="effort arm" class="tip" cx="370" cy="302" r="2"/>
+</svg>

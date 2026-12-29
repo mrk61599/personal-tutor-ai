@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="supply and demand" data-also="supply and demand curve,supply and demand graph,demand and supply,market equilibrium,equilibrium price,shortage and surplus">
+<g id="price"><path d="M130 365L130 22M123.3 34.3L130 22L136.7 34.3" fill="none" stroke="white" stroke-width="3.4"/></g>
+<g id="quantity"><path d="M130 365L488 365M475.7 358.3L488 365L475.7 371.7" fill="none" stroke="white" stroke-width="3.4"/></g>
+<g id="demand"><path d="M165 65L450 350" fill="none" stroke="blue" stroke-width="5"/></g>
+<g id="supply"><path d="M165 335L450 50" fill="none" stroke="orange" stroke-width="5"/></g>
+<g id="surplus"><path d="M230 130L370 130M358.6 123.8L370 130L358.6 136.2M241.4 136.2L230 130L241.4 123.8" fill="none" stroke="green" stroke-width="4"/></g>
+<g id="shortage"><path d="M230 270L370 270M358.6 263.8L370 270L358.6 276.2M241.4 276.2L230 270L241.4 263.8" fill="none" stroke="red" stroke-width="4"/></g>
+<g id="equilibrium"><path d="M300 200L292 200M285 200L277 200M270 200L262 200M255 200L247 200M240 200L232 200M225 200L217 200M210 200L202 200M195 200L187 200M180 200L172 200M165 200L157 200M150 200L142 200M135 200L130 200" fill="none" stroke="white" stroke-width="2"/><path d="M300 200L300 208M300 215L300 223M300 230L300 238M300 245L300 253M300 260L300 268M300 275L300 283M300 290L300 298M300 305L300 313M300 320L300 328M300 335L300 343M300 350L300 358" fill="none" stroke="white" stroke-width="2"/><circle cx="300" cy="200" r="9" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<circle id="price" class="tip" cx="130" cy="60" r="2"/>
+<circle id="quantity" class="tip" cx="450" cy="365" r="2"/>
+<circle id="demand" class="tip" cx="430" cy="330" r="2"/>
+<circle id="supply" class="tip" cx="430" cy="70" r="2"/>
+<circle id="surplus" class="tip" cx="345" cy="130" r="2"/>
+<circle id="shortage" class="tip" cx="345" cy="270" r="2"/>
+<circle id="equilibrium" class="tip" cx="296" cy="205" r="2"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="reinforced concrete beam" data-also="rcc beam,rc beam,reinforced concrete,reinforced cement concrete,concrete beam,rebar in concrete,beam reinforcement">
+<g id="concrete"><rect x="114" y="90" width="372" height="78" fill="grey" stroke="white" stroke-width="3"/><rect x="254" y="232" width="92" height="146" fill="grey" stroke="white" stroke-width="3"/></g>
+<g id="compression zone"><rect x="256" y="234" width="88" height="34" fill="red" stroke="none" stroke-width="0"/></g>
+<g id="neutral axis"><path d="M242 268h9M257 268h9M272 268h9M287 268h9M302 268h9M317 268h9M332 268h9M347 268h9" fill="none" stroke="white" stroke-width="2.5"/></g>
+<g id="stirrups"><path d="M134 99V159M146 99V159M158 99V159M172 99V159M188 99V159M206 99V159M226 99V159M248 99V159M274 99V159M300 99V159M326 99V159M352 99V159M374 99V159M394 99V159M412 99V159M428 99V159M442 99V159M454 99V159M466 99V159" fill="none" stroke="green" stroke-width="2.5"/><rect x="266" y="245" width="68" height="121" rx="7" fill="none" stroke="green" stroke-width="4"/></g>
+<g id="top bars"><path d="M124 103H476" fill="none" stroke="yellow" stroke-width="3"/><circle cx="274" cy="253" r="5" fill="yellow" stroke="white" stroke-width="2"/><circle cx="326" cy="253" r="5" fill="yellow" stroke="white" stroke-width="2"/></g>
+<g id="tension steel"><path d="M124 154H476" fill="none" stroke="orange" stroke-width="6"/><circle cx="277" cy="355" r="8" fill="orange" stroke="white" stroke-width="2"/><circle cx="300" cy="355" r="8" fill="orange" stroke="white" stroke-width="2"/><circle cx="323" cy="355" r="8" fill="orange" stroke="white" stroke-width="2"/></g>
+<g id="cracks"><path d="M300 168L303 152L298 138L301 124M262 168L265 154L261 140L264 130M338 168L335 154L339 140L336 130M231 168L235 155L233 145M369 168L365 155L367 145" fill="none" stroke="dark" stroke-width="3"/></g>
+<g id="supports"><path d="M134 169L118 196H150ZM466 169L450 196H482Z" fill="brown" stroke="white" stroke-width="2.5"/><path d="M112 198H156M444 198H488" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="load"><path d="M124 40H476" fill="none" stroke="pink" stroke-width="3"/><path d="M124 40L124 85M117.7 76L124 85L130.3 76M168 40L168 85M161.7 76L168 85L174.3 76M212 40L212 85M205.7 76L212 85L218.3 76M256 40L256 85M249.7 76L256 85L262.3 76M300 40L300 85M293.7 76L300 85L306.3 76M344 40L344 85M337.7 76L344 85L350.3 76M388 40L388 85M381.7 76L388 85L394.3 76M432 40L432 85M425.7 76L432 85L438.3 76M476 40L476 85M469.7 76L476 85L482.3 76" fill="none" stroke="pink" stroke-width="3"/></g>
+<g id="scene"><path d="M289 176V222M311 176V222M282 214L300 228L318 214" fill="none" stroke="grey" stroke-width="2"/></g>
+<circle id="load" class="tip" cx="168" cy="60" r="2"/>
+<circle id="concrete" class="tip" cx="480" cy="130" r="2"/>
+<circle id="supports" class="tip" cx="134" cy="186" r="2"/>
+<circle id="top bars" class="tip" cx="440" cy="103" r="2"/>
+<circle id="stirrups" class="tip" cx="188" cy="130" r="2"/>
+<circle id="cracks" class="tip" cx="338" cy="142" r="2"/>
+<circle id="compression zone" class="tip" cx="290" cy="240" r="2"/>
+<circle id="neutral axis" class="tip" cx="351" cy="268" r="2"/>
+<circle id="tension steel" class="tip" cx="323" cy="355" r="2"/>
+</svg>

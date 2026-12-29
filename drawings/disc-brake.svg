@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="disc brake cut through, top half" data-also="disc brakes,disk brake,car brake,car brakes,brake caliper,hydraulic brake,brake disc">
+<g id="hub"><path d="M226 336L346 336L346 272L362 272L362 384L226 384L234 368L222 352Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M352 290L404 290L404 304L352 304Z" fill="white" stroke="grey" stroke-width="2"/></g>
+<g id="disc"><path d="M290 84L310 84L310 240L374 240L374 384L362 384L362 252L290 252Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="caliper"><path d="M130 34L392 34L392 206L344 206L344 66L262 66L262 98L176 98L176 178L262 178L262 206L130 206Z" fill="red" stroke="white" stroke-width="2.4"/></g>
+<g id="brake fluid"><path d="M176 98L204 98L204 178L176 178Z" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M130 118L176 118L176 130L130 130Z" fill="yellow" stroke="yellow" stroke-width="1"/></g>
+<g id="brake hose"><path d="M130 118L118 118Q108 118 108 128L108 300L120 300L120 130L130 130Z" fill="purple" stroke="white" stroke-width="2.4"/></g>
+<g id="piston"><path d="M204 100L258 100L258 116L220 116L220 160L258 160L258 176L204 176Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
+<g id="brake pads"><path d="M258 80L268 80L268 200L258 200ZM332 80L342 80L342 200L332 200Z" fill="grey" stroke="white" stroke-width="2.4"/><path d="M268 88L290 88L290 192L268 192ZM332 88L310 88L310 192L332 192Z" fill="orange" stroke="white" stroke-width="2.4"/></g>
+<g id="squeezing force"><path d="M226 138L284 138M273.5 132.2L284.0 138.0L273.5 143.8M386 138L316 138M326.5 143.8L316.0 138.0L326.5 132.2" fill="none" stroke="green" stroke-width="4"/></g>
+<circle id="hub" class="tip" cx="280" cy="360" r="2"/>
+<circle id="disc" class="tip" cx="300" cy="226" r="2"/>
+<circle id="caliper" class="tip" cx="160" cy="50" r="2"/>
+<circle id="brake fluid" class="tip" cx="190" cy="110" r="2"/>
+<circle id="brake hose" class="tip" cx="114" cy="260" r="2"/>
+<circle id="piston" class="tip" cx="212" cy="168" r="2"/>
+<circle id="brake pads" class="tip" cx="321" cy="100" r="2"/>
+<circle id="squeezing force" class="tip" cx="362" cy="138" r="2"/>
+</svg>

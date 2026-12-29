@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="unit circle with an angle" data-also="trigonometric circle,trig circle,sine and cosine on the unit circle">
+<g id="axes"><path d="M110 205L472 205" fill="none" stroke="grey" stroke-width="2.4"/><path d="M463 200.7L472 205L463 209.3" fill="none" stroke="grey" stroke-width="2.4"/><path d="M280 376L280 28" fill="none" stroke="grey" stroke-width="2.4"/><path d="M275.7 37L280 28L284.3 37" fill="none" stroke="grey" stroke-width="2.4"/></g>
+<g id="angle"><path d="M280 205L322 205L321.9 202.1L321.6 199.2L321.1 196.3L320.4 193.4L319.5 190.6L318.4 187.9L317.1 185.3L315.6 182.7L314 180.3L312.2 178Z" fill="orange" stroke="orange" stroke-width="2"/></g>
+<g id="circle of radius 1"><path d="M430 205L429.7 195.2L428.7 185.4L427.1 175.7L424.9 166.2L422 156.8L418.6 147.6L414.5 138.7L409.9 130L404.7 121.7L399 113.7L392.8 106.1L386.1 98.9L378.9 92.2L371.3 86L363.3 80.3L355 75.1L346.3 70.5L337.4 66.4L328.2 63L318.8 60.1L309.3 57.9L299.6 56.3L289.8 55.3L280 55L270.2 55.3L260.4 56.3L250.7 57.9L241.2 60.1L231.8 63L222.6 66.4L213.7 70.5L205 75.1L196.7 80.3L188.7 86L181.1 92.2L173.9 98.9L167.2 106.1L161 113.7L155.3 121.7L150.1 130L145.5 138.7L141.4 147.6L138 156.8L135.1 166.2L132.9 175.7L131.3 185.4L130.3 195.2L130 205L130.3 214.8L131.3 224.6L132.9 234.3L135.1 243.8L138 253.2L141.4 262.4L145.5 271.3L150.1 280L155.3 288.3L161 296.3L167.2 303.9L173.9 311.1L181.1 317.8L188.7 324L196.7 329.7L205 334.9L213.7 339.5L222.6 343.6L231.8 347L241.2 349.9L250.7 352.1L260.4 353.7L270.2 354.7L280 355L289.8 354.7L299.6 353.7L309.3 352.1L318.8 349.9L328.2 347L337.4 343.6L346.3 339.5L355 334.9L363.3 329.7L371.3 324L378.9 317.8L386.1 311.1L392.8 303.9L399 296.3L404.7 288.3L409.9 280L414.5 271.3L418.6 262.4L422 253.2L424.9 243.8L427.1 234.3L428.7 224.6L429.7 214.8L430 205" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="scene"><path d="M394.9 108.6L398.8 105.3" fill="none" stroke="grey" stroke-width="2.4"/><path d="M401.9 102.7L405.8 99.5" fill="none" stroke="grey" stroke-width="2.4"/><path d="M408.9 96.8L412.8 93.6" fill="none" stroke="grey" stroke-width="2.4"/><path d="M416 90.9L419.8 87.7" fill="none" stroke="grey" stroke-width="2.4"/><path d="M423 85L426.8 81.8" fill="none" stroke="grey" stroke-width="2.4"/><path d="M383.9 205L383.9 194L394.9 194" fill="none" stroke="grey" stroke-width="2"/></g>
+<g id="cosine"><path d="M280 205L394.9 205" fill="none" stroke="blue" stroke-width="6"/></g>
+<g id="sine"><path d="M394.9 205L394.9 108.6" fill="none" stroke="red" stroke-width="6"/></g>
+<g id="tangent"><path d="M430 205L430 79.1" fill="none" stroke="green" stroke-width="6"/></g>
+<g id="radius"><path d="M280 205L394.9 108.6" fill="none" stroke="yellow" stroke-width="4"/></g>
+<g id="point on the circle"><circle cx="394.9" cy="108.6" r="6" fill="white" stroke="white" stroke-width="2"/></g>
+<circle id="axes" class="tip" cx="280" cy="36" r="2"/>
+<circle id="angle" class="tip" cx="310" cy="195" r="2"/>
+<circle id="circle of radius 1" class="tip" cx="171.1" cy="308.2" r="2"/>
+<circle id="cosine" class="tip" cx="374.9" cy="205" r="2"/>
+<circle id="sine" class="tip" cx="394.9" cy="167" r="2"/>
+<circle id="tangent" class="tip" cx="430" cy="150" r="2"/>
+<circle id="radius" class="tip" cx="348.9" cy="147.1" r="2"/>
+<circle id="point on the circle" class="tip" cx="394.9" cy="108.6" r="2"/>
+</svg>

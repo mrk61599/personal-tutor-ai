@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="parts of a circle" data-also="circle parts,circle geometry,radius and diameter,circle radius,circle diameter,circle circumference,radius of a circle,diameter of a circle,chord of a circle,sector of a circle,tangent to a circle,circumference of a circle,arc of a circle,circumference">
+<g id="sector"><path d="M300 195L435.23 158.77A140 140 0 0 0 359.17 68.12Z" fill="green" stroke="white" stroke-width="2.4"/></g>
+<g id="circumference"><circle cx="300" cy="195" r="140" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="diameter"><path d="M164.77 158.77L435.23 231.23" fill="none" stroke="yellow" stroke-width="4"/></g>
+<g id="radius"><path d="M300 195L192.75 284.99" fill="none" stroke="pink" stroke-width="4"/></g>
+<g id="chord"><path d="M423.61 260.73L343.26 328.15" fill="none" stroke="blue" stroke-width="4"/></g>
+<g id="arc"><path d="M287.8 55.53A140 140 0 0 0 185.32 114.7" fill="none" stroke="orange" stroke-width="8"/></g>
+<g id="tangent"><path d="M130 335L470 335" fill="none" stroke="purple" stroke-width="4"/><circle cx="300" cy="335" r="4.5" fill="purple" stroke="white" stroke-width="2"/></g>
+<g id="centre"><circle cx="300" cy="195" r="6" fill="white" stroke="white" stroke-width="2"/></g>
+<circle id="sector" class="tip" cx="372.77" cy="133.94" r="2"/>
+<circle id="circumference" class="tip" cx="162.13" cy="219.31" r="2"/>
+<circle id="diameter" class="tip" cx="411.08" cy="224.76" r="2"/>
+<circle id="radius" class="tip" cx="231.06" cy="252.85" r="2"/>
+<circle id="chord" class="tip" cx="383.44" cy="294.44" r="2"/>
+<circle id="arc" class="tip" cx="219.7" cy="80.32" r="2"/>
+<circle id="tangent" class="tip" cx="440" cy="335" r="2"/>
+<circle id="centre" class="tip" cx="300" cy="195" r="2"/>
+</svg>

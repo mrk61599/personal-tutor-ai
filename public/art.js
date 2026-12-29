@@ -177,6 +177,7 @@ export function fromSet(name, wanted = []) {
 
 // The tutor sometimes describes a picture that is already in the set.
 export function guess(subject, wanted) {
+  if (/\b(concave|diverging|fixed pulley|horseshoe)\b/i.test(subject)) return null; // another thing with nearly the same name
   const key = Object.keys(ART).find(k => ` ${plain(subject)} `.includes(` ${plain(k)} `));
   return key && wanted.filter(w => ART[key][1].some(p => same(p[0], w))).length >= wanted.length / 2 ? fromSet(key, wanted) : null;
 }

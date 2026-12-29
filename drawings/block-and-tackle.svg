@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="block and tackle pulley system" data-also="pulley,pulleys,pulley system,block and tackle,compound pulley">
+<g id="support"><rect x="130" y="24" width="330" height="20" rx="0" fill="brown" stroke="orange" stroke-width="2.4"/><path d="M290 44L290 66" fill="none" stroke="white" stroke-width="5"/></g>
+<g id="fixed pulleys"><circle cx="263" cy="112" r="24" fill="blue" stroke="white" stroke-width="2.6"/><circle cx="371" cy="112" r="24" fill="blue" stroke="white" stroke-width="2.6"/><path d="M263 112L263 72M371 112L371 72" fill="none" stroke="grey" stroke-width="7"/><rect x="174" y="64" width="205" height="14" rx="0" fill="grey" stroke="white" stroke-width="2.6"/><circle cx="263" cy="112" r="5" fill="white" stroke="white" stroke-width="2.6"/><circle cx="371" cy="112" r="5" fill="white" stroke="white" stroke-width="2.6"/></g>
+<g id="moving pulleys"><circle cx="209" cy="222" r="24" fill="green" stroke="white" stroke-width="2.6"/><circle cx="317" cy="222" r="24" fill="green" stroke="white" stroke-width="2.6"/><path d="M209 222L209 262M317 222L317 262" fill="none" stroke="grey" stroke-width="7"/><rect x="199" y="258" width="128" height="14" rx="0" fill="grey" stroke="white" stroke-width="2.6"/><circle cx="209" cy="222" r="5" fill="white" stroke="white" stroke-width="2.6"/><circle cx="317" cy="222" r="5" fill="white" stroke="white" stroke-width="2.6"/></g>
+<g id="rope"><path d="M182 78L182 222A27 27 0 0 0 236 222L236 112A27 27 0 0 1 290 112L290 222A27 27 0 0 0 344 222L344 112A27 27 0 0 1 398 112L398 262" fill="none" stroke="yellow" stroke-width="4.5"/></g>
+<g id="load"><path d="M263 272L263 288" fill="none" stroke="white" stroke-width="5"/><rect x="227" y="288" width="72" height="40" rx="3" fill="red" stroke="white" stroke-width="2.6"/></g>
+<g id="weight of load"><path d="M263 296L263 373.6" fill="none" stroke="orange" stroke-width="5"/><path d="M269.2 372.6L263 384L256.8 372.6Z" fill="orange" stroke="orange" stroke-width="1.5"/></g>
+<g id="effort"><path d="M398 262L398 274.4" fill="none" stroke="pink" stroke-width="5"/><path d="M403.8 273.5L398 284L392.2 273.5Z" fill="pink" stroke="pink" stroke-width="1.5"/></g>
+<circle id="support" class="tip" cx="146" cy="34" r="2"/>
+<circle id="fixed pulleys" class="tip" cx="383" cy="124" r="2"/>
+<circle id="moving pulleys" class="tip" cx="199" cy="234" r="2"/>
+<circle id="rope" class="tip" cx="398" cy="190" r="2"/>
+<circle id="load" class="tip" cx="237" cy="300" r="2"/>
+<circle id="weight of load" class="tip" cx="263" cy="352" r="2"/>
+<circle id="effort" class="tip" cx="398" cy="276" r="2"/>
+</svg>

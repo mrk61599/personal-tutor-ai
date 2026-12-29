@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="product life cycle" data-also="product lifecycle,product life-cycle,product life cycle curve,product life cycle graph,stages of a product life,life cycle of a product">
+<g id="introduction"><path d="M130 300L130 300C155.0 290.0 180.0 285.9 205 270L205 300Z" fill="purple" stroke="none" stroke-width="0"/></g>
+<g id="growth"><path d="M205 300L205 270C220.0 260.5 235.0 224.4 250 200C266.7 172.9 283.3 131.0 300 115L300 300Z" fill="green" stroke="none" stroke-width="0"/></g>
+<g id="maturity"><path d="M300 300L300 115C315.0 100.6 330.0 85.0 345 85C360.0 85.0 375.0 98.3 390 110L390 300Z" fill="orange" stroke="none" stroke-width="0"/></g>
+<g id="decline"><path d="M390 300L390 110C416.7 130.8 443.3 180.0 470 215L470 300Z" fill="red" stroke="none" stroke-width="0"/></g>
+<g id="scene"><path d="M205 60v9M205 76v9M205 92v9M205 108v9M205 124v9M205 140v9M205 156v9M205 172v9M205 188v9M205 204v9M205 220v9M205 236v9M205 252v9M205 268v9M205 284v9M300 60v9M300 76v9M300 92v9M300 108v9M300 124v9M300 140v9M300 156v9M300 172v9M300 188v9M300 204v9M300 220v9M300 236v9M300 252v9M300 268v9M300 284v9M390 60v9M390 76v9M390 92v9M390 108v9M390 124v9M390 140v9M390 156v9M390 172v9M390 188v9M390 204v9M390 220v9M390 236v9M390 252v9M390 268v9M390 284v9" fill="none" stroke="grey" stroke-width="1.8"/></g>
+<g id="time"><path d="M130 300H488M472 292L488 300L472 308" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="money"><path d="M130 350V34M122 48L130 32L138 48" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="profit"><path d="M130 322C142.7 326.0 155.3 334.0 168 334C183.7 334.0 199.3 313.9 215 300C230.0 286.7 245.0 260.7 260 248C275.0 235.3 290.0 218.0 305 218C318.3 218.0 331.7 223.3 345 228C360.0 233.2 375.0 246.4 390 254C416.7 267.5 443.3 278.0 470 290" fill="none" stroke="white" stroke-width="3.4"/></g>
+<g id="sales"><path d="M130 300C155.0 290.0 180.0 285.9 205 270C220.0 260.5 235.0 224.4 250 200C266.7 172.9 283.3 131.0 300 115C315.0 100.6 330.0 85.0 345 85C360.0 85.0 375.0 98.3 390 110C416.7 130.8 443.3 180.0 470 215" fill="none" stroke="yellow" stroke-width="4.5"/></g>
+<circle id="introduction" class="tip" cx="192" cy="288" r="2"/>
+<circle id="growth" class="tip" cx="270" cy="215" r="2"/>
+<circle id="maturity" class="tip" cx="345" cy="120" r="2"/>
+<circle id="decline" class="tip" cx="428" cy="185" r="2"/>
+<circle id="time" class="tip" cx="462" cy="300" r="2"/>
+<circle id="money" class="tip" cx="130" cy="60" r="2"/>
+<circle id="profit" class="tip" cx="345" cy="228" r="2"/>
+<circle id="sales" class="tip" cx="345" cy="85" r="2"/>
+</svg>

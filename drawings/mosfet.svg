@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="n-channel MOSFET" data-also="mosfet cross section,mosfet structure,mosfets,nmos transistor,nmos,field effect transistor,metal oxide semiconductor field effect transistor,mosfet transistor,enhancement mode mosfet">
+<g id="p-type body"><path d="M120 190H480V330H120Z" fill="pink" stroke="white" stroke-width="2.5"/></g>
+<g id="n-type source"><path d="M146 190H246V236Q246 252 230 252H162Q146 252 146 236Z" fill="blue" stroke="white" stroke-width="2.5"/><path d="M162 208H170M192 208H200M222 208H230M177 230H185M207 230H215" fill="none" stroke="dark" stroke-width="2.5"/></g>
+<g id="n-type drain"><path d="M354 190H454V236Q454 252 438 252H370Q354 252 354 236Z" fill="blue" stroke="white" stroke-width="2.5"/><path d="M370 208H378M400 208H408M430 208H438M385 230H393M415 230H423" fill="none" stroke="dark" stroke-width="2.5"/></g>
+<g id="channel"><path d="M246 190H354V204H246Z" fill="yellow" stroke="white" stroke-width="2"/><path d="M256 197H264M276 197H284M296 197H304M316 197H324M336 197H344" fill="none" stroke="dark" stroke-width="2.2"/></g>
+<g id="oxide layer"><path d="M238 174H362V190H238Z" fill="grey" stroke="white" stroke-width="2.5"/></g>
+<g id="gate"><path d="M238 134H362V174H238Z" fill="orange" stroke="white" stroke-width="2.5"/><path d="M257 154H267M262 149V159M282 154H292M287 149V159M308 154H318M313 149V159M333 154H343M338 149V159" fill="none" stroke="dark" stroke-width="2.5"/><path d="M300 134V78" fill="none" stroke="white" stroke-width="2.5"/><circle cx="300" cy="71" r="7" fill="none" stroke="white" stroke-width="2.5"/></g>
+<g id="metal contacts"><path d="M170 176H222V190H170ZM378 176H430V190H378Z" fill="white" stroke="grey" stroke-width="2"/><path d="M196 176V78M404 176V78" fill="none" stroke="white" stroke-width="2.5"/><circle cx="196" cy="71" r="7" fill="none" stroke="white" stroke-width="2.5"/><circle cx="404" cy="71" r="7" fill="none" stroke="white" stroke-width="2.5"/></g>
+<g id="body contact"><path d="M120 330H480V343H120Z" fill="white" stroke="grey" stroke-width="2"/><path d="M300 343V368" fill="none" stroke="white" stroke-width="2.5"/><circle cx="300" cy="375" r="7" fill="none" stroke="white" stroke-width="2.5"/></g>
+<circle id="p-type body" class="tip" cx="140" cy="300" r="2"/>
+<circle id="n-type source" class="tip" cx="156" cy="240" r="2"/>
+<circle id="n-type drain" class="tip" cx="444" cy="240" r="2"/>
+<circle id="channel" class="tip" cx="350" cy="201" r="2"/>
+<circle id="oxide layer" class="tip" cx="245" cy="182" r="2"/>
+<circle id="gate" class="tip" cx="355" cy="142" r="2"/>
+<circle id="metal contacts" class="tip" cx="176" cy="183" r="2"/>
+<circle id="body contact" class="tip" cx="465" cy="337" r="2"/>
+</svg>

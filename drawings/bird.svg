@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-view="outside" data-title="bird, seen from the side" data-also="birds,parts of a bird,body parts of a bird,songbird,small bird,perching bird,garden bird,bluebird,bird body,bird anatomy">
+<g id="scene"><path d="M110 350C190 338 300 352 380 344C430 340 460 346 490 338L490 358C450 366 420 360 380 364C300 372 190 358 110 370Z" fill="brown" stroke="white" stroke-width="2"/><path d="M150 352q20 6 44 2M340 356q24 2 44 -2M216 358q14 4 28 1" fill="none" stroke="orange" stroke-width="1.6"/><path d="M450 342C452 318 470 308 488 308C488 328 474 340 450 342ZM132 368C138 386 154 388 170 384C164 370 150 364 132 368Z" fill="green" stroke="white" stroke-width="2"/><path d="M452 340L482 314M136 370L164 382" fill="none" stroke="white" stroke-width="1.4"/></g>
+<g id="tail"><path d="M366 216L484 288L478 306L462 316L344 262Z" fill="blue" stroke="white" stroke-width="2.4"/><path d="M380 236L478 304M372 246L468 312" fill="none" stroke="white" stroke-width="1.6"/></g>
+<g id="legs"><path d="M272 292L276 340M308 294L316 338" fill="none" stroke="white" stroke-width="9"/><path d="M272 292L276 340M308 294L316 338" fill="none" stroke="grey" stroke-width="5"/></g>
+<g id="back"><path d="M196 152C186 140 182 122 186 104C190 76 226 62 254 78C282 94 300 124 330 150C360 176 388 206 400 236C392 262 352 290 310 302C262 314 214 292 196 246C184 214 188 180 196 152Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="belly"><path d="M210 268C234 302 270 312 310 302C352 290 388 262 399 238C350 262 290 262 240 236Z" fill="white" stroke="white" stroke-width="2"/></g>
+<g id="breast"><path d="M196 152C188 180 184 214 196 246C206 274 226 292 252 300C274 276 272 210 238 160C224 164 208 162 196 152Z" fill="orange" stroke="white" stroke-width="2"/></g>
+<g id="wing"><path d="M246 176C262 148 304 150 336 176C370 204 402 238 436 276C398 276 350 272 312 256C272 240 240 212 246 176Z" fill="blue" stroke="white" stroke-width="2.6"/><path d="M262 206C276 212 284 204 288 196C294 210 306 210 312 200C318 214 330 214 336 204M276 230C290 236 300 228 304 220C312 234 326 234 332 224C340 238 352 238 358 228M330 252C346 246 364 246 380 252M352 262C372 254 392 256 408 266M372 232C388 240 404 254 420 268" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="beak"><path d="M188 106L150 118L190 130Z" fill="yellow" stroke="white" stroke-width="2.2"/><path d="M152 118L186 119" fill="none" stroke="brown" stroke-width="1.8"/></g>
+<g id="eye"><circle cx="214" cy="106" r="8" fill="black" stroke="white" stroke-width="2.4"/><circle cx="211" cy="103" r="1.6" fill="white" stroke="white" stroke-width="1"/></g>
+<g id="feet"><path d="M276 340C262 336 248 342 244 354M276 340C268 342 262 350 262 360M276 340C276 346 280 352 278 362M276 340C286 338 294 344 296 354M316 338C302 334 288 340 286 350M316 338C308 342 304 350 304 358M316 338C318 346 320 352 320 362M316 338C328 336 336 342 338 352" fill="none" stroke="yellow" stroke-width="4"/></g>
+<circle id="beak" class="tip" cx="164" cy="118" r="2"/>
+<circle id="eye" class="tip" cx="214" cy="106" r="2"/>
+<circle id="breast" class="tip" cx="212" cy="220" r="2"/>
+<circle id="belly" class="tip" cx="300" cy="288" r="2"/>
+<circle id="back" class="tip" cx="290" cy="116" r="2"/>
+<circle id="wing" class="tip" cx="372" cy="250" r="2"/>
+<circle id="tail" class="tip" cx="440" cy="280" r="2"/>
+<circle id="legs" class="tip" cx="274" cy="320" r="2"/>
+<circle id="feet" class="tip" cx="336" cy="346" r="2"/>
+</svg>

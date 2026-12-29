@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="angles in parallel lines" data-also="parallel lines and a transversal,parallel lines cut by a transversal,transversal and parallel lines,angles on parallel lines,parallel line angles,corresponding angles,alternate angles,co-interior angles,transversal line,vertically opposite angles,vertical angles,cointerior angles">
+<g id="corresponding angles"><path d="M340.41 130L357.41 100.56A34 34 0 0 0 306.41 130Z" fill="yellow" stroke="none"/><path d="M259.59 270L276.59 240.56A34 34 0 0 0 225.59 270Z" fill="yellow" stroke="none"/></g>
+<g id="alternate angles"><path d="M340.41 130L306.41 130A34 34 0 0 0 323.41 159.44Z" fill="pink" stroke="none"/><path d="M259.59 270L293.59 270A34 34 0 0 0 276.59 240.56Z" fill="pink" stroke="none"/></g>
+<g id="cointerior angles"><path d="M320.41 164.64L313.41 176.77A54 54 0 0 0 394.41 130L380.41 130A40 40 0 0 1 320.41 164.64Z" fill="blue" stroke="none"/><path d="M299.59 270L313.59 270A54 54 0 0 0 286.59 223.23L279.59 235.36A40 40 0 0 1 299.59 270Z" fill="blue" stroke="none"/></g>
+<g id="vertically opposite angles"><path d="M279.59 235.36L286.59 223.23A54 54 0 0 0 205.59 270L219.59 270A40 40 0 0 1 279.59 235.36Z" fill="green" stroke="none"/><path d="M239.59 304.64L232.59 316.77A54 54 0 0 0 313.59 270L299.59 270A40 40 0 0 1 239.59 304.64Z" fill="green" stroke="none"/></g>
+<g id="parallel lines"><path d="M125 130L475 130" fill="none" stroke="white" stroke-width="3.4"/><path d="M446 122L456 130L446 138" fill="none" stroke="white" stroke-width="3"/><path d="M125 270L475 270" fill="none" stroke="white" stroke-width="3.4"/><path d="M446 262L456 270L446 278" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="transversal"><path d="M397.91 30.41L202.09 369.59" fill="none" stroke="orange" stroke-width="3.4"/></g>
+<circle id="corresponding angles" class="tip" cx="324.99" cy="111.61" r="2"/>
+<circle id="alternate angles" class="tip" cx="319.63" cy="142" r="2"/>
+<circle id="cointerior angles" class="tip" cx="363.91" cy="170.7" r="2"/>
+<circle id="vertically opposite angles" class="tip" cx="283.09" cy="310.7" r="2"/>
+<circle id="parallel lines" class="tip" cx="420" cy="270" r="2"/>
+<circle id="transversal" class="tip" cx="382.91" cy="56.39" r="2"/>
+</svg>
