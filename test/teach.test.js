@@ -41,11 +41,11 @@ test('the plan comes after the first sentence, and an early end is refused while
   assert.deepEqual(plan, PLAN);
   assert.ok(!steps.some(s => s.done));
   assert.equal(asked.length, 1);
-  assert.match(asked[0].at(-1).content, /SECOND line is not a step/);
+  assert.match(asked[0].at(-1).content, /THIRD line is not a step/);
   // The next part is told what is left, and may then end the lesson.
   const next = await turn({ ...TOPIC, plan, history: [{ role: 'tutor', steps }, GO] }, [{ say: 'The hand does not always go so far.' }, QUARTER[0], QUARTER[1], { ...QUARTER[2], done: true }]);
   assert.match(asked[0].at(-1).content, /1\. half past.*\[done\]\n2\. quarter past.*\[not yet\]\nTeach point 2/);
-  assert.doesNotMatch(asked[0].at(-1).content, /SECOND line is not/);
+  assert.doesNotMatch(asked[0].at(-1).content, /THIRD line is not/);
   assert.equal(next.steps.at(-1).done, true);
 });
 
@@ -155,7 +155,8 @@ test('numbers are read in figures and in words', () => {
 });
 
 test('answers are told from the numbers of the problem', () => {
-  assert.deepEqual(answersIn('x\n**ANSWERS:** x = 5 | $53.1^\\circ$ | mitochondria | yes'), [{ value: 5, unit: '' }, { value: 53.1, unit: '°' }, { text: 'mitochondria' }]);
+  const plain = answersIn('x\n**ANSWERS:** x = 5 | $53.1^\\circ$ | mitochondria | yes').map(({ value, unit, text }) => (text ? { text } : { value, unit }));
+  assert.deepEqual(plain, [{ value: 5, unit: '' }, { value: 53.1, unit: '°' }, { text: 'mitochondria' }]);
   const s = secretsOf({ topic: 'Solve 2x + 3 = 13', notes: 'ANSWERS: 5' });
   assert.equal(leaksIn('There are 5 blocks.', s).length, 0); // a small number is only the answer when it is said to be
   for (const t of ['so x = 5', 'x is {1} five', 'x equals 5']) assert.equal(leaksIn(t, s).length, 1, t);
