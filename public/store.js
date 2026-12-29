@@ -20,3 +20,7 @@ export const put = (store, v) => run(store, 'readwrite', s => s.put(v));
 export const get = (store, id) => run(store, 'readonly', s => s.get(id));
 export const remove = (store, id) => run(store, 'readwrite', s => s.delete(id));
 export const all = async store => (await run(store, 'readonly', s => s.getAll())).sort((a, b) => b.updated - a.updated);
+
+// Asks the browser once not to clear the lessons away when the disk gets full.
+let asked = false;
+export function protect() { if (asked) return; asked = true; navigator.storage?.persist?.().catch(() => {}); }

@@ -4,7 +4,10 @@ import { captions, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
 import { progress } from './plan.js';
 import { readFile, readLink } from './sources.js';
-import { sample } from './sample.js';
+import { samples } from './sample.js';
+import { bar, drawSamples, drawShelf, drawSubjects } from './home.js';
+import { courseProgress, GO, nameOf, stateOf } from './progress.js';
+import './screen.js';
 import * as store from './store.js';
 import * as voice from './voice.js';
 import { fileName, saveJson, savePng, saveVideo } from './export.js';
@@ -34,13 +37,11 @@ async function post(url, body, signal) {
   return url === '/api/turn' ? res : res.json();
 }
 const version = document.querySelector('meta[name=app-version]')?.content;
-const GO = 'Please go on.'; // sent when the student only listens; never shown on the board
-const nameOf = l => l.title ?? l.topic;
 const payload = l => ({ topic: l.topic, mode: l.mode, level: l.level, language: l.language, notes: l.notes, plan: l.plan, source: l.source, images: l.images, web: prefs.pictures !== 'off', history: l.history.map(h => (h.steps ? { ...h, steps: h.steps.map(s => (s.board?.img ? { ...s, board: { ...s.board, img: undefined } } : s)) } : h)) });
 async function keep(l = lesson) {
   if (l.sample) return;
   l.updated = Date.now();
-  try { await store.put('lessons', l); } catch { notice('This lesson could not be saved in the browser.'); }
+  try { await store.put('lessons', l); store.protect(); } catch { notice('This lesson could not be saved in the browser.'); }
 }
 
 /* ---------- settings ---------- */
@@ -391,22 +392,30 @@ async function showStill() {
 /* ---------- lesson screen ---------- */
 function show(id) { for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id; scrollTo(0, 0); }
 
-async function openLesson(l, { start = false } = {}) {
+const HINT = { new: 'Interrupt whenever you like', question: 'Your answer', stopped: 'Ask, or press Send to go on', finished: 'Ask anything else' };
+
+async function openLesson(l, { start = false, goOn = false } = {}) {
   halt();
   const my = turn;
+  if (!Array.isArray(l.history)) l.history = []; // a damaged one still opens, with its question
   lesson = l;
   $('#lesson-title').textContent = nameOf(l);
   showPlan(l);
+  const course = /^([\w.-]+)\/\d+$/.exec(l.courseRef ?? '')?.[1];
+  $('#to-course').hidden = !course; $('#to-course').href = `#/course/${course}`;
   inLanguage(l.language); $('#board').dir = $('#caption').dir = l.language === 'Arabic' ? 'rtl' : 'ltr';
   $('#recap').hidden = true; $('#recap').replaceChildren();
   $('#answer').value = ''; $('#caption').textContent = '';
-  for (const e of [$('#answer'), $('#mic'), $('#reply .go')]) e.disabled = !!l.sample;
-  $('#answer').placeholder = l.sample ? 'This is a recording. Start your own lesson to ask questions.' : 'Interrupt whenever you like';
+  for (const e of [$('#answer'), $('#mic'), $('#reply button.go')]) e.hidden = !!l.sample || (e.id === 'mic' && !voice.canListen); // nobody answers in a sample
+  $('#own').hidden = !l.sample;
+  $('#answer').placeholder = HINT.new;
   show('lesson'); buttons();
   if (l.sample) return replay();
   await showStill();
   if (my !== turn) return; // another lesson was opened meanwhile
-  if (start || !l.history.length) tutorTurn();
+  if (start || !l.history.length) return tutorTurn();
+  $('#answer').placeholder = HINT[stateOf(l)];
+  if (goOn && stateOf(l) === 'stopped') { $('#answer').placeholder = HINT.new; $('#reply').requestSubmit(); } // the same as pressing Send with nothing typed
 }
 
 function begin(fields) {
@@ -477,13 +486,13 @@ $('#recap-open').addEventListener('click', async () => {
   const fresh = l.recapAt === l.history.length || l.sample;
   if (!l.recap || !fresh) {
     box.replaceChildren(make('p', 'Writing your recap and quiz…'));
-    box.scrollIntoView({ behavior: 'smooth' });
+    box.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
     try { l.recap = await post('/api/recap', payload(l)); l.recapAt = l.history.length; await keep(l); }
     catch (e) { if (l === lesson) box.replaceChildren(make('p', e.message)); return; }
     if (l !== lesson) return;
   }
   drawRecap(l.recap);
-  box.scrollIntoView({ behavior: 'smooth' });
+  box.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
 });
 
 function drawRecap({ notes, quiz, cards }) {
@@ -596,7 +605,6 @@ $('#ask').addEventListener('submit', async e => {
   } catch (err) { notice(err.message); } finally { go.disabled = false; }
 });
 $('#topic').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#ask').requestSubmit(); } });
-$('#sample').addEventListener('click', () => { location.hash = '#/sample'; });
 $('#import').addEventListener('change', async e => {
   let l = null;
   try { l = cleanLesson(JSON.parse(await e.target.files[0].text())); } catch { /* not a lesson */ }
@@ -609,55 +617,54 @@ $('#import').addEventListener('change', async e => {
   e.target.value = '';
 });
 
-async function drawShelf() {
-  const items = [...(await store.all('courses')).map(c => ({ ...c, course: true })), ...await store.all('lessons')].sort((a, b) => b.updated - a.updated);
-  $('#lessons').replaceChildren(...(items.length ? items.map(l => {
-    const li = make('li'), a = make('a'), x = make('button', 'Delete', 'plain');
-    a.href = `#/${l.course ? 'course' : 'lesson'}/${l.id}`;
-    const name = nameOf(l);
-    a.append(make('b', name.length > 90 ? name.slice(0, 88) + '…' : name), make('small', l.course ? `Course, ${l.lessons.length} lessons` : new Date(l.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })));
-    x.setAttribute('aria-label', `Delete ${name}`);
-    // The first press arms the button, the second deletes.
-    x.addEventListener('click', async () => {
-      if (x.textContent === 'Delete') { x.textContent = 'Sure?'; setTimeout(() => { x.textContent = 'Delete'; }, 3000); return; }
-      await store.remove(l.course ? 'courses' : 'lessons', l.id); drawShelf();
-    });
-    li.append(a, x);
-    return li;
-  }) : [make('li', 'Lessons you start are kept here, in this browser only.', 'empty')]));
+// A question from the subject list goes on the slate, where the level and the way of working can still be changed.
+function pick(question, subject) {
+  $('#topic').value = question;
+  $('#level').value = subject.level ?? prefs.level;
+  $('#picked').textContent = 'Your question is on the board. Press Start lesson.';
+  $('#ask').scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  $('#ask .go').focus({ preventScroll: true });
 }
+drawSubjects(pick);
+drawSamples();
 
 async function openCourse(id) {
   const c = await store.get('courses', id);
   if (!c) { location.hash = '#/'; return; }
-  const taken = await store.all('lessons');
-  $('#course h1').textContent = c.title;
-  $('#course ol').replaceChildren(...c.lessons.map((l, i) => {
-    const li = make('li', l.title), old = taken.find(t => t.courseRef === `${id}/${i}`), b = make('button', old ? 'Open again' : 'Start', old ? '' : 'go');
-    b.addEventListener('click', () => (old ? (location.hash = `#/lesson/${old.id}`)
+  const { list, done, next } = courseProgress(c, await store.all('lessons'));
+  $('#course h1').textContent = nameOf(c);
+  $('#course-progress').replaceChildren(make('span', done === list.length ? 'All lessons finished' : `${done} of ${list.length} lessons finished`), bar(done, list.length));
+  $('#course ol').replaceChildren(...list.map(({ plan: l, lesson: old, state }, i) => {
+    const li = make('li', l.title), b = make('button', state === 'finished' ? 'Open again' : old ? 'Continue' : 'Start', i === next ? 'go' : '');
+    b.setAttribute('aria-label', `${b.textContent}: ${l.title}`);
+    b.addEventListener('click', () => (old ? (location.hash = `#/lesson/${old.id}${state === 'finished' ? '' : '/go'}`)
       : begin({ topic: `${l.title}. ${l.goal}`, mode: 'topic', level: c.level, language: c.language, source: c.source, images: c.images, courseRef: `${id}/${i}` })));
     li.append(make('p', l.goal), b);
+    if (state === 'finished') li.append(make('small', 'Finished'));
     return li;
   }));
   show('course');
 }
 
 async function route() {
-  const here = location.hash, [, page, id] = here.split('/');
+  const here = location.hash, [, page, id, act] = here.split('/');
   notice('');
+  if (playing && lesson) await keep(lesson); // left in the middle of a step: the list shows how far it got
+  if (location.hash !== here) return;
   if (page === 'lesson' && id) {
-    const l = await store.get('lessons', id);
+    const l = await store.get('lessons', id).catch(() => null);
     if (location.hash !== here) return; // the student went on somewhere else
-    if (l) return openLesson(l);
+    if (act) history.replaceState(null, '', `#/lesson/${id}`); // going on happens once, not at every refresh
+    if (l) return openLesson(l, { goOn: act === 'go' });
   }
   halt();
-  if (page === 'sample') return openLesson({ ...structuredClone(sample), sample: true });
+  if (page === 'sample') return openLesson({ ...structuredClone(samples.find(x => x.id === id) ?? samples[0]), sample: true });
   if (page === 'course' && id) return openCourse(id);
   lesson = null;
   show('home');
-  await drawShelf();
+  await drawShelf().catch(() => notice('Your saved lessons could not be read just now. They are still in this browser: close other tabs of this app and refresh.'));
   const s = await fetch('/api/status').then(r => r.json()).catch(() => ({ ok: false, problem: 'The tutor server is not running.' }));
-  if (!s.ok && !$('#home').hidden) notice(`No model is ready yet. ${s.problem} The sample lesson works without one.`);
+  if (!s.ok && !$('#home').hidden) notice(`No model is ready yet. ${s.problem ?? s.error ?? ''} The lessons to watch work without one.`);
 }
 addEventListener('hashchange', route);
 addEventListener('popstate', () => { if (!location.hash) route(); });

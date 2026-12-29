@@ -13,7 +13,9 @@ npm install
 npm start
 ```
 
-Open http://localhost:4321. **Watch a sample** works straight away. For your own lessons, connect a model.
+Open http://localhost:4321. The four **Lessons to watch** work straight away. For your own lessons, connect a model.
+
+The start screen has the question first, then your saved lessons with how far you got and a **Continue** button, and then 22 subjects. Each subject shows drawings the tutor can really make; press one to put its question on the board.
 
 **Best free result, Google Gemini:** get a free key at [Google AI Studio](https://aistudio.google.com/apikey), copy `.env.example` to `.env`, and fill in the Gemini lines. This gives the fastest lessons and the natural teacher voice. Google sets daily limits, and may use what you send on the free tier to improve its products. When one model is busy or used up, the app moves to the next, and finally to Ollama if you have it.
 
@@ -89,6 +91,9 @@ No build step.
 | `public/export.js` | pictures and videos |
 | `public/parse.js` | cleans model output before anything is drawn |
 | `public/app.js` | screens and lesson player |
+| `public/home.js`, `public/subjects.js`, `public/sample.js` | start screen, its subjects and questions, and the lessons to watch |
+| `public/progress.js` | how far a saved lesson or course got |
+| `lib/mini.js` | small chalk versions of the drawings, served at `/mini/<name>.svg` |
 
 **To add a drawing,** put an SVG (600 x 400) in `drawings/`: one `<g id="part name">` per part from back to front, a `<circle id="part name" class="tip">` where its label should point, and `data-title` and `data-also` (other names) on the `<svg>`. Colours are plain names such as `red` or `grey`.
 

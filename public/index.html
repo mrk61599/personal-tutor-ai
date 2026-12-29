@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Personal Tutor AI</title>
 <meta name="description" content="A free, open source tutor that talks and draws until it makes sense.">
 <meta name="theme-color" content="#1d2f3a">
@@ -19,18 +19,18 @@
 <header>
   <a class="brand" href="#/"><img src="/icon.svg" alt="" width="28" height="28">Personal Tutor</a>
   <div class="settings">
-    <label>Voice <select id="voice"><option value="teacher">Teacher (natural, any language)</option><option value="browser">Built-in</option><option value="kokoro">On this device (English, 92 MB download)</option><option value="off">Off, captions only</option></select></label>
-    <label>Speed <select id="rate"><option>0.8</option><option selected>1</option><option>1.2</option><option>1.5</option></select></label>
+    <label><span>Voice</span> <select id="voice"><option value="teacher">Teacher (natural, any language)</option><option value="browser">Built-in</option><option value="kokoro">On this device (English, 92 MB download)</option><option value="off">Off, captions only</option></select></label>
+    <label><span>Speed</span> <select id="rate"><option>0.8</option><option selected>1</option><option>1.2</option><option>1.5</option></select></label>
   </div>
 </header>
 <p id="notice" role="status" hidden></p>
 
 <main id="home">
   <form id="ask" class="slate">
-    <h1><label for="topic">What are you stuck on?</label></h1>
+    <h1><label for="topic">What do you want to learn?</label></h1>
     <textarea id="topic" rows="3" maxlength="4000" placeholder="I can factor x² + 5x + 6, but not when there is a number in front of the x²"></textarea>
     <ul id="attached"></ul>
-    <div class="row">
+    <div class="row add">
       <label class="button ghost">Add photo or file<input id="files" type="file" multiple accept="image/*,.pdf,.pptx,.docx,.txt,.md,.csv,.tex"></label>
       <button type="button" class="ghost" id="addlink">Add link</button>
       <button type="button" class="ghost" id="dictate">Speak</button>
@@ -43,24 +43,36 @@
       <label><input type="radio" name="mode" value="exam"><b>Exam</b><span>Key points, traps, then questions</span></label>
       <label><input type="radio" name="mode" value="course"><b>Course</b><span>Plan a series of lessons</span></label>
     </fieldset>
-    <div class="row">
+    <div class="row last">
       <label>Level <select id="level"><option>primary school</option><option>middle school</option><option selected>high school</option><option>university</option><option>adult beginner</option></select></label>
       <label>Language <select id="language"></select></label>
       <label>Online pictures <select id="pictures"><option value="on">On</option><option value="off">Off</option></select></label>
       <button class="go">Start lesson</button>
     </div>
+    <p id="picked" class="unseen" role="status"></p>
   </form>
   <section id="shelf">
-    <div class="shelf-head"><h2>Your lessons</h2><button class="plain" id="sample">Watch a sample</button><label class="plain button">Open a lesson file<input id="import" type="file" accept=".json"></label></div>
+    <div class="shelf-head"><h2>Your lessons</h2><label class="plain button">Open a lesson file<input id="import" type="file" accept=".json"></label></div>
     <ul id="lessons"></ul>
+  </section>
+  <section id="watch">
+    <h2>Lessons to watch</h2>
+    <p>Ready made. They need no key and no model.</p>
+    <ul id="samples"></ul>
+  </section>
+  <section id="browse">
+    <h2>Or pick something the tutor can draw</h2>
+    <div id="subjects"></div>
+    <div id="subject" class="slate" role="region" hidden></div>
   </section>
 </main>
 
-<main id="course" hidden><h1></h1><ol></ol></main>
+<main id="course" hidden><h1></h1><p id="course-progress"></p><ol></ol></main>
 
 <main id="lesson" hidden>
   <div class="lesson-head">
     <h1 id="lesson-title"></h1>
+    <a class="plain button" id="to-course" hidden>Course</a>
     <details class="menu"><summary>Save or share</summary><div>
       <button data-save="png">Board as picture (PNG)</button>
       <button data-save="pdf">Board as PDF (print)</button>
@@ -76,9 +88,10 @@
     <p id="caption" aria-live="polite"></p>
     <form id="reply">
       <button type="button" id="pause">Pause</button>
-      <input id="answer" autocomplete="off" maxlength="4000" aria-label="Your answer or question" placeholder="Interrupt whenever you like">
+      <input id="answer" autocomplete="off" maxlength="4000" aria-label="Your answer or question" enterkeyhint="send" placeholder="Interrupt whenever you like">
       <button type="button" id="mic">Speak</button>
       <button class="go">Send</button>
+      <a class="button go" id="own" href="#/" hidden>Start your own lesson</a>
     </form>
   </div>
   <section id="recap" hidden></section>
