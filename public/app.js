@@ -252,8 +252,9 @@ async function breathe(ms, my) {
 
 const MOST_TURNS = 16; // a lecture ends here even if the tutor would go on
 // Models like to stop early. A lecture has at least this many parts, and more when detail or study material is involved.
-// With a plan the server sees to it that every point is taught, so only the plan counts then.
-const leastTurns = l => (l.plan?.length ? Math.min(2, l.plan.length) : /detail|thorough|in depth|everything|full|whole|chapter|step by step/i.test(l.topic) ? 6 : l.source || l.images?.length ? 4 : 3);
+// With a plan the server sees to it that every point is taught, so fewer are enough then.
+const DETAIL = /detail|thorough|in depth|everything|full|whole|chapter|step by step/i;
+const leastTurns = l => (DETAIL.test(l.topic) ? (l.plan?.length ? Math.min(6, Math.max(3, l.plan.length)) : 6) : l.plan?.length ? 2 : l.source || l.images?.length ? 4 : 3);
 const READ_OUT = 320; // letters of a problem that is read aloud
 
 // The tutor teaches: each step plays while later ones are still being written.
