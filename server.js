@@ -1,22 +1,23 @@
 import http from 'node:http';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chat, complete, config, LLMError, status } from './lib/llm.js';
-import { artParts, cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream, slim } from './public/parse.js';
-import { artPrompt, pickPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
-import { artSchema, courseSchema, recapSchema, turnSchema } from './lib/schema.js';
+import { cleanCourse, cleanRecap, cleanStep, firstObject, ObjectStream, slim } from './public/parse.js';
+import { artPrompt, fixPrompt, judgePrompt, pickPrompt, coursePrompt, notesPrompt, recapPrompt, turnPrompt } from './lib/prompts.js';
+import { courseSchema, recapSchema, turnSchema } from './lib/schema.js';
 import { chooseIcon, iconPaths } from './lib/icons.js';
+import { Collection, partNames, readSvg, toBoard } from './lib/illustrator.js';
 import { speech } from './lib/speech.js';
-import { fetchUrl, htmlToText, pickRelevant } from './lib/source.js';
+import { decodeText, fetchUrl, htmlToText, pickRelevant } from './lib/source.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json' };
 const VENDOR = {
   mp4: 'mp4-muxer/build', katex: 'katex/dist', pdfjs: 'pdfjs-dist/build', fflate: 'fflate/esm', kalam: '@fontsource/kalam', atkinson: '@fontsource/atkinson-hyperlegible', smiles: 'smiles-drawer/dist', d3array: 'd3-array/dist', d3geo: 'd3-geo/dist', topojson: 'topojson-client/dist', atlas: 'world-atlas' };
-const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://bioicons.com; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://en.wikipedia.org https://www.wikidata.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://bioicons.com; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 // The optional natural voice runs in one worker, and only that file may reach the model hosts.
 const VOICE_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; worker-src blob:";
 // Lets an open tab notice that it is older than the server.
@@ -24,6 +25,8 @@ const VERSION = ['public', 'lib', '.'].reduce((h, d) => { for (const f of readdi
 const MAX_BODY = 25 * 1024 * 1024;
 
 class BadRequest extends Error {}
+
+const drawings = new Collection();
 
 async function readJson(req) {
   if (!req.headers['content-type']?.startsWith('application/json')) throw new BadRequest('Send JSON.');
@@ -33,17 +36,25 @@ async function readJson(req) {
     if ((size += c.length) > MAX_BODY) throw new BadRequest('That is too much material for one lesson.');
     parts.push(c);
   }
-  try { return JSON.parse(Buffer.concat(parts)); } catch { throw new BadRequest('Bad JSON.'); }
+  let body;
+  try { body = JSON.parse(Buffer.concat(parts)); } catch { throw new BadRequest('Bad JSON.'); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequest('Bad JSON.');
+  return body;
 }
 
 // Weaker models sometimes pick a ready picture of something else, or boxes with words in them. Better nothing than the wrong thing.
-const stems = s => new Set((s.toLowerCase().match(/[a-z]{4,}/g) ?? []).map(w => w.replace(/s$/, '')));
+const COMMON = new Set('the and for how why what who when where are was has have its this that these those with from into onto out over you your our they their can cut open part inside structure anatomy work working simple human cross section seen side view front top big small main left right upper lower inner outer middle body life'.split(' '));
+const stems = s => new Set((s.toLowerCase().match(/[a-z]{3,}/g) ?? []).map(w => w.replace(/(?<!s)s$/, '')).filter(w => !COMMON.has(w)));
 export function fits(step, lesson) {
   const b = step?.board;
-  if (b?.type === 'drawing' && b.ready) {
-    const about = stems(`${lesson.topic} ${lesson.title ?? ''} ${step.say}`), key = stems(b.ready.replace('circuit', 'circuit battery voltage resistor current electric'));
-    if (![...key].some(w => about.has(w)) && ![...stems(b.parts.map(p => p.name).join(' '))].filter(w => about.has(w)).length) delete step.board;
+  // Only English words can be compared with the names of the drawings.
+  if (b?.type === 'drawing' && (lesson.language ?? 'English') === 'English' && (b.ready || drawings.items.has(b.key))) {
+    const topic = stems(`${lesson.topic} ${lesson.title ?? ''}`), about = new Set([...topic, ...stems(step.say)]), key = stems(b.ready ? b.ready.replace('circuit', 'circuit battery voltage resistor current electric') : [b.key, ...drawings.items.get(b.key).also].join(' '));
+    // The thing itself is spoken of, or at least two words of its parts are, one of them in the subject of the lesson.
+    const named = [...stems(b.parts.map(p => p.name).join(' '))].filter(w => about.has(w));
+    if (![...key].some(w => about.has(w)) && !(named.length > 1 && named.some(w => topic.has(w)))) delete step.board;
   }
+  if (b?.type === 'calc' && lesson.mode === 'homework') b.hide = true; // the student works it out
   if (b?.type === 'sketch' && lesson.mode === 'topic' && b.shapes.every(x => x.kind === 'rect' || x.kind === 'label' || x.text)) {
     const names = b.shapes.map(x => x.text).filter(Boolean).slice(0, 5);
     if (names.length) step.board = { type: 'icons', items: names.map(t => ({ icon: t, n: 1, label: t, strokes: [] })), arrows: b.shapes.some(x => x.kind === 'arrow') }; else delete step.board;
@@ -52,9 +63,34 @@ export function fits(step, lesson) {
   return step && (step.say || step.board || step.done) ? step : null;
 }
 
+// Puts a finished drawing on the board when there is one of the subject, also when the tutor only asked for a photo of it.
+export function dress(raw, set = drawings) {
+  const b = raw?.board, text = v => (typeof v === 'string' ? v : '');
+  if (!b || !['drawing', 'photo'].includes(b.type) || b.kind === 'person') return raw;
+  const list = Array.isArray(b.parts) ? b.parts : [], wanted = list.map(p => text(p?.name ?? p)).filter(Boolean), said = Object.fromEntries(list.filter(p => text(p?.name) && text(p.label)).map(p => [p.name, p.label.slice(0, 40)])), photo = b.type === 'photo';
+  const art = set.match(text(photo ? b.search : b.ready || b.subject), b.ready ? [] : wanted, photo);
+  if (!art) return raw;
+  const extra = { subject: art.title, key: art.key, ...((b.note || b.caption) && { note: b.note || b.caption }) };
+  if (wanted.length) return { ...raw, board: toBoard(art, wanted, extra, said) };
+  // No parts were named: take the ones the sentence speaks of, each at its own word.
+  let say = text(raw.say).replace(/\{\d+\}\s*/g, '');
+  const at = partNames(art).map(n => ({ n, i: say.toLowerCase().search(new RegExp(`\\b${n.toLowerCase().replace(/s$/, '').replace(/[^\p{L}\p{N} ]/gu, '.')}`, 'u')) })).filter(x => x.i >= 0).sort((p, q) => p.i - q.i).slice(0, 6);
+  for (const [k, x] of [...at.entries()].reverse()) say = `${say.slice(0, x.i)}{${k + 1}} ${say.slice(x.i)}`;
+  return { ...raw, say: at.length ? say : raw.say, board: toBoard(art, at.map(x => x.n), extra) };
+}
+
+// One step as the model wrote it, made safe and shown as well as possible.
+export function prepare(raw, lesson) {
+  const step = fits(cleanStep(dress(raw)), lesson);
+  return raw?.board?.type === 'photo' && !step?.board ? cleanStep(raw) : step; // the drawing did not belong here: look for the photo after all
+}
+
+// New drawings wait here until a model has looked at them. Only good ones are kept for next time.
+const drafts = new Map();
+
 // The model's own list of pictures with people or foreign labels overrules its choice.
 export function allowedPick(a, count) {
-  const pick = Number(a?.pick), no = [a?.people, a?.foreign].flatMap(x => (Array.isArray(x) ? x.map(Number) : []));
+  const n = v => (typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN), pick = n(a?.pick), no = [a?.people, a?.foreign].flat().map(n);
   return Number.isInteger(pick) && pick >= 1 && pick <= count && !no.includes(pick) ? pick : 0;
 }
 
@@ -90,9 +126,9 @@ const routes = {
     let sent = 0;
     const send = o => { if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }); res.write(JSON.stringify(o) + '\n'); };
     try {
-      for await (const t of chat(cfg, turnPrompt(l), { images: l.images, signal, schema: turnSchema, ...(l.history.length && !cfg.hedgeMs && { hedgeMs: 3500 }) })) { // later parts are written ahead of time, so the better model may take longer
+      for await (const t of chat(cfg, turnPrompt({ ...l, drawings: cfg.provider === 'ollama' ? drawings.list().map(d => d.split(':')[0]) : drawings.list() }), { images: l.images, signal, schema: turnSchema, ...(l.history.length && !cfg.hedgeMs && { hedgeMs: 3500 }) })) { // later parts are written ahead of time, so the better model may take longer
         for (const raw of parser.push(t)) {
-          const step = fits(cleanStep(raw), l);
+          const step = prepare(raw, l);
           if (step) { send(step); sent++; }
         }
       }
@@ -103,23 +139,39 @@ const routes = {
     }
     res.end();
   },
+  // Draws one thing. "better" asks the slower, more careful model.
   async '/api/draw'(b, res, cfg, signal) {
-    const want = cleanStep({ board: { type: 'drawing', subject: b.subject, parts: b.parts } })?.board;
-    if (!want) throw new BadRequest('Nothing to draw.');
-    const names = want.parts.map(p => p.name);
-    let art;
-    for (const model of [cfg.model, cfg.fallbacks?.[0]].filter(Boolean)) {
-      const raw = artParts(await complete({ ...cfg, model, local: '' }, artPrompt({ subject: want.subject, parts: names }), { signal, schema: artSchema }));
-      art = cleanStep({ board: { type: 'drawing', subject: want.subject, parts: raw } })?.board;
-      if (art?.parts.some(p => p.strokes.length)) break;
-    }
-    if (!art?.parts.some(p => p.strokes.length)) throw new LLMError('The drawing did not come out.');
-    // Keep the order the tutor's marks rely on.
-    json(res, 200, { ...art, parts: names.map((n, i) => art.parts.find(p => p.name.toLowerCase() === n.toLowerCase()) ?? { ...(art.parts[i] ?? { strokes: [] }), name: n }) });
+    const subject = str(b.subject, 160).trim(), wanted = (Array.isArray(b.parts) ? b.parts : []).map(p => str(p, 40).trim()).filter(Boolean).slice(0, 12);
+    if (!subject) throw new BadRequest('Nothing to draw.');
+    const first = b.fix ? drafts.get(b.fix) : null, known = !b.fix && drawings.match(subject, wanted);
+    if (b.fix && !(first?.wrong?.length)) throw new BadRequest('Nothing to correct.');
+    if (known) return json(res, 200, { ...toBoard(known, wanted, { subject: known.title, key: known.key }), known: true });
+    const model = b.better ? cfg.artModels?.[1] : cfg.artModels?.[0] ?? cfg.model;
+    if (!model) throw new LLMError('No second illustrator.');
+    const text = await complete({ ...cfg, model, fallbacks: b.better ? cfg.artModels.slice(2) : cfg.fallbacks.filter(m => /lite/.test(m) && m !== model), local: '', hedgeMs: b.better ? 200_000 : 9000, stallMs: 60_000, waitMs: 170_000 }, first ? fixPrompt({ subject, parts: wanted, ...first }) : artPrompt({ subject, parts: wanted }), { ...(first && { images: [first.sheet] }), signal: AbortSignal.any([signal, AbortSignal.timeout(b.better ? 170_000 : 60_000)]) });
+    const from = text.indexOf('<svg'), to = text.lastIndexOf('</svg>'), svg = text.slice(Math.max(0, from), to < 0 ? undefined : to + 6), art = readSvg(svg);
+    if (art.total < 12 || !partNames(art).length) throw new LLMError('The drawing did not come out.');
+    const draft = randomBytes(8).toString('hex');
+    drafts.set(draft, { subject, svg });
+    if (drafts.size > 40) drafts.delete(drafts.keys().next().value);
+    json(res, 200, { ...toBoard(art, wanted, { subject, key: draft }), draft });
+  },
+  // Looks at a finished drawing the way a teacher would, and keeps the good ones on this computer.
+  async '/api/judge'(b, res, cfg, signal) {
+    const draft = drafts.get(b.draft);
+    if (!draft || typeof b.sheet !== 'string' || b.sheet.length > 2_000_000 || !/^[A-Za-z0-9+/=]+$/.test(b.sheet)) throw new BadRequest('No drawing to look at.');
+    if (cfg.provider === 'ollama') throw new LLMError('A local model is too slow for this.');
+    const [model, ...fallbacks] = [cfg.model, ...cfg.fallbacks].sort((x, y) => /lite/.test(y) - /lite/.test(x));
+    const a = firstObject(await complete({ ...cfg, model, fallbacks, local: '' }, judgePrompt({ subject: draft.subject, parts: partNames(readSvg(draft.svg)) }), { images: [b.sheet], signal }));
+    const points = Math.min(10, Math.max(0, Number(a?.points) || 0));
+    if (points >= 7) drawings.save(draft.subject, draft.svg, points);
+    draft.wrong = (Array.isArray(a?.wrong) ? a.wrong : []).map(x => str(x, 200)).filter(Boolean).slice(0, 5);
+    if (draft.wrong.length) draft.sheet = b.sheet;
+    json(res, 200, { points, wrong: draft.wrong });
   },
   // Looks at a numbered sheet of pictures and says which one teaches the point, or 0 for none.
   async '/api/pick'(b, res, cfg, signal) {
-    const count = Math.min(6, Math.max(1, Math.round(Number(b.count)) || 1));
+    const count = Math.min(6, Math.max(1, Math.round(typeof b.count === 'number' ? b.count : 1) || 1));
     if (typeof b.sheet !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(b.sheet)) throw new BadRequest('No pictures to look at.');
     if (cfg.provider === 'ollama') throw new LLMError('A local model is too slow for this.');
     // The small models do this well, and it leaves the better ones free to teach.
@@ -128,7 +180,7 @@ const routes = {
     json(res, 200, { pick: allowedPick(firstObject(answer), count) });
   },
   async '/api/icons'(b, res) {
-    const names = (Array.isArray(b.names) ? b.names : []).slice(0, 6).map(x => String(x).slice(0, 90));
+    const names = (Array.isArray(b.names) ? b.names : []).slice(0, 6).map(x => str(x, 90));
     json(res, 200, { icons: names.map(x => iconPaths(chooseIcon(x))) });
   },
   async '/api/speech'(b, res, cfg, signal) {
@@ -154,12 +206,15 @@ const routes = {
     if (!course) throw new LLMError('The model did not return a usable course plan. Try again.');
     json(res, 200, course);
   },
-  async '/api/fetch'(b, res) {
+  async '/api/fetch'(b, res, cfg, signal) {
     let got;
-    try { got = await fetchUrl(String(b.url ?? '')); } catch (e) { throw new BadRequest(e.message); }
-    if (/html|xml/.test(got.type)) return json(res, 200, { kind: 'text', ...htmlToText(got.body.toString('utf8')) });
-    if (got.type.startsWith('text/')) return json(res, 200, { kind: 'text', title: got.url, text: got.body.toString('utf8') });
-    json(res, 200, { kind: 'file', type: got.type, name: decodeURIComponent(new URL(got.url).pathname.split('/').pop() || 'file'), data: got.body.toString('base64') });
+    try { got = await fetchUrl(str(b.url, 4000), { signal }); } catch (e) { if (signal.aborted) throw e; throw new BadRequest(e.name === 'TimeoutError' ? 'That page took too long to answer.' : e.message); }
+    // Word and PowerPoint files have "xml" in their type too, but they are not pages.
+    if (/^(text\/(html|xml)|application\/(xhtml\+)?xml)$/.test(got.type)) return json(res, 200, { kind: 'text', ...htmlToText(decodeText(got.body, got.charset)) });
+    if (got.type.startsWith('text/')) return json(res, 200, { kind: 'text', title: got.url, text: decodeText(got.body, got.charset) });
+    let name = new URL(got.url).pathname.split('/').pop() || 'file';
+    try { name = decodeURIComponent(name); } catch { /* a stray % in the name */ }
+    json(res, 200, { kind: 'file', type: got.type, name, data: got.body.toString('base64') });
   },
 };
 
@@ -192,16 +247,18 @@ export function createServer(cfg = config(), { host = '127.0.0.1' } = {}) {
       if (localOnly && !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')) return json(res, 403, { error: 'Unknown host' });
       const origin = req.headers.origin;
       if (req.method === 'POST' && origin && URL.parse(origin)?.host !== req.headers.host) return json(res, 403, { error: 'Cross-site request' });
-      const { pathname } = new URL(req.url, 'http://x');
+      let pathname, file;
+      try { ({ pathname } = new URL(req.url, 'http://x')); file = decodeURIComponent(pathname); } catch { return json(res, 400, { error: 'Bad address' }); }
       if (pathname === '/api/status') return json(res, 200, await status(cfg));
       if (Object.hasOwn(routes, pathname)) {
         if (req.method !== 'POST') return json(res, 405, { error: 'Use POST' });
         return await routes[pathname](await readJson(req), res, cfg, abort.signal);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
-      await serveStatic(decodeURIComponent(pathname), res);
+      await serveStatic(file, res);
     } catch (e) {
       if (abort.signal.aborted) return;
+      if (e?.name === 'TimeoutError') e = new LLMError('The AI service took too long. Try again.');
       const known = e instanceof BadRequest || e instanceof LLMError;
       if (!known) console.error(e);
       if (!res.headersSent) json(res, e instanceof BadRequest ? 400 : e instanceof LLMError ? 502 : 500, { error: known ? e.message : 'Something went wrong on the server.' });

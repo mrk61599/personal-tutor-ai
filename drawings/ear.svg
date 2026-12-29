@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="human ear cut open" data-also="human ear,ear anatomy,hearing,inner ear,how we hear">
+<g id="scene"><path d="M226 40C300 24 420 30 490 60L490 176C440 140 380 136 336 160L240 172ZM240 232L332 240C380 268 430 300 490 290L490 372C400 388 290 380 226 344Z" fill="brown" stroke="orange" stroke-width="2"/><path d="M280 70l12 5M340 60l12 4M410 74l12 5M270 300l12 5M350 330l12 4M430 338l12 4M312 104l12 4M390 104l12 5M306 344l12 4" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="outer ear"><path d="M244 170C250 120 244 70 206 60C156 50 118 98 122 160C126 206 152 226 160 262C166 306 176 340 206 338C232 336 238 300 226 276C222 256 232 244 244 234Z" fill="pink" stroke="white" stroke-width="2.6"/><path d="M216 92C184 78 148 110 150 158C152 188 172 200 178 226M212 122C190 114 176 138 184 160C192 178 210 180 206 206C202 230 190 236 196 262" fill="none" stroke="red" stroke-width="2.8"/></g>
+<g id="ear canal"><path d="M214 176C250 170 296 176 336 166L338 234C296 226 252 236 214 230Z" fill="black" stroke="pink" stroke-width="2.4"/></g>
+<g id="sound waves"><path d="M226 188Q236 203 226 218M246 186Q258 203 246 220M268 186Q280 203 268 220" fill="none" stroke="yellow" stroke-width="3"/><path d="M288 203L318 203M310.1 198.7L318 203L310.1 207.3" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="eardrum"><path d="M334 164Q350 200 336 238L342 238Q358 200 342 164Z" fill="red" stroke="yellow" stroke-width="2"/></g>
+<g id="ear bones"><path d="M348 196L356 166Q362 156 370 164Q374 174 366 180L352 202Z" fill="white" stroke="grey" stroke-width="1.6"/><path d="M368 166L382 168Q388 176 380 182L376 200L370 198L370 182Z" fill="white" stroke="grey" stroke-width="1.6"/><path d="M374 198L396 190L396 210ZM396 188L400 188L400 212L396 212Z" fill="white" stroke="grey" stroke-width="1.6"/></g>
+<g id="semicircular canals"><path d="M408 176C392 150 402 118 422 118C440 120 440 150 424 174M420 172C424 140 446 122 460 134C470 150 452 172 430 180M426 178C444 162 476 162 478 180C474 196 446 196 430 188" fill="none" stroke="white" stroke-width="10"/><path d="M408 176C392 150 402 118 422 118C440 120 440 150 424 174M420 172C424 140 446 122 460 134C470 150 452 172 430 180M426 178C444 162 476 162 478 180C474 196 446 196 430 188" fill="none" stroke="blue" stroke-width="6.5"/></g>
+<g id="cochlea"><path d="M400 184L432 182C440 204 468 210 468 240C466 270 420 272 414 244C412 226 402 214 400 184Z" fill="purple" stroke="white" stroke-width="2"/><path d="M412 200C424 214 458 218 456 240C452 260 424 256 426 240C430 228 446 232 444 242C442 248 436 246 436 242" fill="none" stroke="white" stroke-width="2.6"/></g>
+<g id="auditory nerve"><path d="M464 226C474 220 482 220 490 222L490 244C480 242 474 244 466 250Z" fill="yellow" stroke="orange" stroke-width="2"/></g>
+<circle id="outer ear" class="tip" cx="136" cy="140" r="1"/>
+<circle id="sound waves" class="tip" cx="231" cy="203" r="1"/>
+<circle id="ear canal" class="tip" cx="252" cy="228" r="1"/>
+<circle id="eardrum" class="tip" cx="343" cy="226" r="1"/>
+<circle id="ear bones" class="tip" cx="362" cy="166" r="1"/>
+<circle id="semicircular canals" class="tip" cx="462" cy="140" r="1"/>
+<circle id="cochlea" class="tip" cx="446" cy="258" r="1"/>
+<circle id="auditory nerve" class="tip" cx="482" cy="232" r="1"/>
+</svg>

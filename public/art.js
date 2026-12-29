@@ -160,7 +160,6 @@ export const ART = {
 
 const plain = s => s.toLowerCase().replace(/[^a-z ]/g, '').replace(/s\b/g, '').trim();
 const same = (a, b) => { const p = plain(a), q = plain(b); return p === q || (p.length > 3 && q.length > 3 && (p.includes(q) || q.includes(p))); };
-export const artList = () => Object.entries(ART).map(([k, [, parts]]) => `${k}: ${parts.map(p => p[0]).join(', ')}`).join('\n');
 
 // Builds a drawing from the set. The wanted parts come in the wanted order; the others are sketched first, without labels.
 export function fromSet(name, wanted = []) {
@@ -178,17 +177,17 @@ export function fromSet(name, wanted = []) {
 
 // The tutor sometimes describes a picture that is already in the set.
 export function guess(subject, wanted) {
-  const key = Object.keys(ART).find(k => plain(subject).includes(plain(k)));
+  const key = Object.keys(ART).find(k => ` ${plain(subject)} `.includes(` ${plain(k)} `));
   return key && wanted.filter(w => ART[key][1].some(p => same(p[0], w))).length >= wanted.length / 2 ? fromSet(key, wanted) : null;
 }
 
 // When the tutor stays on the same picture, it is not drawn again: the new parts are traced over it and labelled.
 export function carryOn(board, before) {
-  const all = fromSet(board.ready).parts, own = new Map(), named = new Set(board.parts.map(p => p.name));
+  const all = fromSet(board.ready).parts, own = new Map(), named = new Set(board.parts.map(p => p.was ?? p.name));
   ART[board.ready][1].forEach(p => own.set(p[0], p[1].map(([d, color, fill = false]) => ({ d, color, fill }))));
   return {
     ...board,
-    still: all.map(p => ({ ...p, strokes: own.get(p.name), label: before.has(p.name) && !named.has(p.name) ? p.label : null })),
-    parts: board.parts.map(p => ({ ...p, strokes: own.get(p.name) ?? [] })),
+    still: all.map(p => ({ ...p, name: before.get(p.name) ?? p.name, strokes: own.get(p.name), label: before.has(p.name) && !named.has(p.name) ? p.label : null })),
+    parts: board.parts.map(p => ({ ...p, strokes: own.get(p.was ?? p.name) ?? [] })),
   };
 }

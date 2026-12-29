@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="charkha, the Indian spinning wheel" data-also="charkha,gandhis spinning wheel,khadi,swadeshi,swadeshi movement,spinning cotton">
+<g id="wooden base"><path d="M120 318H480V342H120Z" fill="brown" stroke="orange" stroke-width="2.6"/><path d="M134 342h24v16h-24ZM442 342h24v16h-24Z" fill="brown" stroke="orange" stroke-width="2.2"/><path d="M150 330h60M240 330h80M350 330h70" fill="none" stroke="orange" stroke-width="1.8"/></g>
+<g id="posts"><path d="M322 318L334 186L346 186L358 318ZM156 318L160 236L172 236L176 318Z" fill="orange" stroke="yellow" stroke-width="2.4"/></g>
+<g id="large wheel"><circle cx="340" cy="192" r="116" fill="none" stroke="orange" stroke-width="9"/><circle cx="340" cy="192" r="122" fill="none" stroke="white" stroke-width="1.6"/><circle cx="340" cy="192" r="110" fill="none" stroke="white" stroke-width="1.6"/><path d="M356.0 192.0L450.0 192.0M353.9 200.0L435.3 247.0M348.0 205.9L395.0 287.3M340.0 208.0L340.0 302.0M332.0 205.9L285.0 287.3M326.1 200.0L244.7 247.0M324.0 192.0L230.0 192.0M326.1 184.0L244.7 137.0M332.0 178.1L285.0 96.7M340.0 176.0L340.0 82.0M348.0 178.1L395.0 96.7M353.9 184.0L435.3 137.0" fill="none" stroke="yellow" stroke-width="4"/><circle cx="340" cy="192" r="17" fill="brown" stroke="yellow" stroke-width="2.6"/></g>
+<g id="handle"><path d="M340 192L372 230" fill="none" stroke="white" stroke-width="7"/><path d="M372 230h26" fill="none" stroke="red" stroke-width="8"/><path d="M390 120Q428 142 430 184M420 174l10 12l9 -13" fill="none" stroke="green" stroke-width="3.4"/></g>
+<g id="drive band"><path d="M330 74L166 236M350 312L166 254" fill="none" stroke="red" stroke-width="3"/><circle cx="166" cy="245" r="10" fill="yellow" stroke="red" stroke-width="2.6"/></g>
+<g id="spindle"><path d="M122 238L206 252L204 256L121 242Z" fill="grey" stroke="white" stroke-width="2"/><path d="M128 234L150 238L149 248L127 244Z" fill="white" stroke="yellow" stroke-width="2"/><path d="M132 235v9M138 236v9M144 237v9" fill="none" stroke="yellow" stroke-width="1.5"/></g>
+<g id="thread"><path d="M122 240C112 220 120 190 138 168" fill="none" stroke="white" stroke-width="2.6"/></g>
+<g id="raw cotton"><path d="M134 168C118 166 118 146 134 146C134 130 156 126 162 138C178 134 184 152 172 160C172 172 152 176 146 168C142 172 138 171 134 168Z" fill="white" stroke="white" stroke-width="1.6"/><path d="M140 152q6 -6 12 0M154 160q6 -6 12 0" fill="none" stroke="grey" stroke-width="2"/></g>
+<circle id="raw cotton" class="tip" cx="146" cy="142" r="1"/>
+<circle id="thread" class="tip" cx="119" cy="206" r="1"/>
+<circle id="spindle" class="tip" cx="134" cy="240" r="1"/>
+<circle id="drive band" class="tip" cx="240" cy="163" r="1"/>
+<circle id="large wheel" class="tip" cx="452" cy="170" r="1"/>
+<circle id="handle" class="tip" cx="392" cy="230" r="1"/>
+<circle id="posts" class="tip" cx="352" cy="280" r="1"/>
+<circle id="wooden base" class="tip" cx="430" cy="330" r="1"/>
+</svg>

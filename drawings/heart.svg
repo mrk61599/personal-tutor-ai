@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="human heart cut open, front view" data-also="human heart,heart anatomy,heart chambers,chambers of the heart,blood flow through the heart">
+<g id="aorta"><path d="M286 150C284 104 286 50 336 42C392 36 414 74 408 128L378 130C382 92 372 70 342 74C318 78 318 112 320 150Z" fill="red" stroke="white" stroke-width="2"/><path d="M304 54L298 22L312 20L320 46ZM334 44L332 14L346 14L348 42ZM362 46L372 18L386 22L380 54Z" fill="red" stroke="white" stroke-width="2"/><path d="M303 130L306 86M301.2 93.6L306 86L309.8 94.2" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="vena cava"><path d="M206 158L206 44L240 44L240 150ZM206 246L206 372L236 372L234 262Z" fill="blue" stroke="white" stroke-width="2"/><path d="M223 48L223 74M227.3 66.1L223 74L218.7 66.1" fill="none" stroke="white" stroke-width="3"/><path d="M221 360L221 306M216.7 313.9L221 306L225.3 313.9" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="pulmonary veins"><path d="M398 156L476 142L478 158L402 172ZM402 180L478 184L476 200L400 196Z" fill="red" stroke="white" stroke-width="2"/><path d="M466 151L424 158M432.5 161.0L424 158L431.1 152.4" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M466 192L424 189M431.6 193.9L424 189L432.2 185.3" fill="none" stroke="yellow" stroke-width="2.4"/></g>
+<g id="heart muscle"><path d="M222 134C188 152 184 214 200 256C222 312 274 358 334 384C390 350 432 292 430 224C430 170 408 138 372 134C340 128 300 140 280 140C258 128 240 126 222 134Z" fill="brown" stroke="white" stroke-width="3"/></g>
+<g id="right atrium"><path d="M214 156C228 138 262 140 278 158C288 178 282 204 268 216C246 224 220 218 210 200C204 184 206 168 214 156Z" fill="blue" stroke="white" stroke-width="2"/><path d="M224 168q8 6 16 0M220 188q10 6 20 0" fill="none" stroke="white" stroke-width="1.6"/></g>
+<g id="left atrium"><path d="M330 158C346 144 386 144 398 160C408 178 404 200 390 208C366 214 340 212 328 202C320 186 322 170 330 158Z" fill="red" stroke="white" stroke-width="2"/></g>
+<g id="right ventricle"><path d="M220 232C242 226 262 228 284 224C292 262 308 306 326 344C280 326 236 288 220 232Z" fill="blue" stroke="white" stroke-width="2"/><path d="M240 262l10 26M262 300l10 -20M290 316l-6 -24" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="left ventricle"><path d="M328 222C350 218 380 220 404 216C410 262 386 308 348 346C330 308 322 264 328 222Z" fill="red" stroke="white" stroke-width="2"/><path d="M384 256l-10 26M346 316l8 -26" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="septum"><path d="M286 216L324 216C318 262 330 306 344 350L328 348C308 306 294 262 286 216Z" fill="brown" stroke="yellow" stroke-width="1.6"/></g>
+<g id="pulmonary artery"><path d="M268 230C268 176 292 160 288 128C284 112 268 108 250 108L176 100L178 78L262 84C300 86 318 106 316 134C314 172 298 190 296 230Z" fill="blue" stroke="white" stroke-width="2"/><path d="M312 108L440 94L442 114L318 132Z" fill="blue" stroke="white" stroke-width="2"/><path d="M284 214L296 166M289.9 172.6L296 166L298.3 174.7" fill="none" stroke="white" stroke-width="3"/><path d="M240 95L196 92M203.6 96.8L196 92L204.2 88.2" fill="none" stroke="white" stroke-width="2.6"/><path d="M370 113L420 106M411.6 102.8L420 106L412.8 111.4" fill="none" stroke="white" stroke-width="2.6"/></g>
+<g id="valves"><path d="M228 218L246 234L264 216M346 212L364 230L384 210M270 226L282 214L294 226" fill="none" stroke="yellow" stroke-width="3.6"/><path d="M246 234L252 272M364 230L360 276" fill="none" stroke="white" stroke-width="1.6"/></g>
+<circle id="vena cava" class="tip" cx="212" cy="58" r="1"/>
+<circle id="right atrium" class="tip" cx="222" cy="196" r="1"/>
+<circle id="valves" class="tip" cx="240" cy="229" r="1"/>
+<circle id="right ventricle" class="tip" cx="244" cy="274" r="1"/>
+<circle id="pulmonary artery" class="tip" cx="194" cy="86" r="1"/>
+<circle id="aorta" class="tip" cx="398" cy="92" r="1"/>
+<circle id="pulmonary veins" class="tip" cx="444" cy="152" r="1"/>
+<circle id="left atrium" class="tip" cx="384" cy="178" r="1"/>
+<circle id="left ventricle" class="tip" cx="384" cy="240" r="1"/>
+<circle id="heart muscle" class="tip" cx="412" cy="268" r="1"/>
+<circle id="septum" class="tip" cx="322" cy="300" r="1"/>
+</svg>

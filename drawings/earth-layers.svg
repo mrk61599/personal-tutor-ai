@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="inside of the Earth" data-also="layers of the earth,earths layers,structure of the earth,earth structure,inside the earth,earth interior,earths core">
+<g id="ocean and land"><circle cx="300" cy="200" r="176" fill="blue" stroke="white" stroke-width="2.8"/><path d="M176 116C200 84 236 60 268 60C284 74 262 86 270 100C258 118 236 112 226 130C212 146 190 138 176 116ZM150 176C172 168 194 186 212 184C232 196 222 222 208 236C200 262 188 284 176 296C152 270 134 226 150 176ZM232 336C256 326 276 344 300 342C318 350 306 368 292 374C268 372 246 356 232 336Z" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="crust"><path d="M300 24A176 176 0 0 1 452 288L443 283A166 166 0 0 0 300 34Z" fill="brown" stroke="orange" stroke-width="2.4"/></g>
+<g id="mantle"><path d="M300 34A166 166 0 0 1 443.8 283L300 200Z" fill="red" stroke="yellow" stroke-width="2.4"/><path d="M330 60C352 70 356 88 342 98M400 100C418 118 416 138 400 142M440 180C446 202 436 218 420 214M424 246C420 262 410 266 402 258" fill="none" stroke="orange" stroke-width="4"/></g>
+<g id="outer core"><path d="M300 106A94 94 0 0 1 381.4 247L300 200Z" fill="orange" stroke="yellow" stroke-width="2.4"/><path d="M326 126q12 -8 20 2t20 2M364 168q10 -8 14 4t8 14" fill="none" stroke="yellow" stroke-width="2.6"/></g>
+<g id="inner core"><path d="M300 158A42 42 0 0 1 336.4 221L300 200Z" fill="yellow" stroke="white" stroke-width="2.6"/></g>
+<circle id="ocean and land" class="tip" cx="182" cy="220" r="1"/>
+<circle id="crust" class="tip" cx="456" cy="130" r="1"/>
+<circle id="mantle" class="tip" cx="412" cy="176" r="1"/>
+<circle id="outer core" class="tip" cx="362" cy="216" r="1"/>
+<circle id="inner core" class="tip" cx="316" cy="188" r="1"/>
+</svg>

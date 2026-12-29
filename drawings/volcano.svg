@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="erupting volcano, cut open" data-also="composite volcano,stratovolcano,volcanic eruption,volcano eruption">
+<g id="ash cloud"><path d="M282 92C262 92 252 76 262 66C238 64 236 42 256 38C256 20 282 14 294 26C304 8 338 10 342 28C364 22 382 40 370 54C386 66 372 86 350 80C344 96 326 96 318 90Z" fill="grey" stroke="white"/><path d="M270 60q10 -8 20 0M308 38q12 -8 22 2M326 66q12 -8 22 0M284 78q8 -6 16 0M280 40q6 -8 14 -4" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="scene"><path d="M110 292L490 292L490 384L110 384Z" fill="brown" stroke="white"/><path d="M110 316Q200 306 300 318T490 312M110 344Q200 334 300 346T490 340" fill="none" stroke="orange" stroke-width="1.6"/><path d="M130 366l10 5M180 360l12 4M420 366l12 4M462 356l10 5M150 330l10 3M440 328l10 3" fill="none" stroke="yellow" stroke-width="1.5"/></g>
+<g id="layers of ash and lava"><path d="M124 292C190 262 236 190 270 118L330 118C364 190 410 262 476 292Z" fill="brown" stroke="white"/><path d="M146 283C204 252 246 192 278 128L286 134C258 196 218 256 172 288ZM454 283C396 252 354 192 322 128L314 134C342 196 382 256 428 288Z" fill="grey" stroke="white" stroke-width="1.2"/><path d="M200 288C240 256 266 206 288 146L294 156C276 212 254 260 228 290ZM400 288C360 256 334 206 312 146L306 156C324 212 346 260 372 290Z" fill="orange" stroke="yellow" stroke-width="1.2"/></g>
+<g id="crater"><path d="M266 118C276 104 324 104 334 118C324 132 276 132 266 118Z" fill="black" stroke="white"/><path d="M274 119C284 111 316 111 326 119C316 127 284 127 274 119Z" fill="red" stroke="yellow"/></g>
+<g id="magma chamber"><path d="M206 356C196 330 238 322 268 324C290 314 330 316 346 326C386 324 406 342 396 360C386 380 336 374 304 380C262 382 214 380 206 356Z" fill="red" stroke="yellow" stroke-width="2.5"/><path d="M232 350q14 -8 28 0t28 0M314 346q14 -8 28 0t28 0M262 366q14 -8 28 0t28 0" fill="none" stroke="yellow" stroke-width="2.4"/></g>
+<g id="main vent"><path d="M288 330C294 270 290 200 288 122L312 122C310 200 306 270 316 330Z" fill="red" stroke="yellow"/><path d="M301 300L301 250M296.7 257.9L301 250L305.3 257.9" fill="none" stroke="yellow" stroke-width="3"/><path d="M300 226L300 176M295.7 183.9L300 176L304.3 183.9" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="side vent"><path d="M306 254C332 240 352 222 366 202L380 208C366 234 340 254 309 270Z" fill="red" stroke="yellow"/><path d="M362 204C366 190 378 188 386 198Q392 206 382 210Z" fill="orange" stroke="yellow"/></g>
+<g id="lava flow"><path d="M322 116C342 124 350 150 362 172C374 194 392 214 412 234C430 252 452 266 448 276C436 284 412 262 398 246C376 222 358 200 346 176C336 156 328 138 316 126ZM278 116C262 128 254 150 244 168C234 186 220 198 214 214C212 224 226 222 234 210C248 192 260 172 268 154C274 140 280 132 284 126Z" fill="orange" stroke="yellow"/><path d="M336 138Q352 172 374 204M264 142Q250 176 232 200" fill="none" stroke="red" stroke-width="2.4"/></g>
+<g id="lava bombs"><path d="M286 110C280 92 262 86 246 92M314 110C320 90 342 84 362 98M296 108C294 92 288 86 282 84M304 108C306 92 314 86 320 84" fill="none" stroke="orange" stroke-width="2.6"/><path d="M240 92l8 -4l6 6l-6 7l-8 -2ZM358 98l8 -3l6 7l-7 6l-8 -4ZM222 118l7 -3l5 6l-6 5l-7 -3ZM382 126l7 -3l5 6l-6 5l-7 -3Z" fill="red" stroke="yellow" stroke-width="1.5"/></g>
+<circle id="ash cloud" class="tip" cx="362" cy="50" r="1"/>
+<circle id="crater" class="tip" cx="282" cy="118" r="1"/>
+<circle id="lava bombs" class="tip" cx="247" cy="95" r="1"/>
+<circle id="layers of ash and lava" class="tip" cx="190" cy="258" r="1"/>
+<circle id="magma chamber" class="tip" cx="222" cy="352" r="1"/>
+<circle id="main vent" class="tip" cx="292" cy="230" r="1"/>
+<circle id="side vent" class="tip" cx="368" cy="216" r="1"/>
+<circle id="lava flow" class="tip" cx="404" cy="240" r="1"/>
+</svg>

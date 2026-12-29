@@ -57,6 +57,13 @@ function measure(box, width) {
   return h;
 }
 
+// One board as a small picture, for a model to look at.
+export async function snapshot(block) {
+  const box = still([block]), h = measure(box, 700), img = await toImage(box, 740, h + 40, 20), c = Object.assign(document.createElement('canvas'), { width: 740, height: h + 40 });
+  c.getContext('2d').drawImage(img, 0, 0);
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
 export async function savePng(blocks, name) {
   const width = 1000, pad = 48, box = still(blocks), height = measure(box, width - 2 * pad) + 2 * pad + 8;
   const k = Math.min(2, 16000 / height), img = await toImage(box, width, height, pad);
@@ -72,6 +79,7 @@ const FPS = 30, RATE = 48000;
 
 // A shape as points, so any part of it can be drawn. Jumps between separate lines are kept as jumps.
 function trace(e, origin) {
+  if (!(e.getTotalLength() > 0)) return null;
   const m = e.getScreenCTM(), n = e.getTotalLength(), step = Math.max(1.5, n / 600), pts = [];
   let last = null;
   for (let d = 0; ; d = Math.min(n, d + step)) {
@@ -96,8 +104,8 @@ async function makeScene({ step, board }, clip, last, width) {
     const o = box.getBoundingClientRect(), when = e => ({ at: Number(e.dataset.at ?? 0), for: Number(e.dataset.for ?? 0) });
     for (const e of block.querySelectorAll('.stroke, .ink')) {
       const css = getComputedStyle(e);
-      if (e.matches('.stroke')) scene.strokes.push({ ...trace(e, o), ...when(e), color: css.stroke, glow: css.filter !== 'none' });
-      else if (e.matches('.wash')) { const m = e.getScreenCTM(); scene.strokes.push({ wash: new Path2D(e.getAttribute('d')), m: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...when(e), color: css.fill }); }
+      if (e.matches('.stroke')) { let line = null; try { line = trace(e, o); } catch { /* a path that cannot be measured */ } if (line) scene.strokes.push({ ...line, ...when(e), color: css.stroke, glow: css.filter !== 'none' }); }
+      else if (e.matches('.wash')) { const m = e.getScreenCTM(); scene.strokes.push({ wash: new Path2D(e.getAttribute('d')), m: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...when(e), color: css.fill, solid: e.matches('.solid') }); }
       else { const r = e.getBoundingClientRect(); if (r.width) scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - 4, w: r.width + 4, h: r.height + 8, ...when(e) }); }
     }
     scene.w = width; scene.h = Math.ceil(block.getBoundingClientRect().height) + 12;
@@ -126,7 +134,7 @@ function paintScene(g, scene, t) {
     const p = part(s);
     if (!p) continue;
     g.save();
-    if (s.wash) { g.transform(...s.m); g.globalAlpha = 0.2 * p; g.fillStyle = s.color; g.fill(s.wash); g.restore(); continue; }
+    if (s.wash) { g.transform(...s.m); g.globalAlpha = (s.solid ? 1 : 0.2) * p; g.fillStyle = s.color; g.fill(s.wash); g.restore(); continue; }
     const end = Math.max(2, Math.ceil(s.pts.length * p));
     g.beginPath();
     for (let i = 0; i < end && i < s.pts.length; i++) { const [x, y, jump] = s.pts[i]; if (jump) g.moveTo(x, y); else g.lineTo(x, y); }
@@ -145,26 +153,33 @@ function paintScene(g, scene, t) {
   return tip;
 }
 
-const rows = (g, text, max) => text.split(' ').reduce((r, w) => { const joined = r.at(-1) ? `${r.at(-1)} ${w}` : w; if (r.at(-1) && g.measureText(joined).width > max) r.push(w); else r[r.length - 1] = joined; return r; }, ['']);
+// Lines that fit. Chinese, Japanese and Korean may break between any two signs, other writing between words.
+const rows = (g, text, max) => (text.match(/[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]|\s+|[^\s\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]+/g) ?? []).reduce((r, w) => {
+  if (r.at(-1) && w.trim() && !/^[，。、！？：；）」』]$/.test(w) && g.measureText(r.at(-1) + w).width > max) r.push(w); else r[r.length - 1] += w;
+  return r;
+}, ['']).map(x => x.trim()).filter(Boolean);
 const breathe = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); }); // keeps going in a background tab
 
 export async function saveVideo(items, { name, title, tall, speech, onProgress, signal }) {
   if (!globalThis.VideoEncoder || !globalThis.AudioEncoder) throw new Error('This browser cannot make videos. Try a current Chrome, Edge or Safari.');
   const { ArrayBufferTarget, Muxer } = await import('/vendor/mp4/mp4-muxer.mjs');
-  const [W, H] = tall ? [1080, 1920] : [1920, 1080], wide = tall ? 620 : 980, foot = tall ? 420 : 190, head = tall ? 210 : 40;
+  const [W, H] = tall ? [1080, 1920] : [1920, 1080], wide = tall ? 620 : 980, foot = tall ? 420 : 226, head = tall ? 210 : 40;
   const canvas = new OffscreenCanvas(W, H), g = canvas.getContext('2d', { alpha: false });
   const look = getComputedStyle(document.documentElement), bg = look.getPropertyValue('--board').trim(), chalk = look.getPropertyValue('--chalk').trim(), gold = look.getPropertyValue('--yellow').trim();
   await document.fonts.ready;
 
+  const stopped = new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason), { once: true })), or = p => Promise.race([p, stopped]); // Cancel works at once, whatever is being waited for
+  stopped.catch(() => {});
   const scenes = [];
   let last = null, patience = 180;
   // The free voice allows only so many sentences a minute. A video can wait for it, so it does.
   items.forEach(i => speech(i.step)); // several voices are made side by side
   const voiced = async step => {
     for (;;) {
-      const clip = await speech(step);
-      await clip.whole;
-      if (clip.buffer || !clip.text || !(clip.temporary || clip.broken) || patience <= 0) return clip;
+      const clip = await or(speech(step));
+      await or(clip.whole);
+      // Only the free limit and a broken line are worth waiting for. A voice that is not there will not come.
+      if (clip.buffer || !clip.text || !(clip.limited || clip.broken) || patience <= 0) return clip;
       for (let s = 10; s > 0; s--) { signal.throwIfAborted(); onProgress(`The free voice needs a short rest. Trying again in ${s} s`); await new Promise(ok => setTimeout(ok, 1000)); }
       patience -= 10;
     }
@@ -172,7 +187,7 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
   for (const [i, item] of items.entries()) {
     signal.throwIfAborted();
     onProgress(`Preparing the voice and pictures: ${i + 1} of ${items.length}`);
-    const s = await makeScene(item, await voiced(item.step), last, wide);
+    const s = await or(makeScene(item, await voiced(item.step), last, wide));
     last = s.block; scenes.push(s);
   }
   // A step without a picture keeps the one before it on screen.
@@ -234,10 +249,12 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
       put(s, local, fade);
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (tall) { g.fillStyle = gold; g.font = '700 52px Kalam, cursive'; const r = rows(g, title, W - 120).slice(0, 2); r.forEach((x, i) => g.fillText(x, W / 2, 130 + i * 62 - (r.length - 1) * 20)); }
-      const text = local <= s.clip.duration + 0.8 ? s.lines.findLast(l => l.at <= local + 0.05)?.text : '';
+      const n = local <= s.clip.duration + 0.8 ? s.lines.findLastIndex(l => l.at <= local + 0.05) : -1, text = s.lines[n]?.text;
       if (text) {
         g.font = `${tall ? 46 : 40}px "Atkinson Hyperlegible", sans-serif`;
-        const r = rows(g, text, W - (tall ? 120 : 360)).slice(0, 5), lh = tall ? 60 : 52, w = Math.max(...r.map(x => g.measureText(x).width)) + 56, h = r.length * lh + 26, y = tall ? H - foot + 30 : H - 36 - h;
+        // A long sentence turns its pages while it is spoken.
+        const every = rows(g, text, W - (tall ? 120 : 360)), most = tall ? 5 : 3, from = s.lines[n].at, share = (local - from) / Math.max(0.1, (s.lines[n + 1]?.at ?? s.clip.duration) - from);
+        const page = Math.min(Math.ceil(every.length / most) - 1, Math.max(0, Math.floor(share * every.length / most))), r = every.slice(page * most, (page + 1) * most), lh = tall ? 60 : 52, w = Math.max(...r.map(x => g.measureText(x).width)) + 56, h = r.length * lh + 26, y = tall ? H - foot + 30 : H - 36 - h;
         g.fillStyle = '#0b151bcc'; g.beginPath(); g.roundRect((W - w) / 2, y, w, h, 16); g.fill();
         g.fillStyle = chalk; r.forEach((x, i) => g.fillText(x, W / 2, y + 13 + lh * (i + 0.5)));
       }

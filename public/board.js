@@ -1,7 +1,7 @@
 // Draws one lesson step on the chalkboard. Every drawing is computed here from data, never from model-written markup.
 import katex from '/vendor/katex/katex.mjs';
 import { carryOn } from './art.js';
-import { compile, evaluate, pretty } from './expr.js';
+import { compile, evaluate, pretty, ticks } from './expr.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['yellow', 'blue', 'pink', 'green'];
@@ -28,8 +28,9 @@ function math(tex, display) {
 
 // Text with $inline math$, one span per word so it can be written out in time with the voice.
 export function rich(text, target = el('span')) {
-  for (const part of text.split(/(\$[^$]+\$)/)) {
-    if (/^\$[^$]+\$$/.test(part)) target.append(math(part.slice(1, -1), false));
+  // $x$ is a formula. "$5 and $10" is money.
+  for (const [i, part] of text.split(/(\$(?!\s)[^$]*[^\s$]\$(?!\d))/).entries()) {
+    if (i % 2) target.append(math(part.slice(1, -1), false));
     else for (const w of part.split(/(\s+)/)) {
       if (!w) continue;
       const power = /^([(]?)([\w().+-]*\w?\^[\w{}().+-]+?)([,.;:)]?)$/.exec(w); // a bare x^2 the model forgot to mark as math
@@ -50,6 +51,18 @@ function wrap(text, max) {
   }
   return lines;
 }
+// About how wide a text is, before it is on the page. The hand-written letters differ a lot.
+const width = (text, size = 16) => [...text].reduce((n, c) => n + (/[ilj.,;:'|!()]/.test(c) ? 0.3 : /[ftr1 I-]/.test(c) ? 0.42 : /[mwMW@%]/.test(c) ? 0.92 : /[A-Z]/.test(c) ? 0.7 : c > '\u2e80' ? 1.05 : 0.56), 0) * size;
+// Moves labels that would run over the edge back into the picture.
+function tuck(s) {
+  const W = s.viewBox.baseVal.width;
+  for (const t of s.querySelectorAll('text')) {
+    const w = width(t.textContent, Number(t.getAttribute('font-size'))), x = Number(t.getAttribute('x')), a = t.getAttribute('text-anchor'), left = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x;
+    if (w > W - 8) { t.setAttribute('textLength', W - 8); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    const over = left < 4 ? 4 - left : left + w > W - 4 ? Math.max(4 - left, W - 4 - left - w) : 0;
+    if (over) t.setAttribute('x', x + over);
+  }
+}
 const multiline = (x, y, lines, opts, lh = 18) => lines.map((l, i) => label(x, y + (i - (lines.length - 1) / 2) * lh, l, opts));
 
 function arrow(s, x1, y1, x2, y2, color = 'chalk') {
@@ -58,10 +71,13 @@ function arrow(s, x1, y1, x2, y2, color = 'chalk') {
     stroke('path', { d: `M${x2 - k * Math.cos(a - 0.45)} ${y2 - k * Math.sin(a - 0.45)}L${x2} ${y2}L${x2 - k * Math.cos(a + 0.45)} ${y2 - k * Math.sin(a + 0.45)}` }, color));
 }
 
-const niceStep = span => { const p = 10 ** Math.floor(Math.log10(span / 6)), r = span / 6 / p; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * p; };
+const niceStep = span => { if (!(span > 0)) return 1; const p = 10 ** Math.floor(Math.log10(span / 6)), r = span / 6 / p; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * p; };
+
+// 25000000000000 is hard to read on an axis: 2.5×10^13 is not.
+const tick = v => (Math.abs(v) >= 1e7 || (v && Math.abs(v) < 1e-4) ? v.toExponential(4).replace(/\.?0*e\+?(-?)(\d+)$/, (_, m, n) => `×10${m ? '⁻' : ''}${[...n].map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}`) : pretty(v));
 
 function graph(b) {
-  const W = 620, H = 380, pad = { l: 46, r: 20, t: 24, b: 36 }, N = 480;
+  const W = 620, H = 380, N = 480;
   const curves = b.functions.map(f => { try { return { ...f, fn: compile(f.expr) }; } catch { return { ...f, bad: true }; } });
   const good = curves.filter(c => !c.bad);
   const ys = good.flatMap(c => Array.from({ length: N + 1 }, (_, i) => c.fn(b.xmin + (b.xmax - b.xmin) * i / N))).filter(Number.isFinite).sort((p, q) => p - q);
@@ -77,18 +93,20 @@ function graph(b) {
   if (hi < 0 && hi > lo * 0.6) hi = 0;
   const m = (hi - lo) * 0.1 || Math.abs(hi) * 0.5 || 1;
   lo -= m; hi += m;
+  const sx = niceStep(b.xmax - b.xmin), sy = niceStep(hi - lo), xs = ticks(b.xmin, b.xmax, sx), rows = ticks(lo, hi, sy);
+  const pad = { l: Math.max(46, Math.min(150, Math.max(0, ...rows.map(y => width(tick(y), 12))) + 18)), r: 20, t: 24, b: 36 };
   const X = x => pad.l + (x - b.xmin) / (b.xmax - b.xmin) * (W - pad.l - pad.r);
   const Y = y => H - pad.b - (y - lo) / (hi - lo) * (H - pad.t - pad.b);
   const s = canvas(W, H, `Graph of ${b.functions.map(f => f.label || f.expr).join(', ') || 'points'}`);
-  const sx = niceStep(b.xmax - b.xmin), sy = niceStep(hi - lo);
   const ax = Math.min(H - pad.b, Math.max(pad.t, Y(0))), ay = Math.min(W - pad.r, Math.max(pad.l, X(0)));
-  for (let x = Math.ceil(b.xmin / sx) * sx; x <= b.xmax + 1e-9; x += sx) {
+  const every = Math.ceil(Math.max(0, ...xs.map(x => width(tick(x), 12) + 10)) / Math.max(1, X(b.xmin + sx) - X(b.xmin))) || 1; // long numbers: not at every line
+  for (const [i, x] of xs.entries()) {
     s.append(svg('line', { x1: X(x), x2: X(x), y1: pad.t, y2: H - pad.b, class: 'grid' }));
-    if (Math.abs(x) > sx / 1e3) s.append(label(X(x), ax + 14, pretty(Number(x.toFixed(9))), { size: 12, color: 'dim' }));
+    if (Math.abs(x) > sx / 1e3 && i % every === 0) s.append(label(X(x), ax + 14, tick(x), { size: 12, color: 'dim' }));
   }
-  for (let y = Math.ceil(lo / sy) * sy; y <= hi + 1e-9; y += sy) {
+  for (const y of rows) {
     s.append(svg('line', { y1: Y(y), y2: Y(y), x1: pad.l, x2: W - pad.r, class: 'grid' }));
-    if (Math.abs(y) > sy / 1e3) s.append(label(ay - 8, Y(y), pretty(Number(y.toFixed(9))), { anchor: 'end', size: 12, color: 'dim' }));
+    if (Math.abs(y) > sy / 1e3) s.append(label(ay - 8, Y(y), tick(y), { anchor: 'end', size: 12, color: 'dim' }));
   }
   arrow(s, pad.l, ax, W - pad.r + 8, ax); arrow(s, ay, H - pad.b, ay, pad.t - 10);
   s.append(label(W - pad.r, ax - 14, b.xlabel, { anchor: 'end' }), label(ay + 10, pad.t - 8, b.ylabel, { anchor: 'start' }));
@@ -101,7 +119,7 @@ function graph(b) {
     for (let i = 0; i <= N; i++) {
       const x = b.xmin + (b.xmax - b.xmin) * i / N, y = c.fn(x);
       const jump = pen && Math.abs(y - last) > (hi - lo) * 0.8 && Math.sign(y - (hi + lo) / 2) !== Math.sign(last - (hi + lo) / 2);
-      if (!Number.isFinite(y) || Math.abs(y) > 1e9) { pen = false; continue; }
+      if (!Number.isFinite(y) || Math.abs(y - (hi + lo) / 2) > (hi - lo) * 1e4) { pen = false; continue; }
       d += `${pen && !jump ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
       pen = true; last = y;
     }
@@ -160,10 +178,19 @@ function diagram(b) {
     const back = b.edges.some(o => o.from === e.to && o.to === e.from) ? 9 : 0;
     const len = Math.hypot(q.x - p.x, q.y - p.y) || 1, ox = -(q.y - p.y) / len * back, oy = (q.x - p.x) / len * back;
     const [x1, y1] = edge(p, q.x - p.x, q.y - p.y), [x2, y2] = edge(q, p.x - q.x, p.y - q.y);
-    arrow(s, x1 + ox, y1 + oy, x2 + ox, y2 + oy, 'blue');
+    // A straight arrow that would run through another box goes around it.
+    const others = nodes.filter(n => n !== p && n !== q), hits = pts => pts.some(([x, y]) => others.some(n => Math.abs(x - n.x) < n.w / 2 + 5 && Math.abs(y - n.y) < n.h / 2 + 5));
+    const curve = (cx, cy) => Array.from({ length: 25 }, (_, i) => { const t = i / 24, u = 1 - t; return [u * u * x1 + 2 * u * t * cx + t * t * x2, u * u * y1 + 2 * u * t * cy + t * t * y2]; });
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, ways = hits(curve(mx, my)) ? [80, -80, 160, -160, 240, -240, 340, -340].map(k => [mx - (y2 - y1) / len * k, my + (x2 - x1) / len * k]).filter(([cx, cy]) => curve(cx, cy).every(([x, y]) => x > 6 && x < W - 6 && y > 4 && y < H - 4) && !hits(curve(cx, cy))) : [];
+    let mid = [mx, my];
+    if (ways.length) {
+      const [cx, cy] = ways[0], a = Math.atan2(y2 - cy, x2 - cx), k = 10;
+      mid = curve(cx, cy)[12];
+      s.append(stroke('path', { d: `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}` }, 'blue'), stroke('path', { d: `M${x2 - k * Math.cos(a - 0.45)} ${y2 - k * Math.sin(a - 0.45)}L${x2} ${y2}L${x2 - k * Math.cos(a + 0.45)} ${y2 - k * Math.sin(a + 0.45)}` }, 'blue'));
+    } else arrow(s, x1 + ox, y1 + oy, x2 + ox, y2 + oy, 'blue');
     if (e.label) {
       const flat = Math.abs(q.y - p.y) < 30;
-      s.append(...multiline((x1 + x2) / 2 + ox * 2 + (flat ? 0 : 8), (y1 + y2) / 2 + oy * 2 - (flat ? 16 : 0), wrap(e.label, 14), { size: 13, color: 'blue', anchor: flat ? 'middle' : 'start' }, 14));
+      s.append(...multiline(mid[0] + ox * 2 + (flat ? 0 : 8), mid[1] + oy * 2 - (flat ? 16 : 0), wrap(e.label, 14), { size: 13, color: 'blue', anchor: flat ? 'middle' : 'start' }, 14));
     }
   };
   const seen = new Set();
@@ -201,39 +228,52 @@ const inPart = (s, fn) => { const g = group(); fn(g); s.append(g); return g; };
 const near = (x, W) => (x > W * 0.8 ? 'end' : x < W * 0.2 ? 'start' : 'middle');
 
 function drawing(b) {
-  const s = canvas(600, 400, `Drawing: ${b.subject}. ${b.parts.map(p => p.name).join(', ')}`);
+  const s = canvas(600, 400, `Drawing: ${b.subject}. ${b.parts.map(p => p.name).filter(Boolean).join(', ')}`);
   if (!b.parts.some(p => p.strokes.length)) { // no picture came back: the names still help
     const u = el('ul'); b.parts.forEach(p => { const li = rich(p.name, el('li')); li.dataset.part = ''; u.append(li); }); return u;
   }
-  const used = { start: [], end: [] };
-  const place = (g, p, again) => {
-    for (const k of p.strokes) { if (k.fill) g.append(svg('path', { d: k.d, class: `ink wash w-${k.color}` })); g.append(stroke('path', { d: k.d }, k.color)); }
+  // Labels sit in the side strips, in the order of the things they point at, so that no two overlap and few lines cross.
+  const spots = new Map(), leads = svg('g'), tall = p => wrap(p.name, 13).length * 17 + 9;
+  for (const left of [true, false]) {
+    const list = [...(b.still ?? []), ...b.parts].filter(p => p.label && p.name && (p.label.x < 300) === left).sort((p, q) => p.label.ty - q.label.ty);
+    let y = 4;
+    for (const p of list) { const h = tall(p), at = Math.max(y + h / 2, p.label.y); spots.set(p, at); y = at + h / 2; }
+    let low = 396;
+    for (const p of list.reverse()) { const h = tall(p), at = Math.min(low - h / 2, spots.get(p)); spots.set(p, at); low = at - h / 2; }
+  }
+  const place = (g, p, again, part) => {
+    for (const k of p.strokes) {
+      if (k.solid) g.append(svg('path', { d: k.d, class: `ink wash solid s-${k.solid}` })); // covers what lies behind it
+      else if (k.fill || k.wash) g.append(svg('path', { d: k.d, class: `ink wash w-${k.wash ?? k.color}` }));
+      if (!k.color) continue;
+      const line = stroke('path', { d: k.d }, k.color);
+      if (k.w && !again) line.style.strokeWidth = k.w; else if (p.z !== undefined && !again) line.style.strokeWidth = 1.8;
+      g.append(line);
+    }
     if (again) g.setAttribute('class', 'again');
     if (!p.label || !p.name) return;
-    // Labels sit in the side strips, never on top of each other.
-    const left = p.label.x < 300, side = left ? used.start : used.end, x = left ? 8 : 592, lines = wrap(p.name, 13);
-    let y = Math.min(385, Math.max(18, p.label.y));
-    for (let i = 0; i < 12 && side.some(o => Math.abs(o - y) < 36); i++) y = y + 12 > 385 ? 18 : y + 12;
-    side.push(y);
-    const w = Math.max(...lines.map(l => l.length)) * 8 + 6, sx = left ? x + w : x - w;
-    g.append(stroke('path', { d: `M${sx} ${y}L${p.label.tx} ${p.label.ty}` }, 'dim'), svg('circle', { cx: p.label.tx, cy: p.label.ty, r: 3, class: 'ink dot' }), ...multiline(x, y, lines, { anchor: left ? 'start' : 'end', color: 'yellow', size: 16 }, 17));
+    const left = p.label.x < 300, y = spots.get(p) ?? p.label.y, x = left ? 8 : 592, lines = wrap(p.name, 13);
+    const w = Math.max(...lines.map(l => width(l))) + 6, sx = left ? x + w : x - w;
+    // Labels lie on top of the whole picture, or a layer in front would hide the end of the line.
+    const lead = svg('g', part === undefined ? { class: 'done' } : { 'data-with': part });
+    leads.append(lead);
+    lead.append(stroke('path', { d: `M${sx} ${y}L${p.label.tx} ${p.label.ty}` }, 'dim'), svg('circle', { cx: p.label.tx, cy: p.label.ty, r: 3, class: 'ink dot' }), ...multiline(x, y, lines, { anchor: left ? 'start' : 'end', color: 'yellow', size: 16 }, 17));
   };
   if (b.still) { const g = svg('g', { class: 'done' }); b.still.forEach(p => { const k = svg('g'); place(k, p); g.append(k); }); s.append(g); }
-  for (const p of b.parts) inPart(s, g => place(g, p, !!b.still));
+  // Drawn in the order it is spoken of, but stacked from back to front.
+  const all = b.parts.map((p, i) => { const named = p.name || p.z === undefined, g = named ? group() : svg('g'); if (named) g.dataset.part = i; place(g, p, !!b.still, i); return { g, z: p.z ?? i }; });
+  s.append(...all.sort((p, q) => p.z - q.z).map(x => x.g), leads);
   return s;
 }
 
 function atom(b) {
-  const s = canvas(560, 400, `${b.name || 'Atom'}: ${b.protons} protons, ${b.neutrons} neutrons`), cx = 230, cy = 200;
+  const s = canvas(640, 400, `${b.name || 'Atom'}: ${b.protons} protons, ${b.neutrons} neutrons`), cx = 230, cy = 200;
   // Shells fill 2, 8, 8, 18, which holds for the main groups up to krypton once 3d is counted in the third shell.
   const count = b.protons - b.charge, sub = [[0, 2], [1, 2], [1, 6], [2, 2], [2, 6], [3, 2], [2, 10], [3, 6]], shells = [];
-  let left = Math.max(0, count);
-  if (b.charge > 0 && b.protons > 20) { // ions of the fourth row lose their outer electrons first
-    left = b.protons;
-  }
+  let left = b.charge > 0 && b.protons > 20 ? b.protons : Math.max(0, count); // ions of the fourth row lose their outer electrons first
   for (const [n, cap] of sub) { const k = Math.min(cap, left); if (k) shells[n] = (shells[n] ?? 0) + k; left -= k; }
-  if (!b.charge && (b.protons === 24 || b.protons === 29)) { shells[3]--; shells[2]++; }
-  if (b.charge > 0 && b.protons > 20) for (let i = 0; i < b.charge; i++) { const last = shells.findLastIndex(Boolean); shells[last]--; if (!shells[last]) shells.length = last; }
+  if (b.charge >= 0 && (b.protons === 24 || b.protons === 29)) { shells[3]--; shells[2]++; }
+  if (b.charge > 0 && b.protons > 20) for (let i = 0; i < b.charge; i++) { const last = shells.findLastIndex(Boolean); if (last < 0) break; shells[last]--; if (!shells[last]) shells.length = last; }
   inPart(s, g => g.append(svg('circle', { cx, cy, r: 34, class: 'ink wash w-pink' }), stroke('circle', { cx, cy, r: 34 }, 'pink'), label(cx, cy - 9, `${b.protons} p`), label(cx, cy + 10, `${b.neutrons} n`)));
   shells.forEach((k, i) => inPart(s, g => {
     const r = 64 + i * 38;
@@ -246,39 +286,42 @@ function atom(b) {
 }
 
 function wave(b) {
+  // A unit of time belongs to the period, never to the height of the wave.
+  const time = /^([µumn]?s|min|h|(milli|micro)?seconds?|minutes?|hours?)$/i.test(b.unit);
   const s = canvas(620, 300, `Wave, amplitude ${b.amplitude}, wavelength ${b.wavelength} ${b.unit}`), L = 230, A = 78, x0 = 40, y0 = 160;
   inPart(s, g => arrow(g, x0 - 10, y0, 600, y0));
   let d = ''; for (let x = 0; x <= 540; x += 4) d += `${x ? 'L' : 'M'}${x0 + x} ${(y0 - A * Math.sin(2 * Math.PI * x / L)).toFixed(1)}`;
   inPart(s, g => g.append(stroke('path', { d }, 'yellow')));
-  inPart(s, g => { arrow(g, x0 + L / 4, y0, x0 + L / 4, y0 - A + 3, 'pink'); g.append(label(x0 + L / 4 + 10, y0 - 34, `amplitude ${pretty(b.amplitude)} ${b.unit}`, { anchor: 'start', color: 'pink', size: 15 })); });
-  inPart(s, g => { const y = 48, a = x0 + L / 4, c = a + L; arrow(g, (a + c) / 2, y, a, y, 'blue'); arrow(g, (a + c) / 2, y, c, y, 'blue'); g.append(label((a + c) / 2, y - 16, `wavelength ${pretty(b.wavelength)} ${b.unit}`, { color: 'blue' })); });
+  inPart(s, g => { arrow(g, x0 + L / 4, y0, x0 + L / 4, y0 - A + 3, 'pink'); g.append(label(x0 + L / 4 + 10, y0 - 34, `amplitude ${pretty(b.amplitude)}${time ? '' : ` ${b.unit}`}`, { anchor: 'start', color: 'pink', size: 15 })); });
+  inPart(s, g => { const y = 48, a = x0 + L / 4, c = a + L; arrow(g, (a + c) / 2, y, a, y, 'blue'); arrow(g, (a + c) / 2, y, c, y, 'blue'); g.append(label((a + c) / 2, y - 16, `${time ? 'period' : 'wavelength'} ${pretty(b.wavelength)} ${b.unit}`, { color: 'blue' })); });
   return s;
 }
 
 function projectile(b) {
   const G = 9.81, a = b.angle * Math.PI / 180, vx = b.speed * Math.cos(a), vy = b.speed * Math.sin(a);
-  const T = (vy + Math.sqrt(vy * vy + 2 * G * b.height)) / G, R = vx * T, top = b.height + vy * vy / (2 * G);
-  const s = canvas(620, 360, `Projectile at ${b.speed} m/s and ${b.angle} degrees`), k = Math.min(500 / R, 230 / top), x0 = 60, y0 = 310;
+  const T = (vy + Math.sqrt(vy * vy + 2 * G * b.height)) / G, R = b.angle === 90 ? 0 : vx * T, top = b.height + vy * vy / (2 * G);
+  const s = canvas(620, 360, `Projectile at ${b.speed} m/s and ${b.angle} degrees`), k = Math.min(500 / Math.max(R, 1e-9), 230 / Math.max(top, 1e-9)), x0 = 60, y0 = 310;
   const X = x => x0 + x * k, Y = y => y0 - y * k;
   inPart(s, g => { g.append(stroke('path', { d: `M20 ${y0}L605 ${y0}` })); if (b.height) g.append(stroke('path', { d: `M20 ${Y(b.height)}L${x0} ${Y(b.height)}L${x0} ${y0}` })); });
   inPart(s, g => { arrow(g, X(0), Y(b.height), X(0) + 80 * Math.cos(a), Y(b.height) - 80 * Math.sin(a), 'pink'); g.append(label(X(0) + 80 * Math.cos(a) + 8, Math.max(14, Y(b.height) - 80 * Math.sin(a) - 10), `${pretty(b.speed)} m/s at ${pretty(b.angle)}°`, { anchor: 'start', color: 'pink' })); });
   let d = ''; for (let i = 0; i <= 80; i++) { const t = T * i / 80; d += `${i ? 'L' : 'M'}${X(vx * t).toFixed(1)} ${Y(b.height + vy * t - G * t * t / 2).toFixed(1)}`; }
   inPart(s, g => { g.append(stroke('path', { d }, 'yellow')); for (let i = 1; i < 6; i++) { const t = T * i / 6; g.append(svg('circle', { cx: X(vx * t), cy: Y(b.height + vy * t - G * t * t / 2), r: 5, class: 'ink dot' })); } });
-  if (vy > 0.01) inPart(s, g => { const x = X(vx * vy / G); g.append(stroke('path', { d: `M${x} ${Y(top)}L${x} ${y0}` }, 'blue'), label(x + 8, (Y(top) + y0) / 2 + 20, `highest ${pretty(Number(top.toPrecision(3)))} m`, { anchor: 'start', color: 'blue' })); });
+  if (vy > 0.01) inPart(s, g => { const x = X(vx * vy / G); g.append(stroke('path', { d: `M${x} ${Y(top)}L${x} ${y0}` }, 'blue'), label(x + 8, b.angle > 70 ? Y(top) + 4 : (Y(top) + y0) / 2 + 20, `highest ${pretty(Number(top.toPrecision(3)))} m`, { anchor: 'start', color: 'blue' })); });
   inPart(s, g => g.append(label((X(0) + X(R)) / 2, y0 + 24, `range ${pretty(Number(R.toPrecision(3)))} m, in the air ${pretty(Number(T.toPrecision(3)))} s`, { color: 'green' })));
   return s;
 }
 
 function incline(b) {
-  const a = b.angle * Math.PI / 180, W = b.mass * 9.81, s = canvas(620, 400, `Block of ${b.mass} kg on a ${b.angle} degree ramp`), f = v => pretty(Number(v.toPrecision(3)));
+  // Very flat and very steep ramps are drawn a little less so. The numbers stay exact.
+  const real = b.angle * Math.PI / 180, a = Math.min(60, Math.max(8, b.angle)) * Math.PI / 180, W = b.mass * 9.81, s = canvas(620, 400, `Block of ${b.mass} kg on a ${b.angle} degree ramp`), f = v => pretty(Number(v.toPrecision(3)));
   const run = Math.min(420, 270 / Math.tan(a)), rise = run * Math.tan(a), x0 = 90, y0 = 360, u = [Math.cos(a), -Math.sin(a)], n = [-Math.sin(a), -Math.cos(a)];
   inPart(s, g => { g.append(stroke('path', { d: `M${x0} ${y0}L${x0 + run} ${y0}L${x0 + run} ${y0 - rise}Z` }), stroke('path', { d: `M${x0 + 50} ${y0}A50 50 0 0 0 ${x0 + 50 * u[0]} ${y0 + 50 * u[1]}` }, 'yellow'), label(x0 + 74, y0 - 74 * Math.tan(a / 2) - 2, `${f(b.angle)}°`, { color: 'yellow' })); });
   const mx = x0 + run * 0.52, my = y0 - rise * 0.52, pt = (i, j) => [mx + u[0] * i + n[0] * j, my + u[1] * i + n[1] * j], c = pt(0, 24);
   inPart(s, g => { const q = [pt(-32, 0), pt(32, 0), pt(32, 48), pt(-32, 48)].map(p => p.map(v => v.toFixed(1)).join(' ')); g.append(stroke('path', { d: `M${q.join('L')}Z` }, 'yellow'), label(...c, `${f(b.mass)} kg`, { size: 14 })); });
   const force = (from, to, text, color, anchor = 'start', dx = 8) => inPart(s, g => { arrow(g, ...from, ...to, color); g.append(label(to[0] + dx, to[1], text, { anchor, color, size: 15 })); });
   force(c.map((v, i) => v + [0, 30][i]), [c[0], c[1] + 122], `weight ${f(W)} N`, 'pink');
-  force(pt(0, 50), pt(0, 50 + 92 * Math.cos(a)), `normal ${f(W * Math.cos(a))} N`, 'blue', 'end', -8);
-  force(pt(-34, 24), pt(-34 - 60 - 40 * Math.sin(a), 24), `along ramp ${f(W * Math.sin(a))} N`, 'green', 'middle', -30);
+  force(pt(0, 50), pt(0, 50 + 92 * Math.cos(a)), `normal ${f(W * Math.cos(real))} N`, 'blue', 'end', -8);
+  force(pt(-34, 24), pt(-34 - 60 - 40 * Math.sin(a), 24), `along ramp ${f(W * Math.sin(real))} N`, 'green', 'middle', -30);
   if (b.friction) force(pt(34, 24), pt(34 + 60, 24), 'friction', 'chalk');
   return s;
 }
@@ -310,7 +353,7 @@ function chart(b) {
     const y = i * row + 12;
     s.append(label(left - 12, y + 13, x.label.length > 20 ? x.label.slice(0, 19) + '…' : x.label, { anchor: 'end', size: 15 }),
       svg('rect', { x: Math.min(X(0), X(x.value)), y, width: Math.max(2, Math.abs(X(x.value) - X(0))), height: 26, rx: 3, class: 'ink bar' }),
-      label(Math.max(X(0), X(x.value)) + 8, y + 13, `${pretty(x.value)} ${b.unit}`.trim(), { anchor: 'start', size: 14 }));
+      label(Math.max(X(0), X(x.value)) + 8, y + 13, /^[$€£¥₹]$/.test(b.unit) ? `${x.value < 0 ? '−' : ''}${b.unit}${pretty(Math.abs(x.value))}` : `${pretty(x.value)} ${b.unit}`.trim(), { anchor: 'start', size: 14 }));
   });
   return s;
 }
@@ -342,6 +385,11 @@ function punnett(b) {
 }
 
 function photo(b) {
+  if (!b.img && !b.strokes?.length) { // nothing to show: at least the name, and why it matters
+    const f = el('figure', 'found'); f.append(rich(b.search, el('p', 'key')));
+    if (b.caption) f.append(rich(b.caption, el('figcaption')));
+    return f;
+  }
   if (!b.img) return icons({ items: [{ icon: b.search, n: 1, label: b.caption || b.search, strokes: b.strokes ?? [] }] });
   const f = el('figure', 'found'), i = el('img', 'ink');
   i.src = b.img; i.alt = b.caption || b.search; i.width = b.w; i.height = b.h;
@@ -394,10 +442,10 @@ function fraction(b) {
 }
 
 function numberline(b) {
-  const s = canvas(640, 190, `Number line from ${b.from} to ${b.to}`), X = v => 40 + (v - b.from) / (b.to - b.from) * 560, y = 130, step = b.to - b.from <= 20 && Number.isInteger(b.from) ? 1 : niceStep(b.to - b.from);
+  const s = canvas(640, 190, `Number line from ${b.from} to ${b.to}`), X = v => 40 + (v - b.from) / (b.to - b.from) * 560, y = 130, span = b.to - b.from, step = span <= 1 && span > 0.5 ? 0.1 : span >= 3 && span <= 20 && Number.isInteger(b.from) ? 1 : niceStep(span);
   inPart(s, g => {
     arrow(g, 20, y, 625, y);
-    for (let v = Math.ceil(b.from / step) * step; v <= b.to + 1e-9; v += step) g.append(stroke('path', { d: `M${X(v)} ${y - 7}v14` }), label(X(v), y + 24, pretty(Number(v.toFixed(9))), { size: 14, color: 'dim' }));
+    for (const v of ticks(b.from, b.to, step)) g.append(stroke('path', { d: `M${X(v)} ${y - 7}v14` }), label(X(v), y + 24, pretty(v), { size: 14, color: 'dim' }));
   });
   b.jumps.forEach((j, i) => inPart(s, g => {
     const p = X(j.from), q = X(j.to), top = y - Math.min(90, 26 + Math.abs(q - p) * 0.35), c = COLORS[(i + 1) % 4], d = Math.sign(q - p) || 1;
@@ -433,14 +481,17 @@ function count({ a, op, b, what }) {
 
 // An equation as a pair of scales: what is done to one side is done to the other.
 function balance(b) {
+  const sum = side => side.join(' + ').replace(/\+ [-−]/g, '− ');
   const s = canvas(640, 250, `Scales: ${b.left.join(' + ')} on the left, ${b.right.join(' + ')} on the right`);
-  inPart(s, g => g.append(stroke('path', { d: 'M320 100L292 232L348 232ZM110 100L530 100' }), svg('circle', { cx: 320, cy: 100, r: 7, class: 'ink dot' })));
-  [[b.left, 150], [b.right, 490]].forEach(([side, cx]) => inPart(s, g => {
+  // The stand comes with the left side: a pair of scales with nothing on it says nothing.
+  const stand = [stroke('path', { d: 'M320 100L292 232L348 232ZM110 100L530 100' }), svg('circle', { cx: 320, cy: 100, r: 7, class: 'ink dot' })];
+  [[b.left, 150], [b.right, 490]].forEach(([side, cx], i) => inPart(s, g => {
+    if (!i) g.append(...stand);
     g.append(stroke('path', { d: `M${cx - 120} 100L${cx + 120} 100` }, 'blue'));
     const per = side.length > 4 ? Math.ceil(side.length / 2) : side.length, w = Math.min(58, 230 / per - 4);
-    side.forEach((t, i) => { const line = Math.floor(i / per), n = Math.min(per, side.length - line * per), x = cx + (i % per - (n - 1) / 2) * (w + 4) - w / 2, y = 60 - line * 44, letter = /[a-z]/i.test(t); g.append(brick(x, y, w, 38, letter ? 'yellow' : 'green'), svg('text', { x: x + w / 2, y: y + 20, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 19, class: 'ink on-block' }, t)); });
+    side.forEach((t, i) => { const line = Math.floor(i / per), n = Math.min(per, side.length - line * per), x = cx + (i % per - (n - 1) / 2) * (w + 4) - w / 2, y = 60 - line * 44, letter = /[a-z]/i.test(t); g.append(brick(x, y, w, 38, letter ? 'yellow' : 'green'), svg('text', { x: x + w / 2, y: y + 20, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': Math.min(19, (w - 6) / Math.max(1, width(t, 1))), class: 'ink on-block' }, t)); });
   }));
-  s.append(label(150, 128, b.left.join(' + '), { color: 'blue' }), label(490, 128, b.right.join(' + '), { color: 'blue' }));
+  s.append(label(150, 128, sum(b.left), { color: 'blue' }), label(490, 128, sum(b.right), { color: 'blue' }));
   return s;
 }
 
@@ -458,11 +509,12 @@ function sumPicture(expr) {
 function calc(b) {
   const p = el('p', 'calc');
   let out;
-  const seen = sumPicture(b.expr);
+  const seen = b.hide ? null : sumPicture(b.expr);
   try { out = pretty(evaluate(b.expr)); } catch { out = null; }
   if (b.label) p.append(rich(`${b.label}:`), ' ');
-  p.append(el('span', 'ink', b.expr.replace(/\*/g, ' × ')));
-  if (out) p.append(el('span', 'ink', ' = '), el('span', 'ink result', `${out}${b.unit ? ' ' + b.unit : ''}`));
+  p.append(el('span', 'ink', powers(b.expr.replace(/\*\*/g, '^').replace(/\s*\*\s*/g, ' × '))));
+  if (b.hide) p.append(el('span', 'ink result', ' = ?')); // homework: the student works it out
+  else if (out) p.append(el('span', 'ink', ' = '), el('span', 'ink result', `${out}${b.unit ? ' ' + b.unit : ''}`));
   if (seen) { const box = el('div'); box.append(seen, p); return box; }
   return p;
 }
@@ -554,6 +606,7 @@ export async function render(board) {
   try {
     if (board.seen) block.append(fraction({ items: board.seen })); // fractions in a note are shown, not only written
     block.append(await draw[board.type](board));
+    block.querySelectorAll('svg.drawing').forEach(tuck);
     if (board.note) block.append(rich(board.note, el('p', 'under')));
   }
   catch (e) { console.error(e); block.append(el('p', 'warn', 'This drawing could not be made.')); }
@@ -564,7 +617,7 @@ export async function render(board) {
 const PIECES = { math: '.math', list: 'li', table: 'tr', timeline: 'li', punnett: 'td', calc: '.ink', chart: '.bar', graph: '.stroke[class*="c-"]:not(.c-chalk), .dot', map: '.land' };
 export function parts(block, type) {
   const marked = [...block.querySelectorAll('[data-part]')];
-  if (marked.length) return marked;
+  if (marked.length) return marked.sort((p, q) => Number(p.dataset.part) - Number(q.dataset.part));
   if (type === 'diagram') return [...block.querySelectorAll('rect.stroke')];
   if (type === 'sketch') return [...block.querySelectorAll('.stroke')];
   const found = PIECES[type] ? [...block.querySelectorAll(PIECES[type])] : [];
@@ -573,11 +626,12 @@ export function parts(block, type) {
 
 // Gives every stroke and word a start and a length, following the plan (one entry per part).
 export function animate(block, type, plan, total) {
-  const pieces = parts(block, type), order = [...block.querySelectorAll('.stroke, .ink')].filter(e => !e.closest('.done'));
+  const pieces = parts(block, type), home = new Map(pieces.map((p, i) => [p.dataset?.part, i])), order = [...block.querySelectorAll('.stroke, .ink')].filter(e => !e.closest('.done'));
   const buckets = pieces.map(() => []);
   let now = -1; // ink outside every piece travels with the piece before it
   for (const e of order) {
-    const k = pieces.findIndex(p => p === e || p.contains(e));
+    const lead = e.closest('[data-with]'), k = lead ? home.get(lead.dataset.with) ?? -1 : pieces.findIndex(p => p === e || p.contains(e));
+    if (lead) { buckets[Math.max(0, k)]?.push(e); continue; }
     if (k >= 0) now = k;
     buckets[Math.max(0, now)]?.push(e);
   }
@@ -596,11 +650,20 @@ export function animate(block, type, plan, total) {
   block.classList.add('writing');
 }
 
+// The same for a detailed picture: it stays as it is, and the big lines of the new parts are traced over it.
+function traceOver(board, before) {
+  const now = board.parts.filter(p => p.name);
+  // Parts that are only filled shapes are traced along their edge.
+  const line = k => k.color || k.solid || k.wash, bright = c => (['grey', 'brown', 'dark'].includes(c) ? 'yellow' : c);
+  return { ...board, still: board.parts.map(p => ({ ...p, name: before.get(p.was) ?? (p.name || p.was || ''), label: !p.name && before.has(p.was) ? p.label : null })).sort((p, q) => p.z - q.z),
+    parts: now.map(p => ({ ...p, strokes: (p.strokes.some(k => k.color) ? p.strokes.filter(k => k.color) : p.strokes).toSorted((a, b) => b.d.length - a.d.length).slice(0, 7).map(k => ({ d: k.d, color: bright(line(k)), fill: false })) })) };
+}
+
 // The next picture in a row of steps: the same picture is continued instead of drawn again.
 export async function follow(data, last) {
-  const same = !!data.ready && last?.dataset.ready === data.ready, before = new Set(same ? JSON.parse(last.dataset.names) : []);
-  const block = await render(same ? carryOn(data, before) : data);
-  if (data.ready) { block.dataset.ready = data.ready; block.dataset.names = JSON.stringify([...before, ...data.parts.map(p => p.name)]); }
+  const key = data.ready ?? data.key, same = !!key && last?.dataset.ready === key, before = new Map(same ? JSON.parse(last.dataset.names) : []); // the parts named so far, and what they are called on the board
+  const block = await render(same ? (data.ready ? carryOn : traceOver)(data, before) : data);
+  if (key) { block.dataset.ready = key; block.dataset.names = JSON.stringify([...before, ...data.parts.filter(p => p.name).map(p => [p.was ?? p.name, p.name])]); }
   return { block, old: same ? last : null };
 }
 
@@ -610,10 +673,10 @@ export function chalkAt(block, t) {
   for (const e of block.querySelectorAll('[data-at]')) { const a = Number(e.dataset.at), d = Number(e.dataset.for); if (t >= a && t <= a + d && !e.matches('.wash')) best = [e, (t - a) / d]; }
   if (!best) return null;
   const [e, p] = best;
-  if (e.matches('.stroke') && e.isConnected && e.getTotalLength) {
+  if (e.matches('.stroke') && e.isConnected && e.getTotalLength) try {
     const q = e.getPointAtLength(e.getTotalLength() * p), m = e.getScreenCTM();
     return m && { x: q.x * m.a + q.y * m.c + m.e, y: q.x * m.b + q.y * m.d + m.f };
-  }
+  } catch { return null; } // a path that cannot be measured
   const r = e.getBoundingClientRect();
   return r.width ? { x: r.left + r.width * p, y: r.bottom - r.height * 0.2 } : null;
 }

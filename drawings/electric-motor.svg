@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="simple electric motor" data-also="dc motor,electric motors,direct current motor,motor effect">
+<g id="scene"><path d="M110 338L490 338L490 360L110 360Z" fill="brown" stroke="orange" stroke-width="2"/></g>
+<g id="magnets"><path d="M118 84L206 84L206 112Q178 152 206 192L206 220L118 220Z" fill="red" stroke="white" stroke-width="2.8"/><path d="M482 84L394 84L394 112Q422 152 394 192L394 220L482 220Z" fill="blue" stroke="white" stroke-width="2.8"/><path d="M144 172V132L168 172V132" fill="none" stroke="white" stroke-width="5"/><path d="M454 138Q444 128 434 134Q428 146 442 152Q458 158 450 170Q440 178 430 168" fill="none" stroke="white" stroke-width="5"/></g>
+<g id="magnetic field"><path d="M212 124L248 124M240.1 119.7L248 124L240.1 128.3" fill="none" stroke="green" stroke-width="2"/><path d="M212 152L244 152M236.1 147.7L244 152L236.1 156.3" fill="none" stroke="green" stroke-width="2"/><path d="M212 180L248 180M240.1 175.7L248 180L240.1 184.3" fill="none" stroke="green" stroke-width="2"/><path d="M352 124L388 124M380.1 119.7L388 124L380.1 128.3" fill="none" stroke="green" stroke-width="2"/><path d="M356 152L388 152M380.1 147.7L388 152L380.1 156.3" fill="none" stroke="green" stroke-width="2"/><path d="M352 180L388 180M380.1 175.7L388 180L380.1 184.3" fill="none" stroke="green" stroke-width="2"/></g>
+<g id="turning force"><path d="M262 62Q300 40 338 62" fill="none" stroke="white" stroke-width="3.6"/><path d="M324 58L340 63L334 48" fill="none" stroke="white" stroke-width="3.6"/></g>
+<g id="axle"><path d="M295 40L305 40L305 250L295 250Z" fill="grey" stroke="white" stroke-width="2"/><path d="M282 38h36M286 250h28" fill="none" stroke="white" stroke-width="4"/></g>
+<g id="coil"><path d="M294 236L294 212L252 212L252 84L348 84L348 212L306 212L306 236" fill="none" stroke="orange" stroke-width="9"/><path d="M294 236L294 212L252 212L252 84L348 84L348 212L306 212L306 236" fill="none" stroke="yellow" stroke-width="2"/></g>
+<g id="current"><path d="M240 190L240 112M235.7 119.9L240 112L244.3 119.9" fill="none" stroke="pink" stroke-width="3"/><path d="M360 112L360 190M364.3 182.1L360 190L355.7 182.1" fill="none" stroke="pink" stroke-width="3"/></g>
+<g id="commutator"><path d="M278 234L297 234L297 268L278 268Q270 251 278 234ZM303 234L322 234Q330 251 322 268L303 268Z" fill="yellow" stroke="white" stroke-width="2.4"/></g>
+<g id="brushes"><rect x="248" y="242" width="25" height="18" rx="3" fill="grey" stroke="white" stroke-width="2.2"/><rect x="327" y="242" width="25" height="18" rx="3" fill="grey" stroke="white" stroke-width="2.2"/></g>
+<g id="battery"><rect x="246" y="298" width="108" height="40" rx="5" fill="green" stroke="white" stroke-width="2.8"/><rect x="246" y="298" width="28" height="40" rx="5" fill="orange" stroke="white" stroke-width="2.4"/><path d="M260 310v14M253 317h14M331 317h14" fill="none" stroke="white" stroke-width="3"/><path d="M248 251L206 251L206 318L246 318M352 251L394 251L394 318L354 318" fill="none" stroke="white" stroke-width="3"/></g>
+<circle id="magnets" class="tip" cx="132" cy="106" r="1"/>
+<circle id="magnetic field" class="tip" cx="378" cy="124" r="1"/>
+<circle id="axle" class="tip" cx="300" cy="58" r="1"/>
+<circle id="coil" class="tip" cx="348" cy="96" r="1"/>
+<circle id="current" class="tip" cx="240" cy="130" r="1"/>
+<circle id="turning force" class="tip" cx="272" cy="57" r="1"/>
+<circle id="commutator" class="tip" cx="284" cy="262" r="1"/>
+<circle id="brushes" class="tip" cx="342" cy="254" r="1"/>
+<circle id="battery" class="tip" cx="260" cy="328" r="1"/>
+</svg>

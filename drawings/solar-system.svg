@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="the Sun and its planets, not to scale" data-also="planets,the planets,sun and planets,our solar system">
+<g id="orbits"><path d="M162 30Q194 200 162 370M190 30Q222 200 190 370M222 30Q254 200 222 370M254 30Q286 200 254 370M302 30Q334 200 302 370M360 30Q392 200 360 370M408 30Q440 200 408 370M448 30Q480 200 448 370" fill="none" stroke="grey" stroke-width="1.6"/></g>
+<g id="Sun"><path d="M110 40C176 90 176 310 110 360Z" fill="yellow" stroke="orange" stroke-width="3"/><path d="M110 70C150 110 150 290 110 330" fill="none" stroke="orange" stroke-width="2.4"/><path d="M160 120l14 -6M168 160l15 -3M170 200h16M168 240l15 3M160 280l14 6" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="Mercury"><circle cx="176" cy="232" r="5" fill="grey" stroke="white" stroke-width="2"/></g>
+<g id="Venus"><circle cx="204" cy="152" r="9" fill="orange" stroke="white" stroke-width="2"/><path d="M197 150q7 -4 14 0" fill="none" stroke="yellow" stroke-width="1.6"/></g>
+<g id="Earth"><circle cx="236" cy="236" r="10.5" fill="blue" stroke="white" stroke-width="2"/><path d="M230 230q5 -5 8 0q4 4 -1 7q-5 2 -7 -7ZM238 240l5 -2l-2 5Z" fill="green" stroke="green" stroke-width="1"/><circle cx="251" cy="223" r="2.8" fill="white" stroke="white" stroke-width="1"/></g>
+<g id="Mars"><circle cx="264" cy="300" r="7.5" fill="red" stroke="white" stroke-width="2"/><path d="M260 294h7" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="asteroid belt"><path d="M276 40h.1M280 52.6h.1M284 65.2h.1M279 77.8h.1M283 90.4h.1M286 103h.1M281 115.6h.1M284 128.2h.1M288 140.8h.1M282 153.39999999999998h.1M286 166h.1M289 178.6h.1M283 191.2h.1M286 203.79999999999998h.1M289 216.4h.1M283 229h.1M285 241.6h.1M288 254.2h.1M282 266.79999999999995h.1M284 279.4h.1M287 292h.1M280 304.59999999999997h.1M282 317.2h.1M284 329.8h.1M277 342.4h.1M279 355h.1" fill="none" stroke="brown" stroke-width="4"/></g>
+<g id="Jupiter"><circle cx="322" cy="232" r="33" fill="orange" stroke="white" stroke-width="2.4"/><path d="M292 218Q322 226 352 218M289 230Q322 238 355 230M291 244Q322 252 353 244M300 256Q322 262 344 256" fill="none" stroke="brown" stroke-width="3.4"/><ellipse cx="336" cy="241" rx="7" ry="4" fill="red" stroke="yellow" stroke-width="1.4"/></g>
+<g id="Saturn"><circle cx="378" cy="142" r="22" fill="yellow" stroke="white" stroke-width="2.2"/><path d="M358 150C334 164 344 172 380 154C416 136 428 124 402 130" fill="none" stroke="orange" stroke-width="5"/><path d="M362 134q16 6 32 -2M360 146q10 3 20 0" fill="none" stroke="brown" stroke-width="1.8"/></g>
+<g id="Uranus"><circle cx="424" cy="236" r="15" fill="blue" stroke="white" stroke-width="2.2"/><path d="M420 214Q412 236 424 258" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="Neptune"><circle cx="464" cy="148" r="14.5" fill="purple" stroke="white" stroke-width="2.2"/><path d="M452 144q12 5 24 0" fill="none" stroke="white" stroke-width="1.8"/></g>
+<circle id="Sun" class="tip" cx="130" cy="120" r="1"/>
+<circle id="Mercury" class="tip" cx="174" cy="232" r="1"/>
+<circle id="Venus" class="tip" cx="201" cy="152" r="1"/>
+<circle id="Earth" class="tip" cx="234" cy="240" r="1"/>
+<circle id="Mars" class="tip" cx="264" cy="299" r="1"/>
+<circle id="asteroid belt" class="tip" cx="285" cy="330" r="1"/>
+<circle id="Jupiter" class="tip" cx="322" cy="250" r="1"/>
+<circle id="Saturn" class="tip" cx="376" cy="132" r="1"/>
+<circle id="Uranus" class="tip" cx="432" cy="240" r="1"/>
+<circle id="Neptune" class="tip" cx="468" cy="150" r="1"/>
+<circle id="orbits" class="tip" cx="458" cy="302" r="1"/>
+</svg>

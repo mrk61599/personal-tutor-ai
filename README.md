@@ -34,21 +34,23 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
   | Subject | On the board |
   |---|---|
   | Maths | fractions as cut-up bars and circles, sums as dots, number lines, equations as scales, plotted functions, typeset formulas |
-  | Physics | atoms, waves, projectiles, ramps with forces, circuits, lenses |
+  | Physics, machines | atoms, waves, projectiles, ramps with forces, circuits, lenses, steam engine, car engine, electric motor, rocket, dam, wind turbine, nuclear plant, bicycle |
   | Chemistry | molecule structures |
-  | Biology | heart, lungs, eye, nerve cell, animal and plant cells, DNA, photosynthesis, Punnett squares |
-  | Earth and space | volcano, water cycle, layers of the Earth, solar system |
-  | History, geography | timelines, maps with present-day borders |
+  | Biology | heart, lungs, brain, kidney, digestion, skin, eye, ear, tooth, cells, bacterium, leaf, flower, bee, fish, butterfly, DNA, photosynthesis, Punnett squares |
+  | Earth and space | volcano, plate tectonics, water cycle, greenhouse effect, layers of the Earth, solar system |
+  | History, geography | castle, pyramid, aqueduct, explorers' ship, Bastille, First World War trench, spinning wheel, timelines, maps with present-day borders |
   | Economics, statistics | bar charts, tables |
 
-  Labelled diagrams, science drawings and clear photos come from Wikimedia Commons, Wikipedia and [Bioicons](https://bioicons.com), with the author and licence shown under each one. Drawings come first, pictures of people are left out, and with a hosted model the AI looks at the choices and shows none if none helps. Everyday things are drawn in chalk from three free icon sets stored in the app. Sixteen more pictures were drawn for this project (`public/art.js`). When none of these fit, the model draws freehand, which is rougher. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
+  Labelled diagrams, science drawings and clear photos come from Wikimedia Commons, Wikipedia and [Bioicons](https://bioicons.com), with the author and licence shown under each one. Drawings come first, the only people shown are world-famous ones (checked with Wikidata), from their own Wikipedia article, and with a hosted model the AI looks at the choices and shows none if none helps. Everyday things are drawn in chalk from three free icon sets stored in the app. Forty detailed, labelled drawings were made for this project (`drawings/`), and a few simpler ones (`public/art.js`); they are used before anything from the internet.
+
+  **For everything else, the tutor draws its own.** With a Gemini key, a quick model draws first, a second look finds mistakes and sends the drawing back to be corrected, and a slower, more careful model works alongside. Only good ones are shown. Those that score well are kept in `.drawings/` on your computer and come up at once next time. Live drawings are rougher than the forty checked ones, and the careful model's free daily limit is small. Graphs, arithmetic, physics, Punnett squares and maps are computed by the app.
 - **Voice in and out**, in 16 languages. **Teacher** is a natural voice that needs a Gemini key. **On this device** is a good English voice after one 92 MB download. **Built-in** is whatever your browser has.
 - **Recap, quiz and flashcards** after each lesson, and full replay.
 - **Export** as PNG, PDF, video or a lesson file others can open. Video is Full HD, wide or tall, with captions and the Teacher or On this device voice.
 
 ## Privacy
 
-Lessons are stored in your browser. The server keeps nothing. Three things can leave your computer: whatever you send to a hosted model, if you set one up; the names of things the tutor wants a picture of, which your browser looks up on Wikimedia, Wikipedia and Bioicons (turn this off with **Online pictures**); and your speech when you press **Speak**, because Chrome and some other browsers use an online service to recognise it.
+Lessons are stored in your browser. The server keeps only the drawings it made (in `.drawings/`, named after their subject). Three things can leave your computer: whatever you send to a hosted model, if you set one up; the names of things the tutor wants a picture of, which your browser looks up on Wikimedia, Wikipedia, Wikidata and Bioicons (turn this off with **Online pictures**); and your speech when you press **Speak**, because Chrome and some other browsers use an online service to recognise it.
 
 The server listens only on your own computer. It has no login, so do not set `HOST=0.0.0.0` on a network you do not trust: anyone who can reach it can use your model or API key.
 
@@ -73,7 +75,9 @@ No build step.
 | `lib/speech.js` | the Teacher voice, with fallbacks |
 | `lib/source.js` | fetches links safely, picks the relevant parts of long material |
 | `public/board.js` | draws every kind of board step |
-| `public/art.js` | the ready-made pictures |
+| `drawings/` | the checked drawings, one SVG each |
+| `lib/illustrator.js` | turns SVG into chalk strokes, and finds the drawing for a subject |
+| `public/art.js` | the older, simpler pictures |
 | `public/pictures.js` | finds free teaching pictures online |
 | `lib/icons.js` | finds chalk icons of everyday things |
 | `public/timing.js` | matches drawing to speech |
@@ -81,7 +85,9 @@ No build step.
 | `public/parse.js` | cleans model output before anything is drawn |
 | `public/app.js` | screens and lesson player |
 
-To add a kind of drawing, touch four places: a cleaner in `parse.js`, a renderer in `board.js`, a shape in `schema.js` and a line in `prompts.js`. Run `npm test` before sending a pull request.
+**To add a drawing,** put an SVG (600 x 400) in `drawings/`: one `<g id="part name">` per part from back to front, a `<circle id="part name" class="tip">` where its label should point, and `data-title` and `data-also` (other names) on the `<svg>`. Colours are plain names such as `red` or `grey`.
+
+To add a kind of board, touch four places: a cleaner in `parse.js`, a renderer in `board.js`, a shape in `schema.js` and a line in `prompts.js`. Run `npm test` before sending a pull request.
 
 ## Credits
 

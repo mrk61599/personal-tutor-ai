@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="hydroelectric dam, cut across" data-also="dam,hydroelectric power,hydropower,hydroelectricity,water power,hydro power station">
+<g id="scene"><path d="M110 300L236 300L260 352L490 352L490 384L110 384Z" fill="brown" stroke="white" stroke-width="2"/><path d="M130 330l14 4M180 350l14 4M224 324l12 4M300 370l14 4M400 368l14 4M150 368l12 4" fill="none" stroke="yellow" stroke-width="2"/></g>
+<g id="reservoir"><path d="M110 96Q122 90 134 96T158 96T182 96T206 96T226 96L226 304L110 304Z" fill="blue" stroke="white" stroke-width="2"/><path d="M120 130q8 -6 16 0t16 0t16 0t16 0" fill="none" stroke="white" stroke-width="1.8"/><path d="M136 170q8 -6 16 0t16 0t16 0t16 0" fill="none" stroke="white" stroke-width="1.8"/><path d="M118 214q8 -6 16 0t16 0t16 0t16 0" fill="none" stroke="white" stroke-width="1.8"/><path d="M136 262q8 -6 16 0t16 0t16 0t16 0" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="dam wall"><path d="M222 66L262 66L262 92C272 160 292 236 330 300L330 352L222 352Z" fill="grey" stroke="white" stroke-width="2.8"/><path d="M216 58h52v12h-52Z" fill="grey" stroke="white" stroke-width="2"/><path d="M234 110h22M244 136h20M236 166h28M250 194h26M236 222h20" fill="none" stroke="white" stroke-width="1.6"/></g>
+<g id="penstock"><path d="M216 232L216 262L300 330L356 330L356 304L312 304Z" fill="blue" stroke="white" stroke-width="2.4"/><path d="M232 256L292 302M288.4 293.8L292 302L283.1 300.6" fill="none" stroke="white" stroke-width="3"/><path d="M212 226v42M218 226v42" fill="none" stroke="yellow" stroke-width="2.4"/></g>
+<g id="power house"><path d="M330 208L436 208L436 352L330 352Z" fill="black" stroke="white" stroke-width="2.6"/><path d="M322 208L383 178L444 208Z" fill="red" stroke="white" stroke-width="2"/></g>
+<g id="turbine"><path d="M344 300L422 300L432 330L334 330Z" fill="blue" stroke="white" stroke-width="1.6"/><path d="M383 290V334" fill="none" stroke="white" stroke-width="5"/><path d="M383 302C366 300 358 310 356 322C368 326 380 322 383 314C386 322 398 326 410 322C408 310 400 300 383 302Z" fill="orange" stroke="yellow" stroke-width="2"/></g>
+<g id="shaft"><path d="M379 252h8v52h-8Z" fill="grey" stroke="white" stroke-width="2"/><path d="M368 274q15 10 30 0M392 268l7 6l-8 5" fill="none" stroke="yellow" stroke-width="2.6"/></g>
+<g id="generator"><rect x="354" y="218" width="58" height="36" rx="5" fill="yellow" stroke="orange" stroke-width="2.6"/><path d="M362 226v20M372 226v20M383 226v20M394 226v20M404 226v20" fill="none" stroke="brown" stroke-width="2.6"/></g>
+<g id="river"><path d="M356 330L490 322L490 356L356 354Z" fill="blue" stroke="white" stroke-width="2"/><path d="M404 342L470 340M462.0 335.9L470 340L462.2 344.6" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="power lines"><path d="M462 322L470 130L478 130L486 322M464 280L483 250M465 250L481 222M467 212L479 190M454 146h40M456 164h36" fill="none" stroke="grey" stroke-width="2.8"/><path d="M412 230Q440 232 456 148M494 146" fill="none" stroke="yellow" stroke-width="2.2"/><path d="M448 262l-8 12h10l-7 13" fill="none" stroke="yellow" stroke-width="3"/></g>
+<circle id="reservoir" class="tip" cx="136" cy="186" r="1"/>
+<circle id="dam wall" class="tip" cx="256" cy="150" r="1"/>
+<circle id="penstock" class="tip" cx="252" cy="266" r="1"/>
+<circle id="power house" class="tip" cx="428" cy="214" r="1"/>
+<circle id="generator" class="tip" cx="406" cy="232" r="1"/>
+<circle id="shaft" class="tip" cx="387" cy="264" r="1"/>
+<circle id="turbine" class="tip" cx="400" cy="316" r="1"/>
+<circle id="river" class="tip" cx="452" cy="344" r="1"/>
+<circle id="power lines" class="tip" cx="476" cy="164" r="1"/>
+</svg>

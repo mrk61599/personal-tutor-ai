@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="flower cut in half" data-also="parts of a flower,flower structure,flower anatomy,flowering plant,pollination,flowers">
+<g id="stem"><path d="M290 300C294 330 292 356 288 386L312 386C308 356 306 330 310 300Z" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="petals"><path d="M284 276C230 280 142 240 124 142C120 106 144 84 168 104C220 140 276 206 292 262ZM316 276C370 280 458 240 476 142C480 106 456 84 432 104C380 140 324 206 308 262Z" fill="pink" stroke="white" stroke-width="2.6"/><path d="M288 262C240 214 188 118 216 52C228 28 254 36 262 58C284 116 296 190 296 250ZM312 262C360 214 412 118 384 52C372 28 346 36 338 58C316 116 304 190 304 250Z" fill="red" stroke="white" stroke-width="2.6"/><path d="M276 262C230 236 172 190 146 130M280 254C246 210 214 150 226 70M324 262C370 236 428 190 454 130M320 254C354 210 386 150 374 70" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="sepals"><path d="M286 292C256 300 224 296 200 272C232 266 264 268 290 280ZM314 292C344 300 376 296 400 272C368 266 336 268 310 280Z" fill="green" stroke="white" stroke-width="2.2"/></g>
+<g id="stamens"><path d="M286 272C272 230 254 190 250 146M292 268C284 222 278 180 278 132M314 272C328 230 346 190 350 146M308 268C316 222 322 180 322 132" fill="none" stroke="white" stroke-width="4"/><ellipse cx="249" cy="136" rx="8" ry="14" fill="yellow" stroke="orange" stroke-width="2.2" transform="rotate(-14 249 136)"/><ellipse cx="277" cy="121" rx="8" ry="14" fill="yellow" stroke="orange" stroke-width="2.2" transform="rotate(-6 277 121)"/><ellipse cx="351" cy="136" rx="8" ry="14" fill="yellow" stroke="orange" stroke-width="2.2" transform="rotate(14 351 136)"/><ellipse cx="323" cy="121" rx="8" ry="14" fill="yellow" stroke="orange" stroke-width="2.2" transform="rotate(6 323 121)"/></g>
+<g id="style"><path d="M296 236L296 116L304 116L304 236Z" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="stigma"><path d="M284 110C282 98 292 94 300 100C308 94 318 98 316 110C312 120 288 120 284 110Z" fill="orange" stroke="yellow" stroke-width="2.2"/></g>
+<g id="ovary"><path d="M300 226C326 234 332 266 322 288C314 300 286 300 278 288C268 266 274 234 300 226Z" fill="green" stroke="white" stroke-width="2.6"/><path d="M300 238C316 244 320 266 314 282C308 290 292 290 286 282C280 266 284 244 300 238Z" fill="black" stroke="yellow" stroke-width="1.6"/></g>
+<g id="ovules"><ellipse cx="293" cy="256" rx="6" ry="8" fill="white" stroke="orange" stroke-width="1.8"/><ellipse cx="307" cy="256" rx="6" ry="8" fill="white" stroke="orange" stroke-width="1.8"/><ellipse cx="294" cy="275" rx="6" ry="8" fill="white" stroke="orange" stroke-width="1.8"/><ellipse cx="307" cy="275" rx="6" ry="8" fill="white" stroke="orange" stroke-width="1.8"/></g>
+<g id="pollen"><circle cx="244" cy="118" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="256" cy="112" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="268" cy="102" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="336" cy="104" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="348" cy="114" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="360" cy="120" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="294" cy="92" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="306" cy="90" r="3" fill="yellow" stroke="orange" stroke-width="1"/><circle cx="316" cy="96" r="3" fill="yellow" stroke="orange" stroke-width="1"/></g>
+<circle id="petals" class="tip" cx="150" cy="160" r="1"/>
+<circle id="sepals" class="tip" cx="384" cy="280" r="1"/>
+<circle id="stamens" class="tip" cx="250" cy="140" r="1"/>
+<circle id="stigma" class="tip" cx="310" cy="106" r="1"/>
+<circle id="style" class="tip" cx="301" cy="180" r="1"/>
+<circle id="ovary" class="tip" cx="324" cy="262" r="1"/>
+<circle id="ovules" class="tip" cx="293" cy="276" r="1"/>
+<circle id="pollen" class="tip" cx="360" cy="120" r="1"/>
+<circle id="stem" class="tip" cx="302" cy="356" r="1"/>
+</svg>

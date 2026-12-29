@@ -106,7 +106,7 @@ test('drawing follows the marks in the speech', async () => {
 });
 
 test('freehand paths cannot carry markup', () => {
-  const b = cleanStep({ board: { type: 'drawing', subject: 'x', parts: ['core', { name: 'wall', strokes: [{ d: 'M0 0 C1 2 3 4 5 6Z', color: 'red' }, { d: 'M0 0"><script>' }, { d: 'url(#x)' }], label: { x: 9999, y: 5 } }] } }).board;
+  const b = cleanStep({ board: { type: 'drawing', subject: 'x', parts: ['core', { name: 'wall', strokes: [{ d: 'M0 0 C1 2 3 4 5 6Z', color: 'url(#x)' }, { d: 'M0 0"><script>' }, { d: 'url(#x)' }], label: { x: 9999, y: 5 } }] } }).board;
   assert.deepEqual(b.parts[0], { name: 'core', strokes: [] });
   assert.equal(b.parts[1].strokes.length, 1);
   assert.equal(b.parts[1].strokes[0].color, 'chalk');
@@ -160,7 +160,9 @@ test('numbers become pictures', () => {
 test('icons are found by name, never by a loose tag', async () => {
   const { chooseIcon, findIcon, iconPaths } = await import('../lib/icons.js');
   assert.equal(chooseIcon('The First Estate (Clergy)|crown'), 'crown');
-  assert.equal(chooseIcon('Right: To Lungs|cloud'), 'lungs');
+  assert.equal(chooseIcon('Seen by the human eye|telescope'), 'telescope'); // the tutor's own choice comes first
+  assert.equal(chooseIcon('Right: To Lungs|qwxyz'), 'lungs');
+  assert.notEqual(findIcon('slack'), 'slack');
   for (const w of ['factory', 'trucks', 'water', 'king', 'tree', 'crowd', 'pizza', 'battery', 'money', 'elephant', 'cow', 'bird']) assert.ok(iconPaths(findIcon(w)).length, w);
   assert.equal(findIcon('qwxyz'), null);
   assert.doesNotMatch(findIcon('pipe') ?? '', /bong/);
@@ -194,4 +196,111 @@ test('pictures of people are left out, body and machine diagrams are not', async
   assert.ok(showsPeople('File:Gandhi.jpg', '1869 births'));
   assert.ok(!showsPeople('File:Digestive system diagram en.svg', 'Human anatomy|Diagrams'));
   assert.ok(!showsPeople('File:Engine watt.svg', 'Images by a woman|Watt engines'));
+});
+
+test('an SVG picture becomes plain strokes in named layers', async () => {
+  const { readSvg, partNames, toBoard } = await import('../lib/illustrator.js');
+  const art = readSvg(`<svg viewBox="0 0 600 400" onload="x()"><style>a{}</style><script>alert(1)</script><rect width="600" height="400" fill="black"/>
+    <g id="scene"><rect x="200" y="200" width="100" height="50" fill="brown" stroke="white"/></g>
+    <g id="wheel" transform="translate(300 200) scale(2)"><circle cx="0" cy="0" r="10" fill="#ff0000" stroke="url(#evil)"/><path d="M0 0a5 5 0 0110 0" stroke="yellow" onclick="x()"/></g>
+    <g id="axle"><line x1="300" y1="200" x2="300" y2="300" stroke="white"/><text>no</text></g><circle id="wheel" class="tip" cx="310" cy="190" r="1"/></svg>`);
+  assert.deepEqual(partNames(art), ['wheel', 'axle']);
+  assert.equal(art.total, 4);
+  const b = cleanStep({ board: toBoard(art, ['axle', 'Wheels'], { subject: 'cart', key: 'cart' }) }).board;
+  assert.deepEqual(b.parts.map(p => p.name), ['axle', 'wheel', '']);
+  assert.deepEqual(b.parts.map(p => p.z), [2, 1, 0]);
+  assert.match(b.parts[1].strokes[0].d, /^M280 200C/);
+  assert.equal(b.parts[1].strokes[0].solid, 'red');
+  assert.doesNotMatch(JSON.stringify(b), /[<>]|script|url|onclick/);
+});
+
+test('every drawing in the collection is complete and found by its everyday names', async () => {
+  const { Collection, partNames } = await import('../lib/illustrator.js');
+  const c = new Collection({ drawings: new URL('../drawings', import.meta.url).pathname, saved: '/nowhere' });
+  assert.ok(c.items.size >= 40);
+  for (const i of c.items.values()) {
+    assert.ok(partNames(i).length >= 4, i.key);
+    for (const l of i.layers) if (l.name) assert.ok(l.tip.x > 90 && l.tip.x < 510 && l.tip.y > 0 && l.tip.y < 400, `${i.key}: ${l.name}`);
+  }
+  for (const [asked, key] of [['WWI trench', 'first-world-war-trench'], ['honey bee anatomy', 'honey-bee'], ['water cycle diagram', 'water-cycle'], ['Kidneys', 'kidney'], ['steam engine', 'steam-engine'], ['steam locomotive', undefined], ['battery cell', undefined]]) assert.equal(c.match(asked, [], true)?.key, key, asked);
+  assert.equal(c.match('the human heart, cut open', ['aorta', 'left ventricle']).key, 'heart');
+  assert.equal(c.match('heart of a frog', ['three chambers', 'skin']), null);
+});
+
+test('the Statue of Liberty and a king penguin are not people', async () => {
+  const { showsPeople } = await import('../public/pictures.js');
+  assert.ok(!showsPeople('File:Statue of Liberty 7.jpg', 'Statues in New York', 'Statue of Liberty'));
+  assert.ok(!showsPeople('File:King penguin.jpg', '', 'king penguin'));
+  assert.ok(showsPeople('File:King Charles.jpg', '', 'crown'));
+  assert.ok(showsPeople('File:King and soldiers.jpg', '', 'king'));
+});
+
+test('only world-famous people count as famous', async () => {
+  const { isFamous } = await import('../public/pictures.js');
+  const e = (kind, n) => ({ claims: { P31: [{ mainsnak: { datavalue: { value: { id: kind } } } }] }, sitelinks: Object.fromEntries(Array.from({ length: n }, (_, i) => [`${String.fromCharCode(97 + i % 26, 97 + Math.floor(i / 26))}wiki`, {}])) });
+  assert.ok(isFamous(e('Q5', 60)));
+  assert.ok(!isFamous(e('Q5', 6)));
+  assert.ok(!isFamous(e('Q515', 200)));
+  assert.ok(!isFamous(undefined));
+  assert.equal(cleanStep({ board: { type: 'photo', search: 'Marie Curie', kind: 'person' } }).board.kind, 'person');
+});
+
+test('only the thing itself is found in the collection, whatever the wording', async () => {
+  const { Collection, readSvg, toBoard } = await import('../lib/illustrator.js');
+  const c = new Collection({ drawings: new URL('../drawings', import.meta.url).pathname, saved: '/nowhere' });
+  for (const [s, w] of [['beaver dam', ['dam wall', 'river']], ['frog heart', ['valves', 'aorta']], ['Mariana trench', []], ['gear tooth', []], ['rocket stove', []], ['red blood cell', ['cell membrane', 'cytoplasm']]]) assert.equal(c.match(s, w), null, s);
+  for (const [s, key] of [['volcanoes', 'volcano'], ['the layers of Earth', 'earth-layers'], ['bicycle parts', 'bicycle'], ['The storming of the Bastille', 'bastille'], ['cross-section of a leaf, seen from the side', 'leaf']]) assert.equal(c.match(s)?.key, key, s);
+  const shown = (key, ...w) => toBoard(c.items.get(key), w).parts.filter(p => p.name).map(p => p.name);
+  assert.deepEqual(shown('ear', 'middle ear', 'inner ear', 'eardrum'), ['eardrum']);
+  assert.deepEqual(shown('four-stroke-engine', 'cylinder', 'inlet valve', 'intake valves'), ['intake valve']);
+  assert.deepEqual(toBoard(c.items.get('heart'), ['aorta'], {}, { aorta: 'aorte' }).parts[0].name, 'aorte');
+  // Saved drawings: any script, long names, points kept, and nothing without parts.
+  const svg = '<svg viewBox="0 0 600 400"><g id="wheel"><path d="M200 200a5,5 0 0,1 10-5" stroke="red"/></g></svg>';
+  assert.equal(c.save('हृदय', svg, 8).key !== c.save('हृदया', svg, 8).key, true);
+  const long = 'a very long subject that goes on and on until the name of the file is cut short somewhere';
+  c.save(long, svg, 9);
+  assert.equal(c.match(long).points, 9);
+  assert.equal(c.save(long, svg, 7), null);
+  assert.equal(c.save('nothing', '<svg></svg>'), null);
+  assert.equal(readSvg('<svg data-title="x" data-points="8"></svg>').points, 8);
+  const t = Date.now(); for (const junk of ['<g "', '<!--', '<svg', "<a b='"]) readSvg(junk.repeat(80_000)); assert.ok(Date.now() - t < 3000);
+});
+
+test('sums and axes keep their real values', async () => {
+  const { evaluate, pretty, ticks } = await import('../public/expr.js');
+  for (const [e, v] of [['sin(30°)', 0.5], ['1,000*3', 3000], ['5!', 120], ['log2(8)', 3], ['log_2(8)', 3], ['sin^2(1)+cos^2(1)', 1], ['2**10', 1024]]) assert.ok(Math.abs(evaluate(e) - v) < 1e-9, e);
+  assert.equal(pretty(1234567), '1234567');
+  assert.equal(pretty(1234567.891), '1234567.891');
+  assert.equal(pretty(0.1 + 0.2), '0.3');
+  for (const [a, b, s] of [[1e17, 1e17 + 10, 2], [0, 1e-12, 2e-13], [0, 1e300, 2e299], [0, 1, 0]]) assert.ok(ticks(a, b, s).length <= 40);
+  assert.deepEqual(ticks(0, 1, 0.2), [0, 0.2, 0.4, 0.6, 0.8, 1]);
+  const b = x => cleanStep({ say: 'x', board: x }).board;
+  assert.equal(b({ type: 'wave', amplitude: 500, wavelength: 5000 }).wavelength, 5000);
+  assert.equal(b({ type: 'incline', angle: 75, mass: 5 }).angle, 75);
+  assert.equal(b({ type: 'projectile', speed: 10, angle: 0, height: 0 }), undefined);
+  assert.deepEqual(b({ type: 'balance', left: ['x', 'x', ...Array(11).fill('1')], right: ['25'] }).left, ['2x', '11']);
+  assert.equal(b({ type: 'atom', protons: 1 }).neutrons, 0);
+  assert.equal(b({ type: 'icons', items: [{ icon: 'x', strokes: ['M10', 'M10L5 5', 'M1 1L2 2'] }] }).items[0].strokes.length, 1);
+  assert.equal(b({ type: 'chart', bars: [{ label: 'a', value: 1 }, { label: 'b', value: 2 }], unit: '$' }).unit, '$');
+  assert.equal(cleanStep({ say: 'It costs $5 today and $10 tomorrow, so $x^2$ is not money.' }).say, 'It costs $5 today and $10 tomorrow, so x squared is not money.');
+});
+
+test('sentences do not end inside numbers or after titles', async () => {
+  const { sentences } = await import('../public/timing.js');
+  assert.deepEqual(sentences('Pi is 3.14 or so. Dr. Curie knew it! 水は冷たい。氷は軽い。'), ['Pi is 3.14 or so.', 'Dr. Curie knew it!', '水は冷たい。', '氷は軽い。']);
+});
+
+test('a line that the voice says twice is heard once', async () => {
+  const { sayOnce } = await import('../lib/speech.js');
+  // s = seconds of speech, negative = silence
+  const sound = (...parts) => Buffer.concat(parts.map(s => { const a = new Int16Array(Math.abs(s) * 24000); if (s > 0) for (let i = 0; i < a.length; i++) a[i] = 5000 * Math.sin(i / 9); return Buffer.from(a.buffer); }));
+  const hear = (text, pcm) => { let n = 0, cut = false; const o = sayOnce(text, b => { n += b.length; }); for (let i = 0; i < pcm.length && !cut; i += 7001) cut = o.push(pcm.subarray(i, i + 7001)); if (!cut) o.end(); return +(n / 48000).toFixed(1); };
+  const one = "Let's start by picturing our equation as a balanced scale.", two = 'To isolate x, first remove four from both sides. What is nineteen minus four?';
+  assert.ok(hear(one, sound(4.5, -0.7, 4.5, -0.3)) < 5.4);
+  assert.ok(hear(one, sound(4.5, -0.5, 4.5, -0.5, 4.5)) < 5.4);
+  assert.equal(hear(one, sound(4.5, -0.3)), 4.8);
+  assert.equal(hear(one, sound(2, -0.5, 2.5, -0.3)), 5.3); // a pause in the middle
+  assert.equal(hear(two, sound(4.2, -0.5, 2.4, -0.3)), 7.4);
+  assert.equal(hear(two, sound(2.4, -0.6, 4.6, -0.3)), 7.9);
+  assert.ok(hear(two, sound(4.2, -0.5, 2.4, -0.7, 4.2, -0.5, 2.4)) < 8);
 });

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="one cylinder of a petrol engine, cut open" data-also="car engine,petrol engine,gasoline engine,internal combustion engine,combustion engine,engine cylinder,four stroke cycle,4 stroke engine">
+<g id="scene"><path d="M212 120L212 252C196 268 184 292 184 318C184 356 230 380 300 380C370 380 416 356 416 318C416 292 404 268 388 252L388 120Z" fill="grey" stroke="white" stroke-width="2.6"/><path d="M240 120L240 256C214 272 202 296 202 318C202 346 244 364 300 364C356 364 398 346 398 318C398 296 386 272 360 256L360 120Z" fill="black" stroke="white" stroke-width="2"/><path d="M206 140h-14M206 158h-14M206 176h-14M206 194h-14M206 212h-14M394 140h14M394 158h14M394 176h14M394 194h14M394 212h14" fill="none" stroke="white" stroke-width="5"/></g>
+<g id="cylinder head"><path d="M212 122L212 62L388 62L388 122L360 122Q350 104 332 100L268 100Q250 104 240 122Z" fill="grey" stroke="white" stroke-width="2.6"/></g>
+<g id="intake port"><path d="M126 74C170 70 214 72 244 84Q258 92 262 104L240 118C232 106 212 102 126 104Z" fill="blue" stroke="white" stroke-width="2"/><path d="M136 89L204 89M196.1 84.7L204 89L196.1 93.3" fill="none" stroke="white" stroke-width="3"/></g>
+<g id="exhaust port"><path d="M474 74C430 70 386 72 356 84Q342 92 338 104L360 118C368 106 388 102 474 104Z" fill="brown" stroke="orange" stroke-width="2"/><path d="M396 89L462 89M454.1 84.7L462 89L454.1 93.3" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="fuel and air"><path d="M242 124Q252 106 270 104L330 104Q348 106 358 124L358 176L242 176Z" fill="blue" stroke="blue" stroke-width="1"/><path d="M256 134h.1M276 124h.1M300 140h.1M326 126h.1M346 142h.1M266 158h.1M290 162h.1M318 158h.1M342 164h.1M250 148h.1" fill="none" stroke="yellow" stroke-width="6"/></g>
+<g id="intake valve"><path d="M256 34L262 32L268 112L262 114Z" fill="green" stroke="white" stroke-width="2"/><path d="M246 126L284 118L282 111L250 117Z" fill="green" stroke="white" stroke-width="2"/><path d="M248 40h24M250 48h20M250 56h22" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="exhaust valve"><path d="M338 34L344 34L338 106L332 106Z" fill="red" stroke="white" stroke-width="2"/><path d="M316 104L354 108L352 101L322 98Z" fill="red" stroke="white" stroke-width="2"/><path d="M328 40h24M330 48h20M330 56h22" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="spark plug"><rect x="293" y="22" width="14" height="34" rx="3" fill="white" stroke="grey" stroke-width="2"/><rect x="289" y="56" width="22" height="16" rx="0" fill="yellow" stroke="orange" stroke-width="2"/><rect x="294" y="72" width="12" height="30" rx="0" fill="grey" stroke="white" stroke-width="2"/><path d="M300 102v7M306 102v14h-7" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="piston"><path d="M242 178Q242 174 246 174L354 174Q358 174 358 178L358 240L340 240Q300 220 260 240L242 240Z" fill="yellow" stroke="white" stroke-width="2.4"/><path d="M242 184h116M242 192h116M242 200h116" fill="none" stroke="brown" stroke-width="3"/></g>
+<g id="crankshaft"><circle cx="300" cy="316" r="30" fill="grey" stroke="white" stroke-width="2"/><path d="M284 324L322 290Q338 284 344 298Q346 310 334 316L312 340Q276 368 262 344Q256 330 284 324Z" fill="red" stroke="yellow" stroke-width="2.4"/><circle cx="300" cy="316" r="10" fill="black" stroke="yellow" stroke-width="2.4"/><path d="M364 296A66 66 0 0 1 350 350" fill="none" stroke="yellow" stroke-width="3"/><path d="M362 338L349 352L346 334" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="connecting rod"><path d="M293 214L307 214L338 292L322 300Z" fill="orange" stroke="white" stroke-width="2.2"/><circle cx="300" cy="214" r="11" fill="orange" stroke="white" stroke-width="2"/><circle cx="300" cy="214" r="4.5" fill="black" stroke="white" stroke-width="2"/><circle cx="330" cy="302" r="13" fill="orange" stroke="white" stroke-width="2"/><circle cx="330" cy="302" r="5.5" fill="black" stroke="white" stroke-width="2"/></g>
+<circle id="intake port" class="tip" cx="150" cy="96" r="1"/>
+<circle id="intake valve" class="tip" cx="260" cy="60" r="1"/>
+<circle id="fuel and air" class="tip" cx="256" cy="160" r="1"/>
+<circle id="cylinder head" class="tip" cx="226" cy="68" r="1"/>
+<circle id="spark plug" class="tip" cx="303" cy="40" r="1"/>
+<circle id="exhaust valve" class="tip" cx="340" cy="60" r="1"/>
+<circle id="exhaust port" class="tip" cx="440" cy="96" r="1"/>
+<circle id="piston" class="tip" cx="346" cy="220" r="1"/>
+<circle id="connecting rod" class="tip" cx="314" cy="254" r="1"/>
+<circle id="crankshaft" class="tip" cx="272" cy="346" r="1"/>
+</svg>

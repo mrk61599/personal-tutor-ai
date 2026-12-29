@@ -15,6 +15,7 @@ const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 let lesson = null;      // the lesson on screen
 let turn = 0;           // goes up whenever playback must stop, so older work knows to give up
 let request = null;     // the model call in progress
+let drawing = new AbortController(); // the drawings being made for it
 let paused = false, resume = null, playing = false;
 let attached = [];
 let courseRef = null;
@@ -67,6 +68,7 @@ function setPaused(v) {
 function halt() {
   turn++;
   request?.abort(); request = null;
+  drawing.abort(); drawing = new AbortController();
   playing = false;
   voice.stop(); voice.drop();
   chalk.hidden = true;
@@ -87,37 +89,90 @@ function studentLine(text) { addToBoard(make('p', text, 'block student')); }
 const chalk = make('div', undefined, 'chalk'); chalk.hidden = true; document.body.append(chalk);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Freehand pictures are drawn by a second request, started as soon as the tutor mentions one.
-async function finishBoard(board, say) {
-  const icons = async names => (await post('/api/icons', { names }, AbortSignal.timeout(5000)).catch(() => ({ icons: [] }))).icons;
-  if (board?.type === 'icons' && !board.items.some(i => i.strokes.length)) { const found = await icons(board.items.map(i => `${i.label}|${i.icon}`)); board.items.forEach((i, k) => { i.strokes = found[k] ?? []; }); }
+const iconsFor = async names => (await post('/api/icons', { names }, AbortSignal.timeout(5000)).catch(() => ({ icons: [] }))).icons;
+
+// Draws something that is not in the collection. A quick model and a careful one start together. Every result is looked at,
+// and one with mistakes goes back to be corrected. The step uses the best one there is when its turn comes.
+// A browser allows six requests at a time to one server, and a drawing can take minutes. So there is one line for the quick
+// model and one for the careful one, and the voice and the lesson itself always get through.
+const lines = { quick: Promise.resolve(), careful: Promise.resolve() };
+function inLine(which, signal, work) {
+  const job = lines[which].then(() => { signal.throwIfAborted(); return work(); });
+  lines[which] = job.catch(() => {});
+  return job;
+}
+async function illustrate(board, item) {
+  const { signal } = item, within = ms => AbortSignal.any([signal, AbortSignal.timeout(ms)]);
+  const about = { subject: board.subject ?? board.search, parts: (board.parts ?? []).map(p => p.name).filter(Boolean) };
+  const attempt = how => inLine(how.better ? 'careful' : 'quick', signal, async () => {
+    const { draft, known, ...art } = await post('/api/draw', { ...about, ...how }, within(how.better ? 175_000 : 65_000));
+    let seen = { points: known ? 10 : 6, wrong: [] };
+    if (!known) try { seen = await post('/api/judge', { draft, sheet: await (await import('./export.js')).snapshot(await render(art)) }, within(20_000)); } catch { /* nobody could look */ }
+    if (seen.points >= GOOD_ENOUGH && !(item.best?.points > seen.points)) item.best = { art, points: seen.points };
+    return { draft, ...seen };
+  });
+  const quick = attempt({}), fixed = quick.then(q => (q.points < 9 && q.wrong.length ? attempt({ fix: q.draft }) : q)), careful = attempt({ better: true });
+  const shown = p => p.then(() => item.best?.art ?? Promise.reject(new Error('Not good enough to show')));
+  return Promise.any([quick, fixed, careful].map(shown));
+}
+const GOOD_ENOUGH = 6;
+const put = (board, art) => { for (const k of ['search', 'kind', 'caption', 'strokes', 'img', 'ready']) delete board[k]; return Object.assign(board, art); };
+
+// Pictures that need another request are started as soon as the tutor mentions them.
+async function finishBoard(board, say, item) {
+  if (board?.type === 'icons' && !board.items.some(i => i.strokes.length)) { const found = await iconsFor(board.items.map(i => `${i.label}|${i.icon}`)); board.items.forEach((i, k) => { i.strokes = found[k] ?? []; }); }
   if (board?.type === 'photo' && !board.img) {
     const found = prefs.pictures === 'off' ? null : await findPicture(board, say).catch(() => null);
-    if (found) Object.assign(board, found); else [board.strokes] = await icons([board.search]);
+    if (found && !found.person) return Object.assign(board, found);
+    if (found?.person || board.kind === 'person') { board.strokes = []; return board; } // a face is never made up
+    const note = board.caption, art = await illustrate(board, item).catch(() => null); // no useful picture anywhere: draw it
+    if (item.signal.aborted) return board; // interrupted: it is looked for again next time
+    if (art) put(board, { ...art, ...(note && { note }) }); else [board.strokes] = await iconsFor([board.search]);
   }
   if (board?.type === 'drawing' && !board.parts.some(p => p.strokes.length)) {
-    try { Object.assign(board, await post('/api/draw', { subject: board.subject, parts: board.parts.map(p => p.name) }, AbortSignal.timeout(25_000))); } catch { /* the part names are shown instead */ }
+    const art = await illustrate(board, item).catch(() => null);
+    if (art) put(board, art); else if (!item.signal.aborted) await asIcons(board);
   }
   return board;
 }
+// A few simple icons, when a drawing is late or did not work out.
+async function asIcons(board) {
+  const names = [board.subject ?? board.search, ...(board.parts ?? []).map(p => p.name)].filter(Boolean), found = await iconsFor(names.slice(0, 6));
+  const items = names.slice(0, 6).map((label, i) => ({ icon: label.slice(0, 40), n: 1, label: label.slice(0, 40), strokes: found[i] ?? [] })), good = items.slice(1).filter(i => i.strokes.length);
+  const known = items.filter(i => i.strokes.length), show = good.length > 1 ? good.slice(0, 5) : known.slice(0, 1);
+  for (const k of Object.keys(board)) if (k !== 'note') delete board[k];
+  return Object.assign(board, show.length ? { type: 'icons', items: show, arrows: false } : { type: 'list', items: names }); // better the names than empty circles
+}
+const LATE = 9000; // how long the lesson waits for a drawing once the voice is ready
+async function boardInTime(item) {
+  const live = item.step.board;
+  if (!live) return live;
+  const late = Symbol('late'), got = await Promise.race([item.board, new Promise(ok => setTimeout(ok, LATE, late))]);
+  // What stands in for a late picture is only for now. The step itself keeps the real one, for the next time.
+  if (got === late) return live.kind === 'person' ? { ...live, strokes: [] } : asIcons(structuredClone(live));
+  if (item.best && live.type === 'drawing' && live.key !== item.best.art.key) put(live, item.best.art);
+  return live;
+}
 // Voice and picture are made together, ahead of time, so nothing waits once the step begins.
-const ready = step => ({ step, clip: null, board: finishBoard(step.board, step.say) });
+const ready = (step, signal = drawing.signal) => { const item = { step, clip: null, best: null, signal }; item.board = finishBoard(step.board, step.say, item); return item; };
 const speakSoon = item => { if (item) item.clip ??= voice.prepare(item.step.say ?? '', { language: lesson.language, engine: prefs.voice }); };
 const AHEAD = 2; // steps voiced early: enough to never wait, few enough not to waste the free limit
 
 // Draws a step, or goes back to the same picture if it is still close by on the board.
 async function draw(data) {
-  const last = data.ready && [...$('#board').querySelectorAll('.block:not(.waiting)')].slice(-4).findLast(n => n.dataset.ready === data.ready);
+  const key = data.ready ?? data.key, last = key && [...$('#board').querySelectorAll('.block:not(.waiting)')].slice(-4).findLast(n => n.dataset.ready === key);
   const up = await follow(data, last);
-  up.block.dataset.about = JSON.stringify(data).slice(0, 300);
+  const what = data.text ?? data.lines?.[0] ?? data.label ?? data.name ?? data.subject ?? data.search;
+  up.block.dataset.about = what ? `"${String(what).slice(0, 80)}"` : `the ${data.type}`;
   return up;
 }
 const putUp = ({ block, old }) => { if (old?.isConnected) { old.replaceWith(block); block.scrollIntoView({ block: 'center' }); } else addToBoard(block); };
 
-async function playStep(item, my) {
+async function playStep(item, my, onShow) {
   speakSoon(item);
-  const { step, board } = item;
-  let [clip, data] = await Promise.all([item.clip, board]);
+  const { step } = item;
+  let clip = await item.clip;
+  const data = await boardInTime(item);
   if (prefs.rate !== '1') await clip.whole; // only a finished clip can be sped up without changing the pitch
   if (clip.broken) { item.clip = null; speakSoon(item); clip = await item.clip; }
   if (my !== turn) return;
@@ -130,6 +185,7 @@ async function playStep(item, my) {
   await gate();
   if (my !== turn) return;
   waiting('');
+  onShow?.();
   if (block) {
     putUp(up);
     animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet), clip.duration);
@@ -209,7 +265,7 @@ async function tutorTurn() {
           else { delete s.board; if (!s.say) continue; } // a title is up already
         }
         all.push(s);
-        queue.push({ ...ready(s), entry });
+        queue.push(Object.assign(ready(s), { entry })); // the same item: a better drawing may still be added to it
         queue.slice(0, AHEAD).forEach(speakSoon); wake?.();
       }
       // Small models flag every step; only the last one can be the question or the end.
@@ -249,12 +305,14 @@ async function tutorTurn() {
       const next = queue.shift();
       if (!next) { if (finished || failure) break; continue; }
       queue.slice(0, AHEAD).forEach(speakSoon);
-      if (!l.history.includes(next.entry)) {
-        if (l.history.at(-1)?.role === 'tutor' && l.history.at(-1) !== opening) l.history.push({ role: 'student', text: GO });
-        l.history.push(next.entry);
-      }
-      next.entry.steps.push(last = next.step);
-      await playStep(next, my);
+      last = next.step;
+      await playStep(next, my, () => { // it belongs to the lesson from the moment it is on the board
+        if (!l.history.includes(next.entry)) {
+          if (l.history.at(-1)?.role === 'tutor' && l.history.at(-1) !== opening) l.history.push({ role: 'student', text: GO });
+          l.history.push(next.entry);
+        }
+        next.entry.steps.push(next.step);
+      });
       if (my !== turn) { keep(l); return; }
       keep(l);
       if (queue.length || !finished) await breathe(queue.length && queue[0].entry === next.entry ? BREATH : NEW_IDEA, my);
@@ -267,11 +325,13 @@ async function tutorTurn() {
   } catch (e) {
     if (my !== turn || e.name === 'AbortError') return;
     waiting('');
-    $('#caption').textContent = `${e.message} Press Send to go on.`;
+    const why = e instanceof TypeError ? 'The connection to the tutor broke off.' : e.message;
+    $('#caption').textContent = `${why.replace(/([^.!?])$/, '$1.')} Press Send to go on.`;
   } finally { if (my === turn) { playing = false; buttons(); } }
 }
 
 async function replay() {
+  if (!lesson?.history.some(h => h.steps?.length)) return notice('There is nothing to replay yet.');
   halt();
   const my = turn;
   $('#board').replaceChildren();
@@ -281,7 +341,7 @@ async function replay() {
   for (const h of lesson.history) {
     if (h.role === 'student') { if (h.text !== GO) studentLine(h.text); }
     else {
-      const queue = h.steps.map(ready);
+      const queue = h.steps.map(s => ready(s));
       for (let i = 0; i < queue.length; i++) {
         speakSoon(queue[i]); speakSoon(queue[i + 1]);
         await playStep(queue[i], my);
@@ -309,7 +369,7 @@ async function showStill() {
   for (const h of lesson.history) {
     if (h.role === 'student') { if (h.text !== GO) studentLine(h.text); continue; }
     for (const s of h.steps) {
-      if (s.board) { const up = await draw(s.board); if (my !== turn) return; if (up.old) up.old.replaceWith(up.block); else $('#board').append(up.block); }
+      if (s.board && !(s.board.type === 'drawing' && !s.board.parts.some(p => p.strokes.length))) { const up = await draw(s.board); if (my !== turn) return; if (up.old) up.old.replaceWith(up.block); else $('#board').append(up.block); }
       last = unmark(s.say ?? '') || last;
     }
   }
@@ -322,6 +382,7 @@ function show(id) { for (const m of document.querySelectorAll('main')) m.hidden 
 
 async function openLesson(l, { start = false } = {}) {
   halt();
+  const my = turn;
   lesson = l;
   $('#lesson-title').textContent = nameOf(l);
   $('#recap').hidden = true; $('#recap').replaceChildren();
@@ -331,6 +392,7 @@ async function openLesson(l, { start = false } = {}) {
   show('lesson'); buttons();
   if (l.sample) return replay();
   await showStill();
+  if (my !== turn) return; // another lesson was opened meanwhile
   if (start || !l.history.length) tutorTurn();
 }
 
@@ -363,9 +425,7 @@ $('#board').addEventListener('click', e => {
   const about = e.target.closest('.block')?.dataset.about;
   if (!about || lesson.sample || getSelection().toString()) return;
   if (playing) setPaused(true);
-  const b = JSON.parse(lesson.history.flatMap(h => h.steps ?? []).map(s => JSON.stringify(s.board ?? null)).find(s => s.startsWith(about)) ?? 'null');
-  const what = b?.text ?? b?.lines?.[0] ?? b?.label ?? b?.name;
-  $('#answer').value = what ? `About "${what.slice(0, 80)}": ` : `About the ${b?.type ?? 'drawing'}: `;
+  $('#answer').value = `About ${about}: `;
   $('#answer').focus();
 });
 document.addEventListener('keydown', e => {
@@ -457,26 +517,26 @@ $('.menu').addEventListener('click', async e => {
   const kind = e.target.dataset.save;
   if (!kind) return;
   $('.menu').open = false;
-  const steps = lesson.history.flatMap(h => h.steps ?? []);
+  const l = lesson, video = kind === 'video' || kind === 'tall', steps = l.history.flatMap(h => h.steps ?? []);
   if (!steps.length) return notice('There is nothing on the board yet.');
+  if (video && job) return notice('One video is being made already.');
   try {
     if (kind === 'png') await savePng([...$('#board').querySelectorAll('.block:not(.waiting)')], fileName(nameOf(lesson), 'png'));
     else if (kind === 'pdf') print();
     else if (kind === 'json') { const { topic, title, mode, level, language, notes, history, recap } = lesson; saveJson({ topic, title, mode, level, language, notes, history, recap }, fileName(nameOf(lesson), 'json')); }
     else {
-      if (job) return;
       if (playing) setPaused(true);
       job = new AbortController();
       $('#job').hidden = false;
-      const items = steps.map(ready), result = await saveVideo(items, {
-        name: fileName(nameOf(lesson), 'x').slice(0, -2), title: nameOf(lesson), tall: kind === 'tall', signal: job.signal,
-        speech: step => voice.prepare(step.say ?? '', { language: lesson.language, engine: prefs.voice }),
+      const items = steps.map(s => ready(s, job.signal)), result = await saveVideo(items, {
+        name: fileName(nameOf(l), 'x').slice(0, -2), title: nameOf(l), tall: kind === 'tall', signal: job.signal,
+        speech: step => voice.prepare(step.say ?? '', { language: l.language, engine: prefs.voice, signal: job.signal }),
         onProgress: t => { $('#job span').textContent = t; },
       });
       if (!result.narrated && prefs.voice !== 'off') notice('The video has captions, but some of it has no sound. The browser’s built-in voice cannot be recorded: choose the Teacher or On this device voice.');
     }
   } catch (err) { if (err.name !== 'AbortError') notice(err.message); }
-  finally { if (kind === 'video' || kind === 'tall') { job = null; $('#job').hidden = true; } }
+  finally { if (video) { job = null; $('#job').hidden = true; } }
 });
 
 /* ---------- start screen ---------- */
@@ -525,13 +585,14 @@ $('#ask').addEventListener('submit', async e => {
 $('#topic').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#ask').requestSubmit(); } });
 $('#sample').addEventListener('click', () => { location.hash = '#/sample'; });
 $('#import').addEventListener('change', async e => {
-  try {
-    const l = cleanLesson(JSON.parse(await e.target.files[0].text()));
-    if (!l) throw new Error();
+  let l = null;
+  try { l = cleanLesson(JSON.parse(await e.target.files[0].text())); } catch { /* not a lesson */ }
+  if (!l) notice('That is not a Personal Tutor lesson file.');
+  else try {
     Object.assign(l, { id: newId(), created: Date.now(), updated: Date.now(), source: '', images: [], recapAt: l.history.length });
     await store.put('lessons', l);
     location.hash = `#/lesson/${l.id}`;
-  } catch { notice('That is not a Personal Tutor lesson file.'); }
+  } catch { notice('The lesson is fine, but this browser has no room left to keep it. Delete an old lesson and try again.'); }
   e.target.value = '';
 });
 
@@ -569,10 +630,11 @@ async function openCourse(id) {
 }
 
 async function route() {
-  const [, page, id] = location.hash.split('/');
+  const here = location.hash, [, page, id] = here.split('/');
   notice('');
   if (page === 'lesson' && id) {
     const l = await store.get('lessons', id);
+    if (location.hash !== here) return; // the student went on somewhere else
     if (l) return openLesson(l);
   }
   halt();

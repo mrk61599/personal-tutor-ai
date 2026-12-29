@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="space rocket, cut open" data-also="rockets,space rocket,rocket engine,liquid fuel rocket,launch vehicle">
+  <g id="scene">
+    <!-- Chalkboard background -->
+    <rect x="0" y="0" width="600" height="400" fill="black" stroke="none"/>
+    <!-- Centerline / drafting axis -->
+    <line x1="300" y1="15" x2="300" y2="385" stroke="grey" stroke-dasharray="4,4" stroke-width="1" fill="none"/>
+  </g>
+
+  <!-- Left/Right aerodynamic stabilizers -->
+  <g id="fins">
+    <!-- Left fin -->
+    <polygon points="255,270 190,340 190,360 255,345" fill="grey" stroke="white" stroke-width="1.5"/>
+    <line x1="205" y1="335" x2="255" y2="305" stroke="white" stroke-width="1" fill="none"/>
+    <!-- Right fin -->
+    <polygon points="345,270 410,340 410,360 345,345" fill="grey" stroke="white" stroke-width="1.5"/>
+    <line x1="395" y1="335" x2="345" y2="305" stroke="white" stroke-width="1" fill="none"/>
+  </g>
+
+  <!-- External hull structure showing cut-away thickness -->
+  <g id="intertank">
+    <!-- Cut-away structural hull walls -->
+    <rect x="250" y="80" width="8" height="260" fill="grey" stroke="white" stroke-width="1"/>
+    <rect x="342" y="80" width="8" height="260" fill="grey" stroke="white" stroke-width="1"/>
+    <!-- Interstage truss section between tanks -->
+    <rect x="258" y="178" width="84" height="22" fill="black" stroke="grey" stroke-width="1"/>
+    <polyline points="258,178 272,200 286,178 300,200 314,178 328,200 342,178" fill="none" stroke="white" stroke-width="1.5"/>
+    <!-- Engine thrust structure / mount frame -->
+    <polygon points="258,320 280,332 300,320 320,332 342,320 342,325 258,325" fill="grey" stroke="white" stroke-width="1"/>
+  </g>
+
+  <!-- Fairing / Satellite payload bay -->
+  <g id="payload">
+    <!-- Outer fairing profile cut-open -->
+    <path d="M 300,25 Q 260,45 254,90 L 260,90 Q 265,52 300,35 Q 335,52 340,90 L 346,90 Q 340,45 300,25 Z" fill="grey" stroke="white" stroke-width="1.5"/>
+    <!-- Internal satellite / payload -->
+    <rect x="286" y="55" width="28" height="24" fill="blue" stroke="white" stroke-width="1.5"/>
+    <polygon points="300,42 292,55 308,55" fill="grey" stroke="white" stroke-width="1"/>
+    <!-- Solar panels -->
+    <line x1="266" y1="67" x2="286" y2="67" stroke="blue" stroke-width="3" fill="none"/>
+    <line x1="266" y1="63" x2="266" y2="71" stroke="white" stroke-width="1" fill="none"/>
+    <line x1="314" y1="67" x2="334" y2="67" stroke="blue" stroke-width="3" fill="none"/>
+    <line x1="334" y1="63" x2="334" y2="71" stroke="white" stroke-width="1" fill="none"/>
+    <!-- Satellite adapter cone -->
+    <polygon points="280,90 320,90 310,79 290,79" fill="black" stroke="white" stroke-width="1"/>
+  </g>
+
+  <!-- Liquid Fuel Tank (RP-1 / Kerosene or Liquid H2) -->
+  <g id="fuel tank">
+    <!-- Tank wall and domes -->
+    <path d="M 260,105 C 260,92 340,92 340,105 L 340,165 C 340,178 260,178 260,165 Z" fill="black" stroke="white" stroke-width="1.5"/>
+    <!-- Liquid fuel fill level -->
+    <path d="M 261,120 C 275,123 325,123 339,120 L 339,165 C 339,176 261,176 261,165 Z" fill="brown" stroke="orange" stroke-width="1"/>
+    <!-- Internal baffles/slosh rings -->
+    <line x1="261" y1="135" x2="285" y2="135" stroke="orange" stroke-width="1"/>
+    <line x1="315" y1="135" x2="339" y2="135" stroke="orange" stroke-width="1"/>
+    <line x1="261" y1="150" x2="285" y2="150" stroke="orange" stroke-width="1"/>
+    <line x1="315" y1="150" x2="339" y2="150" stroke="orange" stroke-width="1"/>
+  </g>
+
+  <!-- Liquid Oxygen Tank (LOX) -->
+  <g id="oxygen tank">
+    <!-- Tank wall and domes -->
+    <path d="M 260,212 C 260,200 340,200 340,212 L 340,270 C 340,283 260,283 260,270 Z" fill="black" stroke="white" stroke-width="1.5"/>
+    <!-- Liquid oxygen fill level -->
+    <path d="M 261,225 C 275,228 325,228 339,225 L 339,270 C 339,281 261,281 261,270 Z" fill="blue" stroke="white" stroke-width="1"/>
+    <!-- Internal anti-vortex baffles -->
+    <line x1="261" y1="242" x2="285" y2="242" stroke="white" stroke-width="1"/>
+    <line x1="315" y1="242" x2="339" y2="242" stroke="white" stroke-width="1"/>
+    <line x1="261" y1="258" x2="285" y2="258" stroke="white" stroke-width="1"/>
+    <line x1="315" y1="258" x2="339" y2="258" stroke="white" stroke-width="1"/>
+    <!-- Central feed-line passing fuel from upper tank -->
+    <line x1="274" y1="172" x2="274" y2="295" stroke="orange" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- Turbopump and Plumbing Assembly -->
+  <g id="turbopump">
+    <!-- Turbopump central housing -->
+    <circle cx="300" cy="298" r="9" fill="grey" stroke="white" stroke-width="1.5"/>
+    <circle cx="300" cy="298" r="4" fill="black" stroke="white" stroke-width="1"/>
+    <!-- Oxygen supply duct into pump -->
+    <path d="M 300,280 L 300,289" stroke="white" stroke-width="2.5" fill="none"/>
+    <!-- Fuel cross-duct into pump -->
+    <path d="M 274,295 L 291,295" stroke="orange" stroke-width="2" fill="none"/>
+    <!-- High pressure supply manifold lines into injector head -->
+    <path d="M 295,306 L 290,320" stroke="orange" stroke-width="2" fill="none"/>
+    <path d="M 305,306 L 310,320" stroke="white" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- Combustion Chamber -->
+  <g id="combustion chamber">
+    <!-- Injector dome / head -->
+    <rect x="282" y="320" width="36" height="5" fill="grey" stroke="white" stroke-width="1"/>
+    <!-- Chamber walls converging to the throat -->
+    <path d="M 284,325 L 284,336 Q 285,345 292,347 L 308,347 Q 315,345 316,336 L 316,325 Z" fill="red" stroke="white" stroke-width="1.5"/>
+    <!-- Combustion flame / high temperature core -->
+    <polygon points="288,327 312,327 305,344 295,344" fill="yellow" stroke="orange" stroke-width="1"/>
+  </g>
+
+  <!-- Rocket Engine Bell Nozzle -->
+  <g id="nozzle">
+    <!-- Bell expansion wall cut-away -->
+    <path d="M 292,347 Q 288,358 270,380 L 273,382 Q 292,360 295,347 Z" fill="grey" stroke="white" stroke-width="1"/>
+    <path d="M 308,347 Q 312,358 330,380 L 327,382 Q 308,360 305,347 Z" fill="grey" stroke="white" stroke-width="1"/>
+    <!-- Inside cavity and expansion flow -->
+    <polygon points="293,347 307,347 325,379 275,379" fill="black" stroke="orange" stroke-width="1"/>
+    <!-- Supersonic exhaust shock diamonds / plume -->
+    <polygon points="300,349 304,357 300,365 296,357" fill="yellow" stroke="white" stroke-width="1"/>
+    <polygon points="300,365 306,373 300,381 294,373" fill="orange" stroke="yellow" stroke-width="1"/>
+    <!-- Stiffening / cooling rings on bell -->
+    <path d="M 283,362 Q 300,366 317,362" stroke="white" stroke-width="1" fill="none"/>
+    <path d="M 276,372 Q 300,377 324,372" stroke="white" stroke-width="1" fill="none"/>
+    <!-- Thrust flow arrows -->
+    <line x1="300" y1="384" x2="300" y2="397" stroke="yellow" stroke-width="2"/>
+    <polyline points="296,392 300,398 304,392" fill="none" stroke="yellow" stroke-width="2"/>
+  </g>
+
+  <!-- Probe tip circles for labelling -->
+  <circle id="payload" class="tip" cx="300" cy="67" r="1"/>
+  <circle id="fuel tank" class="tip" cx="300" cy="140" r="1"/>
+  <circle id="intertank" class="tip" cx="300" cy="189" r="1"/>
+  <circle id="oxygen tank" class="tip" cx="300" cy="245" r="1"/>
+  <circle id="turbopump" class="tip" cx="300" cy="298" r="1"/>
+  <circle id="combustion chamber" class="tip" cx="300" cy="336" r="1"/>
+  <circle id="nozzle" class="tip" cx="318" cy="368" r="1"/>
+  <circle id="fins" class="tip" cx="220" cy="330" r="1"/>
+</svg>

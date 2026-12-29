@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="nuclear power plant, cut open" data-also="nuclear reactor,nuclear power station,nuclear power,nuclear energy,pressurized water reactor,nuclear fission plant">
+<g id="scene"><path d="M110 330L490 330L490 384L110 384Z" fill="brown" stroke="white" stroke-width="2"/></g>
+<g id="containment"><path d="M116 330L116 156Q116 84 184 84Q252 84 252 156L252 330Z" fill="grey" stroke="white" stroke-width="3"/><path d="M126 322L126 158Q126 94 184 94Q242 94 242 158L242 322Z" fill="black" stroke="white" stroke-width="1.8"/></g>
+<g id="reactor core"><path d="M136 214Q136 194 158 194Q180 194 180 214L180 292Q180 310 158 310Q136 310 136 292Z" fill="blue" stroke="white" stroke-width="2.6"/><path d="M146 240v50M154 240v50M162 240v50M170 240v50" fill="none" stroke="orange" stroke-width="5"/></g>
+<g id="control rods"><path d="M150 142v118M158 142v118M166 142v118" fill="none" stroke="green" stroke-width="3.4"/><path d="M144 142h28" fill="none" stroke="green" stroke-width="5"/></g>
+<g id="hot water loop"><path d="M180 222L196 222L196 176L210 176M180 288L230 288L230 262" fill="none" stroke="red" stroke-width="7"/><path d="M180 288L230 288L230 262" fill="none" stroke="blue" stroke-width="7"/><path d="M196 214L196 186M192.6 192.1L196 186L199.4 192.1" fill="none" stroke="yellow" stroke-width="2.2"/></g>
+<g id="steam generator"><path d="M204 176Q204 150 219 150Q234 150 234 176L234 250Q234 268 219 268Q204 268 204 250Z" fill="blue" stroke="white" stroke-width="2.4"/><path d="M210 176V230Q210 246 219 246Q228 246 228 230V262" fill="none" stroke="red" stroke-width="4"/><path d="M213 164q3 -5 6 0t6 0" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="steam"><path d="M219 150L219 128L290 128L290 196" fill="none" stroke="white" stroke-width="8"/><path d="M238 128L278 128M271.0 124.2L278 128L271.0 131.8" fill="none" stroke="orange" stroke-width="2.6"/></g>
+<g id="turbine"><path d="M274 210L322 190L322 262L274 242Z" fill="yellow" stroke="orange" stroke-width="2.6"/><path d="M284 208v36M296 203v46M308 198v56" fill="none" stroke="orange" stroke-width="2.6"/></g>
+<g id="generator"><path d="M322 226h16" fill="none" stroke="white" stroke-width="6"/><rect x="338" y="202" width="46" height="48" rx="6" fill="purple" stroke="white" stroke-width="2.6"/><path d="M348 210v32M361 210v32M374 210v32" fill="none" stroke="white" stroke-width="2.4"/><path d="M361 202L361 150M340 150h42M346 162h30" fill="none" stroke="yellow" stroke-width="2.6"/></g>
+<g id="condenser"><rect x="270" y="276" width="82" height="42" rx="5" fill="grey" stroke="white" stroke-width="2.4"/><path d="M298 250V276" fill="none" stroke="white" stroke-width="6"/><path d="M280 288H340Q346 296 340 304H280" fill="none" stroke="blue" stroke-width="4"/><path d="M270 306L236 306L236 258" fill="none" stroke="blue" stroke-width="5"/></g>
+<g id="cooling tower"><path d="M396 330C420 270 420 226 408 166L484 166C472 226 472 270 490 330Z" fill="grey" stroke="white" stroke-width="3"/><path d="M412 180Q446 190 480 180M416 236Q446 246 476 236M406 304Q446 316 484 304" fill="none" stroke="white" stroke-width="1.7"/><path d="M340 288H404M340 304H404" fill="none" stroke="blue" stroke-width="4"/><path d="M420 156C404 150 410 128 426 132C426 110 456 106 462 124C482 116 494 140 478 150C478 160 460 162 452 154C444 164 428 164 420 156Z" fill="white" stroke="white" stroke-width="1.6"/></g>
+<circle id="containment" class="tip" cx="121" cy="186" r="1"/>
+<circle id="control rods" class="tip" cx="150" cy="152" r="1"/>
+<circle id="reactor core" class="tip" cx="146" cy="270" r="1"/>
+<circle id="hot water loop" class="tip" cx="188" cy="222" r="1"/>
+<circle id="steam generator" class="tip" cx="208" cy="256" r="1"/>
+<circle id="steam" class="tip" cx="254" cy="128" r="1"/>
+<circle id="turbine" class="tip" cx="318" cy="255" r="1"/>
+<circle id="generator" class="tip" cx="378" cy="240" r="1"/>
+<circle id="condenser" class="tip" cx="334" cy="312" r="1"/>
+<circle id="cooling tower" class="tip" cx="462" cy="214" r="1"/>
+</svg>

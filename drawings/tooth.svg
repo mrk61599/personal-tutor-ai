@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="tooth cut open in the gum" data-also="teeth,molar,molar tooth,human tooth,tooth structure,tooth decay">
+<g id="jawbone"><path d="M110 214Q160 200 214 210L386 210Q440 200 490 214L490 384L110 384Z" fill="brown" stroke="white" stroke-width="2"/><path d="M124 238h6M177 275h6M230 312h6M283 349h6M336 252h6M389 289h6M442 326h6M143 363h6M196 266h6M249 303h6M302 340h6M355 243h6M408 280h6M461 317h6M162 354h6M215 257h6M268 294h6M321 331h6M374 368h6M427 271h6M128 308h6M181 345h6M234 248h6M287 285h6M340 322h6M393 359h6" fill="none" stroke="yellow" stroke-width="2.6"/></g>
+<g id="gum"><path d="M110 178C150 164 196 164 220 186L214 226C180 214 146 216 110 226ZM490 178C450 164 404 164 380 186L386 226C420 214 454 216 490 226Z" fill="pink" stroke="white" stroke-width="2.4"/></g>
+<g id="roots"><path d="M214 190C218 250 218 320 240 366C254 366 268 312 284 268Q300 250 316 268C332 312 346 366 360 366C382 320 382 250 386 190Z" fill="yellow" stroke="orange" stroke-width="3"/></g>
+<g id="dentine"><path d="M214 196C200 150 204 96 226 76C250 62 274 86 300 86C326 86 350 62 374 76C396 96 400 150 386 196Q384 214 380 226L220 226Q216 214 214 196Z" fill="yellow" stroke="yellow" stroke-width="1"/></g>
+<g id="enamel"><path d="M212 196C188 146 192 74 222 50C250 34 276 60 300 60C324 60 350 34 378 50C408 74 412 146 388 196C390 150 386 108 368 92C348 80 326 100 300 100C274 100 252 80 232 92C214 108 210 150 212 196Z" fill="white" stroke="white" stroke-width="2.4"/></g>
+<g id="pulp"><path d="M244 132C256 118 276 140 300 140C324 140 344 118 356 132C366 158 362 184 356 208C358 256 354 304 358 350L354 350C344 300 336 258 322 230Q300 216 278 230C264 258 256 300 246 350L242 350C246 304 242 256 244 208C238 184 234 158 244 132Z" fill="red" stroke="white" stroke-width="2"/></g>
+<g id="nerves and blood vessels"><path d="M244 384L244 340C250 290 254 240 262 204C264 180 262 168 258 152M356 384L356 340C350 290 346 240 338 204C336 180 338 168 342 152M262 204Q300 190 338 204" fill="none" stroke="blue" stroke-width="3"/><path d="M250 384L250 344C256 294 262 246 272 210M350 384L350 344C344 294 338 246 328 210" fill="none" stroke="yellow" stroke-width="2.4"/></g>
+<circle id="enamel" class="tip" cx="204" cy="110" r="1"/>
+<circle id="dentine" class="tip" cx="378" cy="140" r="1"/>
+<circle id="pulp" class="tip" cx="300" cy="162" r="1"/>
+<circle id="gum" class="tip" cx="160" cy="190" r="1"/>
+<circle id="jawbone" class="tip" cx="150" cy="300" r="1"/>
+<circle id="roots" class="tip" cx="374" cy="280" r="1"/>
+<circle id="nerves and blood vessels" class="tip" cx="356" cy="362" r="1"/>
+</svg>

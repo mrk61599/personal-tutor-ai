@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="human digestive system" data-also="digestion,digestive tract,human digestion,gut,stomach and intestines">
+<g id="scene"><path d="M264 20C262 40 252 54 226 60C176 68 156 96 150 150L146 384M336 20C338 40 348 54 374 60C424 68 444 96 450 150L454 384" fill="none" stroke="grey" stroke-width="2.4"/></g>
+<g id="oesophagus"><path d="M292 14L308 14C308 60 306 96 316 126L302 132C292 100 292 60 292 14Z" fill="pink" stroke="white" stroke-width="2"/><path d="M300 30L300 74M304.3 66.1L300 74L295.7 66.1" fill="none" stroke="yellow" stroke-width="2.6"/></g>
+<g id="stomach"><path d="M302 124C308 116 318 118 322 128C334 110 366 108 378 134C390 168 366 212 322 214C304 216 288 210 276 214L272 200C288 194 304 198 314 186C326 172 318 146 302 132Z" fill="red" stroke="white" stroke-width="2"/><path d="M344 134q14 12 10 34M330 192q22 -4 34 -24M328 150q8 10 4 24" fill="none" stroke="yellow" stroke-width="2"/></g>
+<g id="liver"><path d="M180 138C200 112 260 108 312 126C318 138 306 148 294 154C268 166 246 190 212 196C188 200 172 166 180 138Z" fill="brown" stroke="white" stroke-width="2"/><path d="M262 120Q258 140 268 160M196 142Q210 132 226 132" fill="none" stroke="orange" stroke-width="1.8"/></g>
+<g id="gall bladder"><path d="M238 184C232 194 232 208 242 210C252 210 254 196 248 182Z" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="pancreas"><path d="M282 222C304 212 330 222 366 206C376 206 376 216 366 220C334 236 306 232 284 236Z" fill="yellow" stroke="orange" stroke-width="2"/></g>
+<g id="small intestine"><path d="M274 207C250 212 232 236 236 260C237 270 238 276 240 280C258 270 280 288 300 278C320 270 340 288 358 278C366 290 350 298 332 294C312 290 296 300 276 296C258 292 238 300 236 310C250 318 270 304 288 312C306 318 326 304 344 312C354 318 344 328 330 326C310 338 262 336 224 322" fill="none" stroke="white" stroke-width="15"/><path d="M274 207C250 212 232 236 236 260C237 270 238 276 240 280C258 270 280 288 300 278C320 270 340 288 358 278C366 290 350 298 332 294C312 290 296 300 276 296C258 292 238 300 236 310C250 318 270 304 288 312C306 318 326 304 344 312C354 318 344 328 330 326C310 338 262 336 224 322" fill="none" stroke="pink" stroke-width="11"/></g>
+<g id="large intestine"><path d="M212 330C200 322 196 312 202 302C192 294 194 282 202 276C194 266 196 252 208 248C212 236 226 232 236 240C246 230 262 232 268 242C280 234 294 236 300 246C310 236 326 238 332 246C342 236 360 236 364 246C380 240 398 248 396 264C404 274 402 286 394 292C400 304 396 316 388 322C390 338 376 346 364 344C350 348 330 346 316 346L314 330C334 330 352 330 366 324C372 314 376 300 374 288C376 276 376 268 370 264C350 268 330 264 300 266C270 268 246 264 224 268C220 280 222 296 222 306C226 314 226 324 224 332Z" fill="orange" stroke="yellow" stroke-width="2"/><path d="M208 302q-8 18 4 30" fill="none" stroke="yellow" stroke-width="3"/></g>
+<g id="rectum"><path d="M294 328L318 328L316 376L298 376Z" fill="red" stroke="white" stroke-width="2"/><path d="M306 336L306 368M310.3 360.1L306 368L301.7 360.1" fill="none" stroke="yellow" stroke-width="2.4"/></g>
+<circle id="oesophagus" class="tip" cx="296" cy="96" r="1"/>
+<circle id="stomach" class="tip" cx="372" cy="156" r="1"/>
+<circle id="liver" class="tip" cx="200" cy="160" r="1"/>
+<circle id="gall bladder" class="tip" cx="240" cy="200" r="1"/>
+<circle id="pancreas" class="tip" cx="360" cy="213" r="1"/>
+<circle id="large intestine" class="tip" cx="388" cy="300" r="1"/>
+<circle id="small intestine" class="tip" cx="242" cy="312" r="1"/>
+<circle id="rectum" class="tip" cx="300" cy="360" r="1"/>
+</svg>

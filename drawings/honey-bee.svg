@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="honey bee, seen from the side" data-also="bee,bees,honeybee,honey bees,worker bee,bee anatomy,bee body">
+<g id="scene"><path d="M118 352C180 336 240 342 300 350T490 346L490 384L118 384Z" fill="green" stroke="white" stroke-width="2"/><path d="M150 350l-4 -14M156 350l4 -12M330 350l-4 -14M338 350l5 -12M452 348l-4 -14M460 348l4 -12" fill="none" stroke="green" stroke-width="2.4"/></g>
+<g id="hind wing"><path d="M296 150C330 92 392 72 424 92C436 108 398 150 312 168Z" fill="blue" stroke="white" stroke-width="1.8"/><path d="M304 156Q350 112 416 98M330 142Q360 138 396 122" fill="none" stroke="white" stroke-width="1.3"/></g>
+<g id="abdomen"><path d="M302 176C330 150 392 150 432 186C456 208 470 236 474 262C446 268 402 262 366 248C330 236 302 216 302 176Z" fill="yellow" stroke="white" stroke-width="2"/><path d="M332 160C326 186 332 218 346 240L364 247C350 222 344 186 352 156ZM376 157C370 186 380 226 396 256L414 260C400 230 392 190 398 163ZM420 176C416 202 426 236 440 264L455 266C442 236 438 210 440 194Z" fill="black" stroke="orange" stroke-width="1.4"/><path d="M310 190l-4 8M318 204l-3 8M364 170l5 6M366 190l6 5M372 212l6 5M408 184l5 6M412 208l6 5" fill="none" stroke="orange" stroke-width="1.6"/></g>
+<g id="stinger"><path d="M470 254L496 276L466 266Z" fill="grey" stroke="white" stroke-width="2"/></g>
+<g id="legs"><path d="M250 236C240 262 226 280 208 296L200 326L190 336" fill="none" stroke="white" stroke-width="9"/><path d="M250 236C240 262 226 280 208 296L200 326L190 336" fill="none" stroke="brown" stroke-width="5.5"/><path d="M276 242C276 268 270 288 262 304L268 332L260 344" fill="none" stroke="white" stroke-width="9"/><path d="M276 242C276 268 270 288 262 304L268 332L260 344" fill="none" stroke="brown" stroke-width="5.5"/><path d="M298 234C318 254 332 272 336 292L352 322L348 340" fill="none" stroke="white" stroke-width="10"/><path d="M298 234C318 254 332 272 336 292L352 322L348 340" fill="none" stroke="brown" stroke-width="6.5"/></g>
+<g id="pollen basket"><path d="M330 288C342 282 354 292 354 308C356 322 344 326 338 314Z" fill="orange" stroke="yellow" stroke-width="2"/><path d="M338 296h.1M346 302h.1M344 312h.1" fill="none" stroke="yellow" stroke-width="4"/></g>
+<g id="thorax"><path d="M226 188C230 156 264 140 292 152C318 164 322 206 304 230C284 250 246 246 232 226C226 214 224 202 226 188Z" fill="brown" stroke="white" stroke-width="2"/><path d="M284 196l7 0M262 204l-5 5M273 183l1 -7M282 208l4 6M255 193l-7 -1M288 187l6 -4M267 214l-2 7M262 178l-3 -6M293 203l7 2M250 204l-6 3M283 175l3 -6M280 220l2 7M248 183l-6 -4M301 190l7 -1M254 219l-4 6M268 167l-1 -7M298 216l5 5M237 197l-7 0M298 172l5 -5M270 231l-0 7M247 168l-4 -5M312 201l7 1M238 218l-6 4M281 157l2 -7M294 231l3 6M228 183l-7 -2" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="front wing"><path d="M272 158C280 92 336 36 396 38C424 44 410 86 372 118C344 142 306 160 284 166Z" fill="blue" stroke="white" stroke-width="2"/><path d="M278 160Q316 92 400 48M290 160Q340 128 404 66M308 110Q326 122 330 132M336 82Q356 92 364 102M362 62Q382 70 390 78" fill="none" stroke="white" stroke-width="1.4"/></g>
+<g id="head"><path d="M160 208C156 180 178 160 202 164C224 168 234 186 230 208C226 232 208 246 190 244C172 242 162 228 160 208Z" fill="brown" stroke="white" stroke-width="2"/><path d="M172 184l-5 -6M182 174l-3 -7M196 170l0 -7M212 174l4 -6M222 188l6 -4M168 222l-6 4" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="eye"><path d="M196 180C212 178 222 192 218 210C214 224 202 226 196 214C190 202 188 186 196 180Z" fill="black" stroke="white" stroke-width="2"/><path d="M202 188q6 4 6 12" fill="none" stroke="white" stroke-width="2"/></g>
+<g id="antennae"><path d="M180 172C174 150 160 138 142 134L122 146M194 168C192 144 180 124 160 116L138 116" fill="none" stroke="brown" stroke-width="5"/><path d="M180 172C174 150 160 138 142 134L122 146M194 168C192 144 180 124 160 116L138 116" fill="none" stroke="white" stroke-width="1.2"/></g>
+<g id="tongue"><path d="M176 238C172 256 162 268 150 276" fill="none" stroke="orange" stroke-width="4.5"/><path d="M170 234l-10 8l10 4" fill="orange" stroke="yellow" stroke-width="1.5"/></g>
+<circle id="antennae" class="tip" cx="150" cy="116" r="1"/>
+<circle id="eye" class="tip" cx="206" cy="200" r="1"/>
+<circle id="head" class="tip" cx="172" cy="206" r="1"/>
+<circle id="tongue" class="tip" cx="160" cy="268" r="1"/>
+<circle id="front wing" class="tip" cx="352" cy="96" r="1"/>
+<circle id="hind wing" class="tip" cx="408" cy="106" r="1"/>
+<circle id="thorax" class="tip" cx="262" cy="226" r="1"/>
+<circle id="abdomen" class="tip" cx="410" cy="240" r="1"/>
+<circle id="stinger" class="tip" cx="484" cy="268" r="1"/>
+<circle id="legs" class="tip" cx="228" cy="276" r="1"/>
+<circle id="pollen basket" class="tip" cx="346" cy="306" r="1"/>
+</svg>

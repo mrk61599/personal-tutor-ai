@@ -2,6 +2,10 @@
 const MARK = /\{(\d{1,2})\}/g;
 export const unmark = say => say.replace(MARK, ' ').replace(/\s+([.,!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
 
+// Sentences end at . ! or ? before a space, not inside 3.14 and not after a title such as Dr.
+const END = /(?<=[.!?…]["'”’)]*)(?<!\b(?:Dr|Mr|Mrs|Ms|Prof|St|vs|Fig|approx|e\.g|i\.e)\.)\s+|(?<=[。！？।])\s*/u;
+export const sentences = text => text.split(END).map(s => s.trim()).filter(Boolean);
+
 // Quiet stretches in the audio, as [start, end] in seconds. They fall between sentences and clauses.
 export function pauses(samples, rate, min = 0.16) {
   const hop = Math.round(rate / 100), out = [];
@@ -22,8 +26,10 @@ export function pauses(samples, rate, min = 0.16) {
 export function clock(say, duration, quiet = []) {
   const text = unmark(say), n = text.length || 1, pins = [[0, 0]];
   const inner = quiet.filter(([a, b]) => a > 0.1 && b < duration - 0.05);
-  for (const m of text.matchAll(/[.!?。！？](?=\s)/g)) {
-    const at = m.index + 1, guess = at / n * duration;
+  let end = 0;
+  for (const s of sentences(text).slice(0, -1)) {
+    end = text.indexOf(s, end) + s.length;
+    const at = end, guess = at / n * duration;
     const best = inner.filter(q => q[0] > pins.at(-1)[1]).sort((p, q) => Math.abs(p[0] - guess) - Math.abs(q[0] - guess))[0];
     if (best && Math.abs(best[0] - guess) < Math.max(0.8, duration * 0.12)) pins.push([at, best[1]]);
   }
@@ -56,5 +62,5 @@ export function schedule(say, parts, duration, quiet) {
 export function captions(say, duration, quiet) {
   const text = unmark(say), at = clock(say, duration, quiet);
   let from = 0;
-  return (text.match(/[^.!?。！？।]+(?:[.!?。！？।]+|$)/g) ?? [text]).map(s => { const line = { text: s.trim(), at: at(from) }; from += s.length; return line; }).filter(l => l.text);
+  return sentences(text).map(s => { from = text.indexOf(s, from); const line = { text: s, at: at(from) }; from += s.length; return line; });
 }

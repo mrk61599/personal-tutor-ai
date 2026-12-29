@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="wind turbine, cut open" data-also="wind turbines,wind power,wind energy,windmill generator">
+  <g id="scene">
+    <!-- Wind flow arrows entering from left -->
+    <path d="M 40 80 Q 90 85 130 90" stroke="yellow" stroke-width="2" fill="none"/>
+    <polygon points="135,90 125,85 127,93" stroke="yellow" fill="yellow"/>
+    <path d="M 30 145 Q 85 145 125 145" stroke="yellow" stroke-width="2" fill="none"/>
+    <polygon points="133,145 123,140 125,148" stroke="yellow" fill="yellow"/>
+    <path d="M 40 210 Q 90 205 130 200" stroke="yellow" stroke-width="2" fill="none"/>
+    <polygon points="135,200 127,197 125,205" stroke="yellow" fill="yellow"/>
+  </g>
+  <g id="tower">
+    <!-- Base and tapered tubular tower -->
+    <polygon points="255,190 295,190 315,390 235,390" stroke="white" stroke-width="2" fill="grey"/>
+    <!-- Shadow and cylindrical hatching -->
+    <polygon points="275,190 295,190 315,390 295,390" stroke="none" fill="black"/>
+    <line x1="250" y1="240" x2="300" y2="240" stroke="white" stroke-width="1"/>
+    <line x1="245" y1="290" x2="305" y2="290" stroke="white" stroke-width="1"/>
+    <line x1="240" y1="340" x2="310" y2="340" stroke="white" stroke-width="1"/>
+    <!-- Yaw bearing ring at tower top -->
+    <rect x="250" y="180" width="50" height="12" rx="3" stroke="white" stroke-width="1.5" fill="grey"/>
+  </g>
+  <g id="nacelle">
+    <!-- Back shell interior (cut open bottom & back) -->
+    <path d="M 220 185 L 450 185 Q 465 185 465 150 L 465 125 Q 465 105 440 105 L 220 105 Z" stroke="grey" stroke-width="1" fill="black"/>
+    <!-- Structural base bedplate inside nacelle -->
+    <rect x="225" y="172" width="230" height="10" stroke="white" stroke-width="1.5" fill="grey"/>
+    <!-- Outer shell rim indicating cut section -->
+    <path d="M 220 105 Q 340 100 440 105 Q 465 105 465 125 L 465 150 Q 465 185 450 185 L 220 185" stroke="white" stroke-width="2.5" fill="none"/>
+    <path d="M 220 102 L 220 108" stroke="white" stroke-width="2"/>
+    <path d="M 220 182 L 220 188" stroke="white" stroke-width="2"/>
+    <!-- Anemometer & wind vane on nacelle roof rear -->
+    <line x1="440" y1="105" x2="440" y2="78" stroke="white" stroke-width="1.5"/>
+    <circle cx="435" cy="78" r="3" stroke="white" stroke-width="1" fill="white"/>
+    <circle cx="445" cy="78" r="3" stroke="white" stroke-width="1" fill="white"/>
+    <line x1="420" y1="105" x2="420" y2="82" stroke="white" stroke-width="1.5"/>
+    <polygon points="415,82 425,78 425,86" stroke="white" fill="white"/>
+  </g>
+  <g id="main shaft">
+    <!-- Main bearing supports -->
+    <rect x="235" y="155" width="16" height="17" stroke="white" stroke-width="1.5" fill="grey"/>
+    <!-- Low speed shaft -->
+    <rect x="210" y="137" width="55" height="18" stroke="white" stroke-width="1.5" fill="grey"/>
+    <line x1="210" y1="146" x2="265" y2="146" stroke="white" stroke-width="1"/>
+    <!-- Flange connection to gearbox -->
+    <rect x="260" y="133" width="6" height="26" stroke="white" stroke-width="1" fill="white"/>
+  </g>
+  <g id="gearbox">
+    <!-- Gearbox housing block -->
+    <rect x="266" y="125" width="55" height="47" rx="3" stroke="white" stroke-width="1.5" fill="grey"/>
+    <rect x="271" y="130" width="45" height="37" stroke="grey" stroke-width="1" fill="black"/>
+    <!-- Cut-open view: internal planetary and spur gears -->
+    <circle cx="283" cy="148" r="14" stroke="yellow" stroke-width="1.5" fill="grey"/>
+    <circle cx="283" cy="148" r="8" stroke="white" stroke-width="1" fill="black"/>
+    <circle cx="303" cy="142" r="8" stroke="orange" stroke-width="1.5" fill="grey"/>
+    <circle cx="303" cy="154" r="5" stroke="white" stroke-width="1" fill="grey"/>
+    <!-- Gear teeth indication -->
+    <line x1="283" y1="131" x2="283" y2="135" stroke="yellow" stroke-width="1.5"/>
+    <line x1="283" y1="161" x2="283" y2="165" stroke="yellow" stroke-width="1.5"/>
+    <line x1="267" y1="148" x2="271" y2="148" stroke="yellow" stroke-width="1.5"/>
+    <line x1="295" y1="148" x2="299" y2="148" stroke="yellow" stroke-width="1.5"/>
+  </g>
+  <g id="brake">
+    <!-- High speed shaft -->
+    <rect x="321" y="142" width="28" height="8" stroke="white" stroke-width="1" fill="grey"/>
+    <!-- Mechanical disc brake -->
+    <ellipse cx="334" cy="146" rx="4" ry="16" stroke="white" stroke-width="1.5" fill="grey"/>
+    <!-- Brake calliper -->
+    <rect x="330" y="130" width="9" height="12" stroke="red" stroke-width="1" fill="red"/>
+  </g>
+  <g id="generator">
+    <!-- Generator cylindrical body -->
+    <rect x="349" y="124" width="75" height="48" rx="4" stroke="white" stroke-width="1.5" fill="blue"/>
+    <!-- Cooling fins / ribbed surface pattern -->
+    <line x1="358" y1="124" x2="358" y2="172" stroke="white" stroke-width="1"/>
+    <line x1="367" y1="124" x2="367" y2="172" stroke="white" stroke-width="1"/>
+    <line x1="376" y1="124" x2="376" y2="172" stroke="white" stroke-width="1"/>
+    <line x1="385" y1="124" x2="385" y2="172" stroke="white" stroke-width="1"/>
+    <line x1="394" y1="124" x2="394" y2="172" stroke="white" stroke-width="1"/>
+    <line x1="403" y1="124" x2="403" y2="172" stroke="white" stroke-width="1"/>
+    <line x1="412" y1="124" x2="412" y2="172" stroke="white" stroke-width="1"/>
+    <!-- Terminal / converter cable output -->
+    <path d="M 385 172 Q 385 185 365 190" stroke="orange" stroke-width="2" fill="none"/>
+    <!-- Cooling unit at rear -->
+    <rect x="424" y="130" width="16" height="36" rx="2" stroke="white" stroke-width="1.5" fill="grey"/>
+    <line x1="428" y1="135" x2="436" y2="135" stroke="white" stroke-width="1"/>
+    <line x1="428" y1="148" x2="436" y2="148" stroke="white" stroke-width="1"/>
+    <line x1="428" y1="161" x2="436" y2="161" stroke="white" stroke-width="1"/>
+  </g>
+  <g id="hub">
+    <!-- Aerodynamic nose cone (hub / spinner) -->
+    <path d="M 215 116 Q 165 130 150 146 Q 165 162 215 176 Z" stroke="white" stroke-width="2" fill="grey"/>
+    <!-- Blade pitch bearings / root mountings on hub -->
+    <ellipse cx="190" cy="123" rx="10" ry="5" stroke="white" stroke-width="1" fill="black"/>
+    <ellipse cx="190" cy="169" rx="10" ry="5" stroke="white" stroke-width="1" fill="black"/>
+    <ellipse cx="170" cy="146" rx="5" ry="12" stroke="white" stroke-width="1" fill="black"/>
+  </g>
+  <g id="blades">
+    <!-- Blade 1: pointing pointing up-left -->
+    <path d="M 183 121 Q 160 80 120 25 Q 128 35 150 85 Q 170 115 194 125 Z" stroke="white" stroke-width="2" fill="grey"/>
+    <path d="M 183 121 Q 155 75 120 25" stroke="white" stroke-width="1" fill="none"/>
+    <!-- Blade 2: pointing downward -->
+    <path d="M 184 171 Q 165 250 145 375 Q 155 350 178 260 Q 192 190 196 167 Z" stroke="white" stroke-width="2" fill="grey"/>
+    <path d="M 184 171 Q 165 260 145 375" stroke="white" stroke-width="1" fill="none"/>
+    <!-- Blade 3: pointing up-right, away from the viewer -->
+    <path d="M 192 138 Q 212 95 268 42 Q 262 58 240 92 Q 218 126 199 144 Z" stroke="white" stroke-width="1.5" fill="grey"/>
+    <!-- Rotation arrow near hub -->
+    <path d="M 140 120 A 30 30 0 0 1 140 170" stroke="yellow" stroke-width="2" fill="none"/>
+    <polygon points="144,172 136,177 135,166" stroke="yellow" fill="yellow"/>
+  </g>
+  <circle id="blades" class="tip" cx="140" cy="70" r="1"/>
+  <circle id="hub" class="tip" cx="200" cy="160" r="1"/>
+  <circle id="main shaft" class="tip" cx="240" cy="141" r="1"/>
+  <circle id="gearbox" class="tip" cx="290" cy="132" r="1"/>
+  <circle id="brake" class="tip" cx="334" cy="138" r="1"/>
+  <circle id="generator" class="tip" cx="385" cy="158" r="1"/>
+  <circle id="nacelle" class="tip" cx="445" cy="115" r="1"/>
+  <circle id="tower" class="tip" cx="275" cy="270" r="1"/>
+</svg>

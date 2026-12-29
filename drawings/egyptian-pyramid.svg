@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="Great Pyramid, cut open" data-also="pyramid,pyramids,great pyramid of giza,pyramid of giza,egyptian pyramids,ancient egypt pyramid">
+<g id="scene"><circle cx="150" cy="60" r="22" fill="yellow" stroke="white" stroke-width="2"/><path d="M179.0 60.0L189.0 60.0M175.1 74.5L183.8 79.5M164.5 85.1L169.5 93.8M150.0 89.0L150.0 99.0M135.5 85.1L130.5 93.8M124.9 74.5L116.2 79.5M121.0 60.0L111.0 60.0M124.9 45.5L116.2 40.5M135.5 34.9L130.5 26.2M150.0 31.0L150.0 21.0M164.5 34.9L169.5 26.2M175.1 45.5L183.8 40.5" fill="none" stroke="yellow" stroke-width="2.8"/><path d="M110 330Q200 316 300 322T490 326L490 384L110 384Z" fill="yellow" stroke="white" stroke-width="2"/><path d="M128 350q14 -8 28 0t28 0M390 356q14 -8 28 0t28 0M230 372q14 -8 28 0" fill="none" stroke="orange" stroke-width="2"/><path d="M456 330C454 306 452 290 456 268" fill="none" stroke="brown" stroke-width="5"/><path d="M456 268Q440 262 434 276M456 268Q444 250 432 256M456 268Q458 248 446 244M456 268Q470 250 480 258M456 268Q474 266 480 280" fill="none" stroke="green" stroke-width="3.6"/></g>
+<g id="limestone casing"><path d="M300 44L474 328L126 328Z" fill="white" stroke="yellow" stroke-width="2.6"/></g>
+<g id="stone blocks"><path d="M300 66L456 322L144 322Z" fill="orange" stroke="yellow" stroke-width="2"/><path d="M279 100H321M264 125H336M249 150H351M234 175H366M218 200H382M203 225H397M188 250H412M173 275H427M157 300H443M291 100v25M289 125v25M315 125v25M261 150v25M287 150v25M313 150v25M339 150v25M259 175v25M285 175v25M311 175v25M337 175v25M230 200v25M256 200v25M282 200v25M308 200v25M334 200v25M360 200v25M228 225v25M254 225v25M280 225v25M306 225v25M332 225v25M358 225v25M384 225v25M200 250v25M226 250v25M252 250v25M278 250v25M304 250v25M330 250v25M356 250v25M382 250v25M198 275v25M224 275v25M250 275v25M276 275v25M302 275v25M328 275v25M354 275v25M380 275v25M406 275v25M169 300v22M195 300v22M221 300v22M247 300v22M273 300v22M299 300v22M325 300v22M351 300v22M377 300v22M403 300v22M429 300v22" fill="none" stroke="brown" stroke-width="1.5"/></g>
+<g id="air shafts"><path d="M288 196L236 160M324 196L370 170" fill="none" stroke="black" stroke-width="4"/></g>
+<g id="entrance"><path d="M392 262L404 262L410 274L386 274Z" fill="black" stroke="white" stroke-width="2.2"/></g>
+<g id="descending passage"><path d="M396 268L292 360" fill="none" stroke="black" stroke-width="9"/></g>
+<g id="ascending passage"><path d="M356 302L322 264" fill="none" stroke="black" stroke-width="8"/></g>
+<g id="grand gallery"><path d="M326 268L316 258L300 204L314 200L336 260Z" fill="black" stroke="red" stroke-width="2.2"/></g>
+<g id="king's chamber"><rect x="278" y="188" width="42" height="24" rx="0" fill="black" stroke="red" stroke-width="2.6"/><rect x="286" y="202" width="16" height="8" rx="0" fill="yellow" stroke="orange" stroke-width="1.6"/><path d="M286 184L298 174L312 184" fill="none" stroke="red" stroke-width="2.6"/></g>
+<g id="queen's chamber"><path d="M286 266L322 266" fill="none" stroke="black" stroke-width="6"/><path d="M272 274L272 254L283 246L294 254L294 274Z" fill="black" stroke="red" stroke-width="2.4"/></g>
+<g id="underground chamber"><rect x="262" y="350" width="38" height="20" rx="0" fill="black" stroke="red" stroke-width="2.4"/></g>
+<circle id="limestone casing" class="tip" cx="148" cy="304" r="1"/>
+<circle id="stone blocks" class="tip" cx="210" cy="262" r="1"/>
+<circle id="air shafts" class="tip" cx="354" cy="179" r="1"/>
+<circle id="king's chamber" class="tip" cx="284" cy="196" r="1"/>
+<circle id="grand gallery" class="tip" cx="318" cy="234" r="1"/>
+<circle id="queen's chamber" class="tip" cx="276" cy="262" r="1"/>
+<circle id="entrance" class="tip" cx="400" cy="270" r="1"/>
+<circle id="descending passage" class="tip" cx="368" cy="293" r="1"/>
+<circle id="underground chamber" class="tip" cx="268" cy="360" r="1"/>
+</svg>

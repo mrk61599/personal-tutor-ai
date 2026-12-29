@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="human eye, cut from front to back" data-also="human eye,eye anatomy,eyeball,how we see,structure of the eye">
+<g id="white of the eye"><path d="M196 128C230 76 300 52 356 72C420 96 452 150 450 204C448 268 404 322 342 334C286 344 230 320 196 272Z" fill="white" stroke="white" stroke-width="2.4"/></g>
+<g id="retina"><path d="M282 74C360 58 436 122 436 202C434 280 362 342 284 326L286 312C352 322 418 268 420 202C420 136 354 78 284 90Z" fill="orange" stroke="yellow" stroke-width="2"/></g>
+<g id="jelly"><path d="M240 116C262 98 286 90 300 90C366 90 418 142 418 202C416 262 364 312 300 310C280 308 256 298 240 284Z" fill="black" stroke="blue" stroke-width="1.8"/></g>
+<g id="scene"><path d="M206 138C160 156 160 244 206 262L236 270L236 130Z" fill="black" stroke="blue" stroke-width="1.4"/></g>
+<g id="cornea"><path d="M200 126C140 146 140 254 200 274L206 262C160 244 160 156 206 138Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="iris"><path d="M200 136L216 132C226 148 226 162 222 174L212 174C212 160 208 148 200 136ZM200 264L216 268C226 252 226 238 222 226L212 226C212 240 208 252 200 264Z" fill="green" stroke="white" stroke-width="1.8"/></g>
+<g id="pupil"><path d="M214 176L214 224" fill="none" stroke="yellow" stroke-width="4"/></g>
+<g id="lens"><path d="M238 154C262 166 262 234 238 246C220 230 220 170 238 154Z" fill="blue" stroke="white" stroke-width="2.4"/><path d="M238 154L232 120M244 158L242 118M238 246L232 280M244 242L242 282" fill="none" stroke="red" stroke-width="2.6"/></g>
+<g id="light rays"><path d="M114 176L158 176L240 186L426 200M114 200L426 200M114 224L158 224L240 214L426 200" fill="none" stroke="yellow" stroke-width="2.4"/><path d="M118 200L150 200M142.1 195.7L150 200L142.1 204.3" fill="none" stroke="yellow" stroke-width="2.6"/><path d="M118 176L150 176M142.1 171.7L150 176L142.1 180.3" fill="none" stroke="yellow" stroke-width="2.6"/><path d="M118 224L150 224M142.1 219.7L150 224L142.1 228.3" fill="none" stroke="yellow" stroke-width="2.6"/></g>
+<g id="optic nerve"><path d="M432 236C452 242 472 252 490 268L476 300C460 284 440 276 422 272Z" fill="yellow" stroke="orange" stroke-width="2.2"/><path d="M436 246Q462 256 482 276M430 258Q456 268 478 288" fill="none" stroke="orange" stroke-width="1.6"/></g>
+<g id="blood vessels"><path d="M424 250C404 280 370 300 330 308M412 268C400 272 392 270 384 276M424 240C424 220 416 200 412 180C406 156 390 136 370 120M410 172C400 166 396 158 394 148" fill="none" stroke="red" stroke-width="2.6"/></g>
+<circle id="cornea" class="tip" cx="158" cy="226" r="1"/>
+<circle id="iris" class="tip" cx="217" cy="146" r="1"/>
+<circle id="pupil" class="tip" cx="214" cy="212" r="1"/>
+<circle id="lens" class="tip" cx="240" cy="240" r="1"/>
+<circle id="light rays" class="tip" cx="126" cy="176" r="1"/>
+<circle id="white of the eye" class="tip" cx="384" cy="92" r="1"/>
+<circle id="retina" class="tip" cx="428" cy="190" r="1"/>
+<circle id="jelly" class="tip" cx="330" cy="132" r="1"/>
+<circle id="blood vessels" class="tip" cx="372" cy="293" r="1"/>
+<circle id="optic nerve" class="tip" cx="472" cy="276" r="1"/>
+</svg>

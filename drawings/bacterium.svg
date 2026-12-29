@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="bacterium cut open" data-also="bacteria,bacterial cell,prokaryotic cell,prokaryote,germ">
+<g id="flagella"><path d="M424 200C446 180 452 226 470 206S480 172 494 190M420 224C440 214 448 256 466 240S480 224 490 240" fill="none" stroke="yellow" stroke-width="4"/></g>
+<g id="pili"><path d="M170 120l-12 -18M204 102l-7 -20M240 100l-3 -26M280 100v-29M320 100l5 -28M358 98l8 -19M392 112l13 -16M170 282l-12 18M204 300l-7 20M240 300l-3 28M280 300v31M320 300l5 30M358 304l8 19M392 290l13 16M142 156l-20 -8M138 190l-28 -3M138 216l-27 4M144 250l-19 9" fill="none" stroke="grey" stroke-width="3"/></g>
+<g id="capsule"><path d="M206 96L356 96C446 98 446 304 356 306L206 306C108 304 108 98 206 96Z" fill="blue" stroke="white" stroke-width="2.4"/></g>
+<g id="cell wall"><path d="M208 108L354 108C430 110 430 292 354 294L208 294C124 292 124 110 208 108Z" fill="green" stroke="white" stroke-width="2"/></g>
+<g id="cell membrane"><path d="M210 120L352 120C414 122 414 280 352 282L210 282C140 280 140 122 210 120Z" fill="orange" stroke="yellow" stroke-width="2"/></g>
+<g id="cytoplasm"><path d="M212 129L350 129C402 131 402 271 350 273L212 273C152 271 152 131 212 129Z" fill="grey" stroke="white" stroke-width="1.4"/></g>
+<g id="DNA"><path d="M222 196C214 160 262 152 274 180C286 208 304 150 330 172C356 196 320 214 340 230C346 250 300 252 292 228C284 206 270 248 246 238C226 230 252 210 222 196ZM238 188C256 170 262 204 282 200C304 194 316 190 322 206C326 224 304 218 296 212" fill="none" stroke="red" stroke-width="4"/></g>
+<g id="plasmid"><circle cx="192" cy="170" r="13" fill="none" stroke="purple" stroke-width="4"/><circle cx="362" cy="236" r="11" fill="none" stroke="purple" stroke-width="4"/></g>
+<g id="ribosomes"><circle cx="182" cy="204" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="190" cy="222" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="204" cy="246" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="222" cy="256" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="262" cy="258" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="300" cy="262" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="334" cy="256" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="374" cy="204" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="372" cy="178" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="352" cy="152" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="318" cy="142" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="284" cy="146" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="250" cy="142" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="222" cy="148" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="208" cy="196" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="356" cy="206" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/><circle cx="270" cy="206" r="4" fill="yellow" stroke="orange" stroke-width="1.2"/></g>
+<circle id="flagella" class="tip" cx="466" cy="240" r="1"/>
+<circle id="pili" class="tip" cx="200" cy="90" r="1"/>
+<circle id="capsule" class="tip" cx="138" cy="226" r="1"/>
+<circle id="cell wall" class="tip" cx="395" cy="150" r="1"/>
+<circle id="cell membrane" class="tip" cx="168" cy="162" r="1"/>
+<circle id="DNA" class="tip" cx="338" cy="190" r="1"/>
+<circle id="plasmid" class="tip" cx="192" cy="183" r="1"/>
+<circle id="ribosomes" class="tip" cx="300" cy="262" r="1"/>
+<circle id="cytoplasm" class="tip" cx="384" cy="220" r="1"/>
+</svg>

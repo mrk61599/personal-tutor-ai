@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="human brain, seen from the side" data-also="human brain,parts of the brain,brain lobes,lobes of the brain">
+<g id="brain stem"><path d="M300 268C312 292 316 330 312 380L346 380C348 334 352 306 356 280Z" fill="orange" stroke="white" stroke-width="2"/></g>
+<g id="cerebellum"><path d="M346 276C364 262 420 260 444 276C454 298 432 324 398 324C366 324 342 302 346 276Z" fill="purple" stroke="white" stroke-width="2"/><path d="M354 284Q396 268 442 284M352 294Q396 280 440 298M358 306Q394 294 428 308M370 316Q392 308 412 318" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="frontal lobe"><path d="M284 44C224 36 166 70 142 122C126 160 126 198 146 214C172 226 206 218 232 208C262 200 262 176 270 150C276 116 290 84 284 44Z" fill="blue" stroke="white" stroke-width="2"/><path d="M166 112C186 96 200 118 220 100C234 88 246 96 252 82M150 154C172 140 182 162 204 146C220 134 232 148 250 132M152 192C168 178 184 194 202 182C216 174 226 184 240 172M196 78C206 66 222 74 236 60" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="parietal lobe"><path d="M284 44C340 32 400 56 430 104C412 128 396 150 382 176C348 176 304 180 270 172C272 130 292 90 284 44Z" fill="yellow" stroke="white" stroke-width="2"/><path d="M304 72C322 62 330 86 350 74C364 66 372 80 390 78M294 114C314 102 326 124 346 110C362 100 378 114 398 106M288 150C306 140 322 158 342 146C356 138 366 148 380 142" fill="none" stroke="brown" stroke-width="2.4"/></g>
+<g id="occipital lobe"><path d="M430 104C466 144 474 204 454 250C442 268 414 266 396 254C392 228 384 202 382 176C396 150 412 128 430 104Z" fill="pink" stroke="white" stroke-width="2"/><path d="M424 142C414 158 436 168 424 184C414 198 436 206 424 224M446 172C440 190 452 204 444 224M402 184C412 196 402 210 410 226" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="temporal lobe"><path d="M200 220C226 214 252 200 272 176C310 182 352 178 382 176C386 204 392 232 396 254C360 274 316 280 278 274C236 270 202 250 200 220Z" fill="green" stroke="white" stroke-width="2"/><path d="M226 232C250 222 270 236 296 222C320 208 344 222 370 208M242 254C266 244 290 258 314 246C338 236 358 248 380 238" fill="none" stroke="white" stroke-width="2.4"/></g>
+<circle id="frontal lobe" class="tip" cx="160" cy="134" r="1"/>
+<circle id="parietal lobe" class="tip" cx="384" cy="92" r="1"/>
+<circle id="occipital lobe" class="tip" cx="450" cy="196" r="1"/>
+<circle id="temporal lobe" class="tip" cx="218" cy="238" r="1"/>
+<circle id="cerebellum" class="tip" cx="426" cy="298" r="1"/>
+<circle id="brain stem" class="tip" cx="322" cy="340" r="1"/>
+</svg>

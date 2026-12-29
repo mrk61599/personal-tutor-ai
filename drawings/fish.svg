@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="bony fish, seen from the side" data-also="fishes,parts of a fish,fish anatomy,trout,salmon">
+<g id="tail fin"><path d="M416 196C440 176 462 140 488 124C482 160 480 178 482 200C482 224 486 244 490 278C462 258 440 226 416 210Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M426 200L482 146M428 202L478 174M430 204L476 204M428 206L480 234M426 208L482 260" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="dorsal fin"><path d="M238 126C262 86 310 66 356 78C350 98 356 124 372 148Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M256 124L276 92M278 122L302 82M300 124L326 76M322 130L342 80M344 136L352 96" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="anal fin"><path d="M330 270C346 292 364 304 386 304C382 286 386 264 392 242Z" fill="orange" stroke="white" stroke-width="2.2"/><path d="M346 268L366 296M362 260L380 296" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="body"><path d="M112 206C150 148 230 116 300 122C362 128 400 170 424 190L424 216C396 238 356 276 296 284C226 290 150 262 112 206Z" fill="blue" stroke="white" stroke-width="2.8"/><path d="M112 206C150 262 226 290 296 284C356 276 396 238 424 216C370 246 210 260 112 206Z" fill="white" stroke="white" stroke-width="1"/></g>
+<g id="scales"><path d="M236 146q10 8 0 17M254 146q10 8 0 17M272 146q10 8 0 17M290 146q10 8 0 17M308 146q10 8 0 17M326 146q10 8 0 17M344 146q10 8 0 17M245 166q10 8 0 17M263 166q10 8 0 17M281 166q10 8 0 17M299 166q10 8 0 17M317 166q10 8 0 17M335 166q10 8 0 17M353 166q10 8 0 17M236 186q10 8 0 17M254 186q10 8 0 17M272 186q10 8 0 17M290 186q10 8 0 17M308 186q10 8 0 17M326 186q10 8 0 17M344 186q10 8 0 17M362 186q10 8 0 17M380 186q10 8 0 17M245 206q10 8 0 17M263 206q10 8 0 17M281 206q10 8 0 17M299 206q10 8 0 17M317 206q10 8 0 17M335 206q10 8 0 17M353 206q10 8 0 17M371 206q10 8 0 17M236 226q10 8 0 17M254 226q10 8 0 17M272 226q10 8 0 17M290 226q10 8 0 17M308 226q10 8 0 17M326 226q10 8 0 17M344 226q10 8 0 17M362 226q10 8 0 17" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="lateral line"><path d="M222 192Q320 178 418 202" fill="none" stroke="yellow" stroke-width="2.6"/></g>
+<g id="gills"><path d="M202 146C228 174 228 222 200 250C188 220 188 176 202 146Z" fill="red" stroke="white" stroke-width="2.4"/><path d="M198 164Q210 198 198 232M206 164Q220 198 206 232" fill="none" stroke="yellow" stroke-width="1.8"/></g>
+<g id="pectoral fin"><path d="M230 220C258 214 284 226 296 250C272 256 244 252 226 236Z" fill="orange" stroke="white" stroke-width="2.2"/><path d="M236 226L282 246M234 232L268 250" fill="none" stroke="yellow" stroke-width="1.7"/></g>
+<g id="pelvic fin"><path d="M258 280C266 302 284 314 304 314C300 300 300 290 302 280Z" fill="orange" stroke="white" stroke-width="2.2"/></g>
+<g id="eye"><circle cx="158" cy="188" r="13" fill="yellow" stroke="white" stroke-width="2"/><circle cx="157" cy="188" r="6.5" fill="black" stroke="white" stroke-width="2"/></g>
+<g id="mouth"><path d="M112 206Q128 214 142 212" fill="none" stroke="white" stroke-width="3"/><path d="M128 196h.1" fill="none" stroke="black" stroke-width="5"/></g>
+<circle id="mouth" class="tip" cx="122" cy="210" r="1"/>
+<circle id="eye" class="tip" cx="150" cy="184" r="1"/>
+<circle id="gills" class="tip" cx="204" cy="238" r="1"/>
+<circle id="pectoral fin" class="tip" cx="262" cy="242" r="1"/>
+<circle id="pelvic fin" class="tip" cx="282" cy="302" r="1"/>
+<circle id="dorsal fin" class="tip" cx="306" cy="96" r="1"/>
+<circle id="scales" class="tip" cx="330" cy="164" r="1"/>
+<circle id="lateral line" class="tip" cx="400" cy="198" r="1"/>
+<circle id="anal fin" class="tip" cx="370" cy="288" r="1"/>
+<circle id="tail fin" class="tip" cx="474" cy="226" r="1"/>
+</svg>

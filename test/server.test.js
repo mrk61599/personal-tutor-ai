@@ -120,3 +120,59 @@ test('a picture with people or foreign labels is refused even if picked', async 
   assert.equal(allowedPick({ pick: 9 }, 3), 0);
   assert.equal(allowedPick(null, 3), 0);
 });
+
+test('a photo of something in the collection becomes its drawing, with the parts at their words', async () => {
+  const { dress } = await import('../server.js');
+  const s = dress({ say: 'Look {1} here. The fire boils water in the boiler, and the piston moves.', board: { type: 'photo', search: 'steam engine diagram', caption: 'steam pushes' } });
+  assert.equal(s.board.key, 'steam-engine');
+  assert.deepEqual(s.board.parts.filter(p => p.name).map(p => p.name), ['water', 'boiler', 'piston']);
+  assert.equal(s.say, 'Look here. The fire boils {1} water in the {2} boiler, and the {3} piston moves.');
+  assert.equal(s.board.note, 'steam pushes');
+  const other = { say: 'x', board: { type: 'photo', search: 'Eiffel Tower' } };
+  assert.equal(dress(other), other);
+});
+
+test('a ready drawing of something else is not shown', async () => {
+  const { dress, fits } = await import('../server.js'), { cleanStep } = await import('../public/parse.js');
+  const show = (topic, say, ready, parts) => fits(cleanStep(dress({ say, board: { type: 'drawing', ready, parts } })), { topic, mode: 'topic' }).board?.key;
+  assert.equal(show('How does a grandfather clock work?', 'Think of a weight sliding down a track.', 'bicycle', ['pedals']), undefined);
+  assert.equal(show('How do gears work?', 'On a bicycle, the chain joins two gears.', 'bicycle', ['chain']), 'bicycle');
+  assert.equal(show('Explain breathing', 'Air goes down into tiny sacs.', 'lungs', ['alveoli']), 'lungs');
+});
+
+test('steps are fitted to the lesson: language, photos and homework', async () => {
+  const { prepare } = await import('../server.js');
+  const l = { topic: 'Buoyancy', mode: 'topic', language: 'English' };
+  assert.equal(prepare({ say: 'Look.', board: { type: 'photo', search: 'fish', kind: 'photo' } }, l).board.type, 'photo');
+  assert.equal(prepare({ say: 'Here is a fish.', board: { type: 'photo', search: 'fish', kind: 'photo' } }, l).board.key, 'fish');
+  const es = prepare({ say: 'Mira esto.', board: { type: 'drawing', ready: 'fish', parts: [{ name: 'gills', label: 'branquias' }] } }, { ...l, topic: 'La flotación', language: 'Spanish' });
+  assert.equal(es.board.parts.find(p => p.name).name, 'branquias');
+  const calc = { say: 'Now you.', board: { type: 'calc', expr: '12/3' } };
+  assert.equal(prepare(calc, { ...l, mode: 'homework' }).board.hide, true);
+  assert.equal(prepare(calc, l).board.hide, undefined);
+});
+
+test('odd requests get a clear answer, not a crash', async () => {
+  const raw = (path, body) => fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+  assert.equal((await raw('/api/turn', 'null')).status, 400);
+  assert.equal((await raw('/api/turn', '{"topic":{"toString":1}}')).status, 400);
+  assert.equal((await raw('/api/fetch', '{"url":{"toString":1}}')).status, 400);
+  const port = new URL(base).port, get = path => new Promise(ok => http.get({ port, host: '127.0.0.1', path }, r => { r.resume(); ok(r.statusCode); }));
+  assert.equal(await get('/%'), 400);
+  assert.equal(await get('//'), 400);
+});
+
+test('a silent, chatty or cut-off model ends in a plain message without the key', async () => {
+  const { complete } = await import('../lib/llm.js');
+  const s = http.createServer((q, r) => {
+    if (q.url.startsWith('/silent')) return;
+    if (q.url.startsWith('/leak')) { r.writeHead(400); return r.end('bad key SECRET123 given'); }
+    r.writeHead(200); r.write('data: {"choices":[{"delta":{"content":"half"}}]}\n\n'); setTimeout(() => r.destroy(), 30);
+  });
+  const at = await listen(s), ask = (path, more) => complete({ provider: 'openai', baseUrl: `${at}/${path}`, model: path, apiKey: 'SECRET123', ...more }, [{ role: 'user', content: 'x' }]);
+  try {
+    await assert.rejects(ask('silent', { stallMs: 80 }), /did not answer in time/);
+    await assert.rejects(ask('leak'), e => /400/.test(e.message) && !/SECRET/.test(e.message));
+    await assert.rejects(ask('cut'), /broke off/);
+  } finally { s.closeAllConnections(); s.close(); }
+});

@@ -1,6 +1,6 @@
 :root {
   --board: #1d2f3a; --board-2: #2b414e; --chalk: #f4f1e6; --dim: #a9bac2;
-  --yellow: #ffd479; --blue: #8fd0ee; --pink: #ff9d7a; --green: #a8dba0;
+  --yellow: #ffd479; --blue: #8fd0ee; --pink: #ff9d7a; --green: #a8dba0; --orange: #f4ad62; --red: #ee7a68; --brown: #c0936a; --purple: #c3aeea; --grey: #a3b1b8; --dark: #0f1c24;
   --wall: #d9e2e6; --ink: #17242c; --ink-2: #4a5c66; --line: #b3c2c9;
   --hand: "Kalam", "Comic Sans MS", cursive; --ui: "Atkinson Hyperlegible", system-ui, sans-serif;
 }
@@ -151,13 +151,15 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
   .board { font-size: 19px; } .board h2 { font-size: 27px; }
   #reply { flex-wrap: wrap; } #reply input { flex-basis: 100%; order: -1; } #reply .go { margin-left: auto; }
 }
+/* Pictures and videos look the same whatever the size of the window they are made in. */
+.board.still { font-size: 22px; } .board.still h2 { font-size: 34px; }
 @media (min-width: 821px) { body:has(#lesson:not([hidden]) #recap[hidden]) { height: 100dvh; } body:has(#lesson:not([hidden]) #recap[hidden]) #lesson { min-height: 0; padding-bottom: 16px; } }
 #lesson:has(#recap:not([hidden])) #board { flex: 0 0 auto; height: 55dvh; }
 @media (prefers-reduced-motion: reduce) { .writing .ink, .writing .stroke { animation: none; } #board { scroll-behavior: auto; } }
 @media print {
-  :root { --board: #fff; --board-2: #fff; --chalk: #111; --dim: #555; --yellow: #7a5200; --blue: #0b5c85; --pink: #a23c17; --green: #2f6b27; }
+  :root { --board: #fff; --board-2: #fff; --chalk: #111; --dim: #555; --yellow: #7a5200; --blue: #0b5c85; --pink: #a23c17; --green: #2f6b27; --orange: #a85a08; --red: #a62a1c; --brown: #6e4a28; --purple: #5d43a0; --grey: #5b6970; --dark: #c9d2d6; }
   body, body:has(#lesson) { background: #fff; height: auto !important; display: block; }
-  header, #notice, .tray, #recap, .lesson-head > :not(h1), #job { display: none !important; }
+  header, #notice, .tray, #recap, .lesson-head > :not(h1), #job, .chalk { display: none !important; }
   #lesson, #board { display: block; height: auto !important; overflow: visible; padding: 0; }
   .block { break-inside: avoid; } .writing * { animation: none !important; }
 }
@@ -177,3 +179,11 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
 .board .under { text-align: center; margin: 8px auto 0; font-size: 1.15em; } .on-block { fill: #14212b; }
 .board .found { margin: 0 auto; text-align: center; } .board .found img { max-width: min(100%, 620px); max-height: 400px; width: auto; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
 .board .found figcaption { margin-top: 10px; font-size: 1.05em; } .board .credit { display: block; margin-top: 4px; font: 12px/1.4 Atkinson, system-ui, sans-serif; color: var(--dim); text-decoration: none; }
+/* Detailed drawings: more chalk colours, and shapes that cover what is behind them. */
+.c-orange { stroke: var(--orange); } .w-orange { fill: var(--orange); } .c-red { stroke: var(--red); } .w-red { fill: var(--red); } .c-brown { stroke: var(--brown); } .w-brown { fill: var(--brown); } .c-purple { stroke: var(--purple); } .w-purple { fill: var(--purple); } .c-grey { stroke: var(--grey); } .w-grey { fill: var(--grey); } .c-dark { stroke: var(--dark); } .w-dark { fill: var(--dark); }
+.solid { fill-opacity: 1; } .s-chalk { fill: color-mix(in srgb, var(--chalk) 88%, var(--board)); } .s-yellow { fill: color-mix(in srgb, var(--yellow) 82%, var(--board)); } .s-blue { fill: color-mix(in srgb, var(--blue) 72%, var(--board)); } .s-pink { fill: color-mix(in srgb, var(--pink) 76%, var(--board)); } .s-green { fill: color-mix(in srgb, var(--green) 72%, var(--board)); } .s-orange { fill: color-mix(in srgb, var(--orange) 76%, var(--board)); } .s-red { fill: color-mix(in srgb, var(--red) 74%, var(--board)); } .s-brown { fill: color-mix(in srgb, var(--brown) 70%, var(--board)); } .s-purple { fill: color-mix(in srgb, var(--purple) 72%, var(--board)); } .s-grey { fill: color-mix(in srgb, var(--grey) 66%, var(--board)); } .s-dark { fill: color-mix(in srgb, var(--dark) 100%, var(--board)); }
+/* On paper: light tints with dark lines, and molecules in dark on white. */
+@media print {
+  .s-yellow { fill: color-mix(in srgb, var(--yellow) 24%, #fff); } .s-blue { fill: color-mix(in srgb, var(--blue) 24%, #fff); } .s-pink { fill: color-mix(in srgb, var(--pink) 24%, #fff); } .s-green { fill: color-mix(in srgb, var(--green) 24%, #fff); } .s-orange { fill: color-mix(in srgb, var(--orange) 24%, #fff); } .s-red { fill: color-mix(in srgb, var(--red) 24%, #fff); } .s-brown { fill: color-mix(in srgb, var(--brown) 24%, #fff); } .s-purple { fill: color-mix(in srgb, var(--purple) 24%, #fff); } .s-grey { fill: color-mix(in srgb, var(--grey) 24%, #fff); } .s-chalk { fill: #fff; } .s-dark { fill: #e9edef; }
+  .molecule svg { filter: invert(1) hue-rotate(180deg); }
+}

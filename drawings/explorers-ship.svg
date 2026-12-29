@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-title="carrack, a ship of the great explorers" data-also="caravel,sailing ship,explorer ship,age of exploration ship,columbus ship,carrack,ships of exploration,santa maria ship">
+<g id="scene"><path d="M110 330Q126 318 142 330T174 330T206 330T238 330T270 330T302 330T334 330T366 330T398 330T430 330T462 330T490 328L490 384L110 384Z" fill="blue" stroke="white" stroke-width="2"/><path d="M130 356q8 -6 16 0t16 0t16 0t16 0" fill="none" stroke="white" stroke-width="1.8"/><path d="M260 366q8 -6 16 0t16 0t16 0t16 0t16 0" fill="none" stroke="white" stroke-width="1.8"/><path d="M400 352q8 -6 16 0t16 0t16 0t16 0" fill="none" stroke="white" stroke-width="1.8"/></g>
+<g id="masts"><path d="M206 268V88M302 272V44M392 256V104" fill="none" stroke="brown" stroke-width="8"/><path d="M126 236L174 256" fill="none" stroke="brown" stroke-width="7"/></g>
+<g id="rigging"><path d="M302 50L128 236M302 50L206 92M302 50L392 108M392 108L468 238M206 92L132 238M302 60L262 270M302 60L346 270" fill="none" stroke="grey" stroke-width="1.8"/></g>
+<g id="sails"><path d="M166 110H246C236 144 238 184 254 220C226 212 190 212 160 222C174 186 176 146 166 110Z" fill="white" stroke="yellow" stroke-width="2.4"/><path d="M252 74H352C340 124 342 176 362 224C326 212 282 212 244 226C262 178 264 124 252 74Z" fill="white" stroke="yellow" stroke-width="2.4"/><path d="M418 112C440 160 452 196 454 232C424 226 390 226 362 236C374 192 392 146 418 112Z" fill="white" stroke="yellow" stroke-width="2.4"/><path d="M302 92v110M270 150h66" fill="none" stroke="red" stroke-width="12"/><path d="M204 128v66M186 160h38" fill="none" stroke="red" stroke-width="7"/></g>
+<g id="crow's nest"><path d="M288 58H316L312 72H292Z" fill="orange" stroke="yellow" stroke-width="2"/></g>
+<g id="flag"><path d="M302 44V20L340 28L302 38Z" fill="red" stroke="yellow" stroke-width="2"/></g>
+<g id="hull"><path d="M146 250C166 260 176 272 186 274L364 274C378 268 386 242 392 226L466 218C466 268 452 316 430 338L200 338C176 316 160 286 146 250Z" fill="brown" stroke="orange" stroke-width="3"/><path d="M166 284C250 292 380 292 456 262M176 302C260 310 380 310 448 288M190 320C260 326 370 326 440 310M392 244L462 236" fill="none" stroke="orange" stroke-width="2"/><rect x="402" y="250" width="12" height="10" rx="0" fill="black" stroke="yellow" stroke-width="1.8"/><rect x="424" y="248" width="12" height="10" rx="0" fill="black" stroke="yellow" stroke-width="1.8"/><rect x="446" y="246" width="12" height="10" rx="0" fill="black" stroke="yellow" stroke-width="1.8"/></g>
+<g id="cannons"><path d="M214 280h12v10h-12ZM250 281h12v10h-12ZM286 282h12v10h-12ZM322 281h12v10h-12Z" fill="black" stroke="yellow" stroke-width="2"/></g>
+<g id="rudder"><path d="M446 306L468 262L478 266L462 350L444 350Z" fill="orange" stroke="white" stroke-width="2.2"/></g>
+<g id="bow"><path d="M146 250C142 246 136 244 132 240L144 236L176 256L186 274C174 272 160 262 146 250Z" fill="orange" stroke="yellow" stroke-width="2.2"/></g>
+<circle id="bow" class="tip" cx="152" cy="248" r="1"/>
+<circle id="masts" class="tip" cx="206" cy="240" r="1"/>
+<circle id="rigging" class="tip" cx="160" cy="206" r="1"/>
+<circle id="sails" class="tip" cx="340" cy="196" r="1"/>
+<circle id="crow's nest" class="tip" cx="310" cy="66" r="1"/>
+<circle id="flag" class="tip" cx="326" cy="28" r="1"/>
+<circle id="hull" class="tip" cx="380" cy="326" r="1"/>
+<circle id="cannons" class="tip" cx="220" cy="285" r="1"/>
+<circle id="rudder" class="tip" cx="466" cy="300" r="1"/>
+</svg>

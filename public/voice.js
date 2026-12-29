@@ -1,5 +1,5 @@
 import * as store from './store.js';
-import { pauses, unmark } from './timing.js';
+import { pauses, sentences, unmark } from './timing.js';
 
 // Three voices: a hosted teacher voice (natural, needs a free key), Kokoro (natural, English, on this device) and the browser's own.
 export const LANGS = {
@@ -7,8 +7,7 @@ export const LANGS = {
   Chinese: 'zh-CN', Japanese: 'ja-JP', Korean: 'ko-KR', Arabic: 'ar-SA', Malay: 'ms-MY', Indonesian: 'id-ID', Russian: 'ru-RU', Turkish: 'tr-TR',
 };
 
-export const sentences = text => text.match(/[^.!?。！？।]+(?:[.!?。！？।]+(?=\s|$|[^\x00-\x7F])|$|[.!?]+)/g)?.map(s => s.trim()).filter(Boolean) ?? [];
-export const spoken = text => text.replace(/\\[a-z]+/gi, ' ').replace(/[$*_`{}\\]/g, '').replace(/\s+/g, ' ').trim();
+export const spoken = text => text.replace(/\\[a-z]+/gi, ' ').replace(/\$(?!\d)|[*_`{}\\]/g, '').replace(/\s+/g, ' ').trim();
 export const seconds = (text, rate = 1) => {
   const wide = (text.match(/[\u3000-\u9fff\uac00-\ud7af]/g) ?? []).length;
   return Math.max(0.8, (text.length - wide) / 12 + wide / 4) / rate;
@@ -46,7 +45,8 @@ class Kokoro {
     if (!this.cache.has(text)) {
       if (this.cache.size > 150) this.cache.delete(this.cache.keys().next().value);
       const id = ++this.id;
-      const p = this.ready.then(() => new Promise((resolve, reject) => { this.jobs.set(id, { resolve, reject }); this.worker.postMessage({ id, text }); }))
+      const p = this.ready.then(() => new Promise((resolve, reject) => { this.jobs.set(id, { resolve, reject }); this.worker.postMessage({ id, text });
+        setTimeout(() => { if (this.jobs.delete(id)) reject(new Error('The voice took too long.')); }, 60_000); }))
         .then(({ audio, rate }) => { const b = audioContext().createBuffer(1, audio.length, rate); b.copyToChannel(audio, 0); return b; });
       p.catch(() => this.cache.delete(text));
       this.cache.set(text, p);
@@ -60,8 +60,9 @@ export const kokoro = new Kokoro();
 const clips = new Map();
 let restUntil = 0; // the free voice ran out: leave it alone for a while
 let wanted = new AbortController();
-// Forget speech that is still being made, for example after an interruption.
-export const drop = () => { wanted.abort(); wanted = new AbortController(); };
+const unfinished = new Set(); // clips that end with `drop`
+// Forget speech that is still being made, for example after an interruption. What is asked for next is made anew.
+export const drop = () => { wanted.abort(); wanted = new AbortController(); for (const id of unfinished) clips.delete(id); unfinished.clear(); };
 let slots = 2; const line = [];
 const slot = async () => { if (slots > 0) slots--; else await new Promise(ok => line.push(ok)); };
 const free = () => { const n = line.shift(); if (n) n(); else slots++; };
@@ -88,11 +89,10 @@ const fromPcm = bytes => {
 let pace = 10.5; // characters a second, learned from the clips so far
 
 // The clip is handed over at the first sound and goes on arriving, even while it plays. `whole` settles when all of it is here.
-async function teacher(text, language) {
+async function teacher(text, language, signal = wanted.signal) {
   const id = `4|${language}|${text}`; // the number changes when the way of speaking does
   const saved = await Promise.race([store.get('voice', id), new Promise(ok => setTimeout(ok, 400))]).catch(() => null);
   if (saved) try { return await fromBlob(saved.blob); } catch { /* unreadable: make it again */ }
-  const { signal } = wanted;
   if (Date.now() < restUntil) throw new Error('resting');
   await slot();
   let handed = false;
@@ -121,7 +121,7 @@ async function teacher(text, language) {
       for (const c of clip.chunks) { whole.copyToChannel(c.getChannelData(0), 0, at); at += c.length; }
       const blob = wav(whole);
       store.put('voice', { id, blob }).catch(() => {});
-      if (text.length > 30) pace += (text.length / whole.duration - pace) * 0.3;
+      if (text.length > 30) pace = Math.min(20, Math.max(2.5, pace + (text.length / whole.duration - pace) * 0.3));
       Object.assign(clip, { kind: 'audio', url: URL.createObjectURL(blob), buffer: whole, duration: whole.duration, quiet: pauses(whole.getChannelData(0), 24000) });
     };
     while (!clip.chunks.length && await read());
@@ -141,28 +141,31 @@ async function natural(text) {
   return { kind: 'audio', url: URL.createObjectURL(wav(buffer)), buffer, duration: buffer.duration, quiet: pauses(buffer.getChannelData(0), rate) };
 }
 
+let limited = false; // the last trouble was the free limit, which passes
 const timed = (text, kind) => ({ kind, duration: seconds(text), quiet: [] });
 export let onFallback = () => {};
 export const whenFallback = fn => { onFallback = fn; };
 
 // Never fails: the best voice that works is used, down to captions alone.
-export function prepare(say, { language, engine }) {
+// `signal` is for work that must outlive the lesson on screen, such as a video.
+export function prepare(say, { language, engine, signal }) {
   const text = spoken(unmark(say));
   if (!text) return Promise.resolve({ text, ...timed(text, 'silent'), duration: 1.6 });
   const id = `${engine}|${language}|${text}`;
   if (!clips.has(id)) {
     const work = (async () => {
       if (engine === 'off') return timed(text, 'silent');
-      if (engine === 'teacher') try { return await teacher(text, language); } catch (e) {
+      if (engine === 'teacher') try { return await teacher(text, language, signal); } catch (e) {
         if (e.name === 'AbortError') return { ...timed(text, 'silent'), temporary: true };
-        if (e.message !== 'resting') onFallback(e.message);
+        if (e.message !== 'resting') { limited = /limit/i.test(e.message); onFallback(e.message); }
       }
       if (language === 'English' && kokoro.ready && engine !== 'browser') try { return await natural(text); } catch { /* next voice */ }
       const has = 'speechSynthesis' in window && speechSynthesis.getVoices().length;
-      return { ...timed(text, has ? 'browser' : 'silent'), temporary: engine !== 'browser' };
+      return { ...timed(text, has ? 'browser' : 'silent'), temporary: engine !== 'browser', limited: engine === 'teacher' && limited };
     })().then(c => Object.assign(c, { text, lang: LANGS[language] ?? 'en-US' }));
     clips.set(id, work);
-    work.then(async c => { await c.whole; if (c.temporary || c.broken) clips.delete(id); });
+    if (!signal) unfinished.add(id);
+    work.then(async c => { await c.whole; if (clips.get(id) !== work) return; unfinished.delete(id); if (c.temporary || c.broken) clips.delete(id); });
     if (clips.size > 80) { const [k, old] = clips.entries().next().value; clips.delete(k); old.then(c => c.url && setTimeout(() => URL.revokeObjectURL(c.url), 120_000)); }
   }
   return clips.get(id);
@@ -175,23 +178,25 @@ export const resume = () => now?.resume();
 
 // Plays a clip. onTick gets the position in the clip, in seconds. Resolves false when stopped part-way.
 export function perform(clip, { rate = 1, onTick }) {
+  now?.stop(); // never two voices at once
+  const planned = clip.duration; // the drawing was timed for this, even if the voice turns out shorter
   return new Promise(resolve => {
     let timer;
-    const finish = done => { clearInterval(timer); if (now === me) now = null; if (done) onTick(clip.duration); resolve(done); };
+    const finish = done => { clearInterval(timer); if (now === me) now = null; if (done) onTick(Math.max(planned, clip.duration)); resolve(done); };
     const watch = time => { clearInterval(timer); timer = setInterval(() => onTick(Math.min(clip.duration, time())), 25); };
     // A plain clock, for captions without sound.
-    const silent = (from = 0) => {
+    const silent = (from = 0, tick = onTick) => {
       let t = from, last = performance.now(), going = true;
       clearInterval(timer);
       timer = setInterval(() => {
         const n = performance.now(); if (going) t += (n - last) / 1000 * rate; last = n;
-        if (t >= clip.duration) finish(true); else onTick(t);
+        if (t >= clip.duration) { tick(clip.duration); finish(true); } else tick(t);
       }, 25);
       return { stop: () => finish(false), pause: () => { going = false; }, resume: () => { going = true; } };
     };
     const speech = () => {
       const lines = sentences(clip.text), perChar = clip.duration / clip.text.length;
-      let i = 0, base = 0, at = 0, seen = performance.now(), live = false, u;
+      let i = 0, base = 0, at = 0, seen = performance.now(), live = false, words = false, u;
       const say = () => {
         if (i >= lines.length) return finish(true);
         base = Math.max(base, clip.text.indexOf(lines[i], base)); at = base; live = false;
@@ -202,27 +207,35 @@ export function perform(clip, { rate = 1, onTick }) {
         const mine = u;
         // Some browsers never report the end of speech.
         const guard = setTimeout(() => next(), seconds(lines[i], rate) * 2500 + 4000);
-        const next = () => { clearTimeout(guard); if (u !== mine) return; base += lines[i].length; i++; say(); };
-        u.onstart = () => { live = true; seen = performance.now(); };
-        u.onboundary = e => { at = base + e.charIndex; seen = performance.now(); };
+        const next = () => { clearTimeout(guard); clearTimeout(dumb); if (u !== mine) return; base += lines[i].length; i++; say(); };
+        // A voice that never starts is given up: the captions go on alone.
+        const dumb = setTimeout(() => { if (u !== mine || live) return; clearTimeout(guard); u = null; speechSynthesis.cancel(); now = me = silent(at * perChar); }, 4000);
+        u.onstart = () => { live = true; clearTimeout(dumb); seen = performance.now(); };
+        u.onboundary = e => { words = true; at = base + e.charIndex; seen = performance.now(); };
         u.onend = next;
         // Browsers refuse to speak before the first click on a page: keep the pace with captions instead.
-        u.onerror = () => { clearTimeout(guard); if (u !== mine) return; u = null; now = me = silent(at * perChar); };
+        u.onerror = () => { clearTimeout(guard); clearTimeout(dumb); if (u !== mine) return; u = null; now = me = silent(at * perChar); };
         speechSynthesis.speak(u);
       };
-      watch(() => (at + (live ? Math.min(12, (performance.now() - seen) / 1000 * rate / perChar) : 0)) * perChar);
+      watch(() => (at + (live ? Math.min(words ? 12 : lines[i]?.length ?? 0, (performance.now() - seen) / 1000 * rate / perChar) : 0)) * perChar);
       const cut = () => { u = null; speechSynthesis.cancel(); live = false; };
       queueMicrotask(say);
       return { stop: () => { cut(); finish(false); }, pause: cut, resume: say };
+    };
+    // The sound can stop dead, for example when headphones are switched. True when `at` has not moved for `ms`.
+    const stuck = ms => {
+      let last = -1, since = performance.now();
+      return (at, held) => { if (held || at !== last) { last = at; since = performance.now(); } return performance.now() - since > ms; };
     };
     // Plays a clip that is still arriving. Its length is a guess until the end is in.
     const stream = () => {
       const c = audioContext(), nodes = [];
       const plan = clip.duration, chunks = clip.chunks;
-      let next = 0, from = 0, n = 0, known = null;
+      let next = 0, from = 0, n = 0, known = null, held = false;
+      const still = stuck(1500);
       // Once the real length is known, the rest of the drawing is stretched or squeezed to end with the voice.
       const place = t => {
-        if (!clip.ended) return Math.min(plan * 0.97, t);
+        if (!clip.ended || clip.broken) return Math.min(plan * 0.97, t);
         const real = next - from;
         known ??= { t, at: Math.min(plan * 0.97, t) };
         return real > known.t ? known.at + (t - known.t) * (plan - known.at) / (real - known.t) : plan;
@@ -235,21 +248,29 @@ export function perform(clip, { rate = 1, onTick }) {
           if (next < c.currentTime) { from += c.currentTime - next; next = c.currentTime; } // it ran dry for a moment
           s.start(next); next += chunks[n].duration; nodes.push(s);
         }
-        if (clip.ended && c.currentTime >= next) { onTick(plan); finish(true); }
-        else onTick(place(Math.max(0, c.currentTime - from)));
+        const t = Math.max(0, Math.min(c.currentTime, next) - from); // never past the sound that is here, so the chalk never goes back
+        if (clip.broken && c.currentTime >= next) { clearInterval(timer); now = me = silent(t); } // the rest is lost: finish the step with captions
+        else if (still(c.currentTime, held) && clip.ended) { // go on from here without the audio clock
+          clearInterval(timer); nodes.forEach(s => s.stop());
+          now = me = clip.url ? audio(t, place) : silent(t, x => onTick(place(x)));
+        } else if (clip.ended && c.currentTime >= next) { onTick(plan); finish(true); }
+        else onTick(place(t));
       };
       c.resume(); timer = setInterval(feed, 25);
-      return { stop: () => { nodes.forEach(s => s.stop()); c.resume(); finish(false); }, pause: () => c.suspend(), resume: () => c.resume() };
+      return { stop: () => { nodes.forEach(s => s.stop()); c.resume(); finish(false); }, pause: () => { held = true; c.suspend(); }, resume: () => { held = false; c.resume(); } };
     };
-    const audio = () => {
-      const a = new Audio(clip.url);
+    const audio = (from = 0, place = t => t) => {
+      const a = new Audio(clip.url), tick = t => onTick(place(t)), still = stuck(4000);
+      if (from) a.currentTime = from;
       a.playbackRate = rate; a.preservesPitch = true;
-      let ended = false;
-      a.onended = () => { ended = true; finish(true); };
-      watch(() => a.currentTime);
-      const go = () => a.play().catch(e => { if (e.name !== 'AbortError' && !ended && now === me) now = me = silent(a.currentTime); });
+      let ended = false, held = false;
+      const alone = () => { ended = true; a.pause(); now = me = silent(a.currentTime, tick); };
+      a.onended = () => { if (ended) return; ended = true; tick(clip.duration); finish(true); };
+      clearInterval(timer);
+      timer = setInterval(() => { if (still(a.currentTime, held)) alone(); else tick(Math.min(clip.duration, a.currentTime)); }, 25);
+      const go = () => a.play().catch(e => { if (e.name !== 'AbortError' && !ended && !held) alone(); });
       queueMicrotask(go);
-      return { stop: () => { ended = true; a.pause(); finish(false); }, pause: () => a.pause(), resume: go };
+      return { stop: () => { ended = true; a.pause(); finish(false); }, pause: () => { held = true; a.pause(); }, resume: () => { held = false; go(); } };
     };
     let me = clip.kind === 'audio' ? audio() : clip.kind === 'stream' ? stream() : clip.kind === 'browser' ? speech() : silent();
     now = me;
