@@ -6,8 +6,8 @@
 <g id="battery"><path d="M222 294H372V342H222Z" fill="green" stroke="white" stroke-width="2.4"/><path d="M222 294H262V342H222Z" fill="orange" stroke="white" stroke-width="2.4"/><path d="M234 318H252M243 309V327M344 318H360" fill="none" stroke="white" stroke-width="3.6"/></g>
 <g id="positive terminal"><path d="M210 309H222V327H210Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
 <g id="negative terminal"><path d="M372 302H378V334H372Z" fill="grey" stroke="white" stroke-width="2.4"/></g>
-<g id="current"><path d="M122 249L122 215" fill="none" stroke="pink" stroke-width="3"/><path d="M127.3 224.7L122 215L116.7 224.7" fill="none" stroke="pink" stroke-width="3"/><path d="M208 132L242 132" fill="none" stroke="pink" stroke-width="3"/><path d="M232.3 137.3L242 132L232.3 126.7" fill="none" stroke="pink" stroke-width="3"/><path d="M478 246L478 280" fill="none" stroke="pink" stroke-width="3"/><path d="M472.7 270.3L478 280L483.3 270.3" fill="none" stroke="pink" stroke-width="3"/></g>
-<g id="electrons"><circle cx="160" cy="200" r="8" fill="blue" stroke="white" stroke-width="2"/><path d="M156 200H164" fill="none" stroke="white" stroke-width="2"/><path d="M160 214V240" fill="none" stroke="white" stroke-width="2.4"/><path d="M155.7 232.1L160 240L164.3 232.1" fill="none" stroke="white" stroke-width="2.4"/><circle cx="440" cy="290" r="8" fill="blue" stroke="white" stroke-width="2"/><path d="M436 290H444" fill="none" stroke="white" stroke-width="2"/><path d="M440 276V250" fill="none" stroke="white" stroke-width="2.4"/><path d="M444.3 257.9L440 250L435.7 257.9" fill="none" stroke="white" stroke-width="2.4"/></g>
+<g id="current"><g data-move="flow every 0.8 gap 20"><path d="M210 318H140V150H291V134L282 78Q286 66 290 78Q294 90 298 78Q302 66 306 78Q310 90 314 78Q317 70 318 78L309 134V166L300 177V205H352V202H424V205H460V318H378" fill="none" stroke="white" stroke-width="6"/></g><path d="M122 249L122 215" fill="none" stroke="pink" stroke-width="3"/><path d="M127.3 224.7L122 215L116.7 224.7" fill="none" stroke="pink" stroke-width="3"/><path d="M208 132L242 132" fill="none" stroke="pink" stroke-width="3"/><path d="M232.3 137.3L242 132L232.3 126.7" fill="none" stroke="pink" stroke-width="3"/><path d="M478 246L478 280" fill="none" stroke="pink" stroke-width="3"/><path d="M472.7 270.3L478 280L483.3 270.3" fill="none" stroke="pink" stroke-width="3"/></g>
+<g id="electrons"><g data-move="along every 9" data-path="M164 190V285"><circle cx="164" cy="200" r="8" fill="blue" stroke="white" stroke-width="2"/><path d="M160 200H168" fill="none" stroke="white" stroke-width="2"/><path d="M164 214V240M159.7 232.1L164 240L168.3 232.1" fill="none" stroke="white" stroke-width="2.4"/></g><g data-move="along every 9" data-path="M436 300V262"><circle cx="436" cy="290" r="8" fill="blue" stroke="white" stroke-width="2"/><path d="M432 290H440" fill="none" stroke="white" stroke-width="2"/><path d="M436 276V250M431.7 257.9L436 250L440.3 257.9" fill="none" stroke="white" stroke-width="2.4"/></g></g>
 <circle id="wires" class="tip" cx="140" cy="290" r="2"/>
 <circle id="lamp" class="tip" cx="334" cy="60" r="2"/>
 <circle id="filament" class="tip" cx="314" cy="106" r="2"/>
@@ -16,5 +16,5 @@
 <circle id="positive terminal" class="tip" cx="216" cy="322" r="2"/>
 <circle id="negative terminal" class="tip" cx="375" cy="328" r="2"/>
 <circle id="current" class="tip" cx="122" cy="234" r="2"/>
-<circle id="electrons" class="tip" cx="440" cy="290" r="2"/>
+<circle id="electrons" class="tip" cx="436" cy="290" r="2"/>
 </svg>

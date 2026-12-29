@@ -2,6 +2,7 @@
 import { fromSet, guess } from './art.js';
 import { curve, evaluate, pretty } from './expr.js';
 import { cleanPlan, MOST_POINTS } from './plan.js';
+import { cleanMoves } from './motion.js';
 
 // LaTeX commands that begin with a letter JSON also uses as an escape (\n, \t).
 const N_CMDS = /^(abla|eq|e|u|ot|otin|eg|parallel|rightarrow|leftarrow)(?![a-z])/;
@@ -256,19 +257,20 @@ const boards = {
   drawing: b => {
     const shade = c => (['chalk', 'yellow', 'blue', 'pink', 'green', 'orange', 'red', 'brown', 'purple', 'grey', 'dark'].includes(c) ? c : ''), color = c => shade(c) || 'chalk';
     const at = (v, max) => Math.min(max, Math.max(0, num(v, max / 2)));
+    const moves = cleanMoves(b.moves), moved = i => Number.isInteger(i) && moves[i] && { m: i }; // which movement a line belongs to
     const parts = arr(b.parts, 40).map(p => (typeof p === 'string' ? { name: p } : p)).filter(p => p && typeof p === 'object').map(p => ({
       name: str((typeof p.label === 'string' && p.label) || p.name, 40),
-      strokes: arr(p.strokes, 200).map(s => ({ d: str(s?.d, 12_001), color: s?.color === '' ? '' : color(s?.color), fill: s?.fill === true, ...(shade(s?.solid) && { solid: s.solid }), ...(shade(s?.wash) && { wash: s.wash }), ...(s?.w && { w: Math.min(14, Math.max(1, num(s.w, 2))) }) }))
+      strokes: arr(p.strokes, 200).map(s => ({ d: str(s?.d, 12_001), color: s?.color === '' ? '' : color(s?.color), fill: s?.fill === true, ...(shade(s?.solid) && { solid: s.solid }), ...(shade(s?.wash) && { wash: s.wash }), ...(s?.w && { w: Math.min(14, Math.max(1, num(s.w, 2))) }), ...moved(s?.m) }))
         .filter(s => isPath(s.d, 12_000)),
       ...(Number.isInteger(p.z) && { z: p.z }), ...(str(p.was, 40) && { was: str(p.was, 40) }),
-      ...(p.label && typeof p.label === 'object' && { label: { x: at(p.label.x, 600), y: at(p.label.y, 400), tx: at(p.label.tx, 600), ty: at(p.label.ty, 400) } }),
+      ...(p.label && typeof p.label === 'object' && { label: { x: at(p.label.x, 600), y: at(p.label.y, 400), tx: at(p.label.tx, 600), ty: at(p.label.ty, 400), ...moved(p.label.m) } }),
     })).filter(p => p.name || p.strokes.length);
     const names = parts.map(p => p.name).filter(Boolean), done = parts.some(p => p.strokes.length);
     const own = fromSet(str(b.ready, 40), arr(b.parts, 40).map(p => str(typeof p === 'string' ? p : p?.was ?? p?.name, 40)).filter(Boolean)) ?? (done ? null : guess(str(b.subject, 160), names));
     const subject = str(b.subject, 160) || str(b.ready, 40).replace(/-/g, ' '), key = str(b.key, 60) || str(b.ready, 60);
     // Names in the language of the lesson, for a picture that is known by its English ones.
     if (own) { const said = new Map(arr(b.parts, 40).filter(p => p?.name && (p.was || typeof p.label === 'string')).map(p => [str(p.was ?? p.name, 40), str(p.was ? p.name : p.label, 40)])); for (const p of own.parts) if (said.get(p.name)) { p.was = p.name; p.name = said.get(p.name); } }
-    return own ?? (subject && (parts.length || key) && { subject, ...(key && { key }), parts });
+    return own ?? (subject && (parts.length || key) && { subject, ...(key && { key }), ...(moves.some(Boolean) && { moves }), parts });
   },
   atom: b => { const z = Math.round(num(b.protons, 0)); const ion = /^\s*(\d*)\s*([+−-])\s*$/.exec(b.charge), charge = ion ? Number(ion[1] || 1) * (ion[2] === '+' ? 1 : -1) : Math.round(num(b.charge, 0)); return z > 0 && z <= 36 && charge <= z && charge >= -4 && charge <= 8 && { protons: z, neutrons: Math.max(0, Math.min(60, Math.round(num(b.neutrons, MASS[z] - z)))), charge, name: label(b.name, 30).replace(/\s*[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]$/, '') }; },
   // The numbers are shown as they were given. What cannot be drawn is left out, never changed to something else.

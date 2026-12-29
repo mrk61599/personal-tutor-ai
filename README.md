@@ -85,11 +85,52 @@ No build step.
 | `public/pictures.js` | finds free teaching pictures online |
 | `lib/icons.js` | finds chalk icons of everyday things |
 | `public/timing.js` | matches drawing to speech |
+| `public/motion.js` | how the parts of a drawing move |
 | `public/export.js` | pictures and videos |
 | `public/parse.js` | cleans model output before anything is drawn |
 | `public/app.js` | screens and lesson player |
 
 **To add a drawing,** put an SVG (600 x 400) in `drawings/`: one `<g id="part name">` per part from back to front, a `<circle id="part name" class="tip">` where its label should point, and `data-title` and `data-also` (other names) on the `<svg>`. Colours are plain names such as `red` or `grey`.
+
+### To make a drawing move
+
+Put `data-move` on a `<g>`: on a part itself, or on a `<g>` inside it when only some of its lines move. No code is needed. It starts once the chalk has drawn it, stops when the lesson is paused or the picture is out of sight, and is in the video too. Prints and still images show the picture as drawn, which is also moment 0 of the movement.
+
+```svg
+<g id="flywheel" data-move="turn 432 234 every 8 stay">...</g>
+<g id="crank" data-move="turn 432 234 every 8">...</g>
+<g id="connecting rod" data-move="rod 432 234 420 217 367 234 along 1 0 every 8">...</g>
+<g id="piston" data-move="piston 432 234 420 217 367 234 along 1 0 every 8">...</g>
+<g id="steam pipe"><path d="..."/>
+  <g data-move="flow every 0.9 gap 14"><path d="M203 118V69H287V184" fill="none" stroke="white" stroke-width="4"/></g></g>
+```
+
+The numbers right after the kind are required and come in this order. All points are in the coordinates of the `<g>`'s own contents, so a `transform` on it is respected.
+
+| Kind | What it does |
+|---|---|
+| `turn X Y` | round and round about the point X Y, clockwise |
+| `swing X Y by 20` | rocks about X Y: from as drawn, 20 degrees clockwise and back (`-20` the other way) |
+| `slide DX DY` | from as drawn, that far and back |
+| `pulse 1.06` | beats: grows to 1.06 times its size and back (less than 1 shrinks). `at X Y` sets the fixed point; without it, the middle |
+| `grow 3` | grows to 3 times its size while it fades away, then begins again: ripples, sound. `at X Y` as for pulse |
+| `along` | travels along the path in `data-path="M..."` on the same `<g>`, at a steady pace, starting where it is drawn, so draw it on the path. An open path fades out at its end and begins again |
+| `flow` | every line in the `<g>` becomes a row of dots that runs from its start to its end. `stroke-width` is the size of a dot, `gap 16` the distance between them, `long 8` makes dashes. The line itself is not shown: draw the pipe or wire separately |
+| `show A B` | there only from A to B of each cycle, as shares from 0 to 1, for things that happen in stages. A faint trace stays |
+| `rod CX CY PX PY WX WY` | the rod between a crank and a piston. C is the middle of the wheel, P the crank pin and W the pin at the piston end, all as drawn. Draw the rod from P to W |
+| `piston` and the same six numbers | whatever slides with W. With `rod` and `turn CX CY`, the three stay joined at every moment |
+
+Then any of these words, in any order:
+
+- `every 8`: seconds for one cycle (usual: 6). For `flow`, the time a dot takes to reach the place of the next. Be slow: machines 6 to 10, breathing 4, heart 2 to 3. Values that are too quick are slowed down.
+- `back`: the other way round, for `turn`, `along`, `flow`, `rod` and `piston`.
+- `phase 0.25`: how far through its cycle a `swing`, `slide`, `pulse`, `grow` or `show` is in the picture as drawn. For example, a `slide` drawn at its far end has `phase 0.5`.
+- `during 0.2 0.5`: a `swing`, `slide` or `pulse` does its whole movement in that share of the cycle and rests in the other: valves, heart chambers.
+- `along DX DY` (only `rod` and `piston`): the direction in which W slides, such as `1 0` for level or `0 1` for upright. Without it, the line from W to C.
+- `link name`: parts with the same `every` start together and stay in step. Give parts with different times the same `link` when they belong together, such as a camshaft at `every 16` and its crankshaft at `every 8`.
+- `stay`: the end of the label's line stays where it is. Without it, it goes along with a part that turns, slides or travels. Use it for a wheel, where every place looks the same.
+
+A `<g data-move>` inside another one does both: a moon that turns about a planet that travels `along` its path. The crank of an engine must be short enough to turn: the distance C to P, plus the distance from C to the line of W, must be less than the length of the rod. Up to 24 movements in one picture. Anything that is not understood or not possible leaves that part still, and `npm test` names it.
 
 To add a kind of board, touch four places: a cleaner in `parse.js`, a renderer in `board.js`, a shape in `schema.js` and a line in `prompts.js`. Run `npm test` before sending a pull request.
 

@@ -178,7 +178,7 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
 .again .stroke:not(.c-dim) { stroke-width: 4.6; filter: drop-shadow(0 0 5px currentColor); }
 .board .maths .math { width: fit-content; margin-inline: auto; }
 .only-base .ink, .only-base .ink *, .only-base .stroke, .only-ink * { visibility: hidden; }
-.only-ink .ink:not(.wash), .only-ink .ink:not(.wash) * { visibility: visible; }
+.only-ink .ink:not(.wash, .flow), .only-ink .ink:not(.wash, .flow) * { visibility: visible; }
 .board .under { text-align: center; margin: 8px auto 0; font-size: 1.15em; } .on-block { fill: #14212b; }
 .board .found { margin: 0 auto; text-align: center; } .board .found img { max-width: min(100%, 620px); max-height: 400px; width: auto; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
 .board .found figcaption { margin-top: 10px; font-size: 1.05em; } .board .credit { display: block; margin-top: 4px; font: 12px/1.4 Atkinson, system-ui, sans-serif; color: var(--dim); text-decoration: none; }
@@ -190,3 +190,5 @@ main { width: 100%; padding: 0 clamp(14px, 3vw, 32px) 32px; }
   .s-yellow { fill: color-mix(in srgb, var(--yellow) 24%, #fff); } .s-blue { fill: color-mix(in srgb, var(--blue) 24%, #fff); } .s-pink { fill: color-mix(in srgb, var(--pink) 24%, #fff); } .s-green { fill: color-mix(in srgb, var(--green) 24%, #fff); } .s-orange { fill: color-mix(in srgb, var(--orange) 24%, #fff); } .s-red { fill: color-mix(in srgb, var(--red) 24%, #fff); } .s-brown { fill: color-mix(in srgb, var(--brown) 24%, #fff); } .s-purple { fill: color-mix(in srgb, var(--purple) 24%, #fff); } .s-grey { fill: color-mix(in srgb, var(--grey) 24%, #fff); } .s-chalk { fill: #fff; } .s-dark { fill: #e9edef; }
   .molecule svg { filter: invert(1) hue-rotate(180deg); }
 }
+/* Dots that run along a line: blood, water, current. */
+.flow { fill: none; stroke-linecap: round; }

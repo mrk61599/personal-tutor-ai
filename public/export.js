@@ -1,5 +1,6 @@
 // Saves the board as a PNG, and a lesson as a narrated video. All of it happens in this browser.
-import { animate, follow, parts } from './board.js';
+import { animate, drawnAt, follow, movement, parts, rest } from './board.js';
+import { apply, ease } from './motion.js';
 import { captions, schedule } from './timing.js';
 
 const dataUrl = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
@@ -43,7 +44,7 @@ export const saveJson = (obj, name) => save(new Blob([JSON.stringify(obj, null, 
 
 function still(blocks) {
   const box = document.createElement('div');
-  box.append(...blocks.map(b => { const c = b.cloneNode(true); c.classList.remove('writing'); return c; }));
+  box.append(...blocks.map(b => { const c = b.cloneNode(true); c.classList.remove('writing'); rest(c); return c; }));
   return box;
 }
 function measure(box, width) {
@@ -102,11 +103,15 @@ async function makeScene({ step, board }, clip, last, width) {
   try {
     animate(block, data.type, schedule(step.say ?? '', parts(block, data.type).length, clip.duration, clip.quiet), clip.duration);
     const o = box.getBoundingClientRect(), when = e => ({ at: Number(e.dataset.at ?? 0), for: Number(e.dataset.for ?? 0) });
+    // What moves, and from when on. If the picture is continued from an earlier step, it goes on from there.
+    const moves = movement(block), at = moves && block.querySelector('svg.drawing').getScreenCTM();
+    if (moves) scene.motion = { moves, at: [at.a, at.b, at.c, at.d, at.e - o.left, at.f - o.top], since: new Map([...drawnAt(block, moves)].map(([set, s]) => [set, s.at])) };
     for (const e of block.querySelectorAll('.stroke, .ink')) {
-      const css = getComputedStyle(e);
-      if (e.matches('.stroke')) { let line = null; try { line = trace(e, o); } catch { /* a path that cannot be measured */ } if (line) scene.strokes.push({ ...line, ...when(e), color: css.stroke, glow: css.filter !== 'none' }); }
-      else if (e.matches('.wash')) { const m = e.getScreenCTM(); scene.strokes.push({ wash: new Path2D(e.getAttribute('d')), m: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...when(e), color: css.fill, solid: e.matches('.solid') }); }
-      else { const r = e.getBoundingClientRect(); if (r.width) scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - 4, w: r.width + 4, h: r.height + 8, ...when(e) }); }
+      const css = getComputedStyle(e), g = e.closest('[data-move]'), lead = e.closest('[data-goes]'), move = moves && { ...(g && { m: Number(g.dataset.move) }), ...(lead && !e.matches('text') && { tip: Number(lead.dataset.goes), to: [Number(lead.dataset.tx), Number(lead.dataset.ty)] }) };
+      if (e.matches('.stroke')) { let line = null; try { line = trace(e, o); } catch { /* a path that cannot be measured */ } if (line) scene.strokes.push({ ...line, ...move, ...when(e), color: css.stroke, glow: css.filter !== 'none' }); }
+      else if (e.matches('.flow')) { const m = e.getScreenCTM(); scene.strokes.push({ flow: new Path2D(e.getAttribute('d')), long: parseFloat(css.strokeDasharray) || 0, gap: Number(e.dataset.gap), width: parseFloat(css.strokeWidth), box: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...move, ...when(e), color: css.stroke }); }
+      else if (e.matches('.wash')) { const m = e.getScreenCTM(); scene.strokes.push({ wash: new Path2D(e.getAttribute('d')), box: [m.a, m.b, m.c, m.d, m.e - o.left, m.f - o.top], ...move, ...when(e), color: css.fill, solid: e.matches('.solid') }); }
+      else { const r = e.getBoundingClientRect(); if (r.width) scene.inks.push({ x: r.left - o.left - 2, y: r.top - o.top - 4, w: r.width + 4, h: r.height + 8, ...move, ...when(e) }); }
     }
     scene.w = width; scene.h = Math.ceil(block.getBoundingClientRect().height) + 12;
     // The part that holds something, so a short equation fills the frame like a large picture does.
@@ -130,24 +135,37 @@ function paintScene(g, scene, t) {
   let tip = null;
   const part = s => (s.for ? Math.min(1, Math.max(0, (t - s.at) / s.for)) : 1);
   g.lineCap = g.lineJoin = 'round';
+  // Movement comes from the time in the video, never from a real clock.
+  const mo = scene.motion, clock = set => ease(t + (mo.before ?? 0) - mo.since.get(set)), poses = new Map();
+  const pose = i => { if (!poses.has(i)) poses.set(i, mo.moves.pose(i, clock)); return poses.get(i); };
+  const back = mo && new DOMMatrix(mo.at).inverse(), toPicture = back && [back.a, back.b, back.c, back.d, back.e, back.f];
+  const gone = s => { const q = apply(pose(s.tip).m, s.to), [x, y] = apply(mo.at, q), [x0, y0] = apply(mo.at, s.to); return { x, y, dx: x - x0, dy: y - y0, a: pose(s.tip).a }; }; // where the end of a label's line has gone
   for (const s of scene.strokes) {
     const p = part(s);
     if (!p) continue;
     g.save();
-    if (s.wash) { g.transform(...s.m); g.globalAlpha = (s.solid ? 1 : 0.2) * p; g.fillStyle = s.color; g.fill(s.wash); g.restore(); continue; }
+    const strength = g.globalAlpha * (s.m !== undefined ? pose(s.m).a : 1);
+    if (s.m !== undefined) { g.transform(...mo.at); g.transform(...pose(s.m).m); g.transform(...toPicture); }
+    g.globalAlpha = strength;
+    if (s.flow) { g.transform(...s.box); g.globalAlpha = strength * p; g.setLineDash([s.long, s.gap - s.long]); g.lineDashOffset = mo.moves.run(s.m, clock, s.gap); g.strokeStyle = s.color; g.lineWidth = s.width; g.stroke(s.flow); g.restore(); continue; }
+    if (s.wash) { g.transform(...s.box); g.globalAlpha = strength * (s.solid ? 1 : 0.2) * p; g.fillStyle = s.color; g.fill(s.wash); g.restore(); continue; }
+    if (s.tip !== undefined && p === 1) { const e = gone(s), [x, y] = s.pts[0]; g.globalAlpha = strength * e.a; g.beginPath(); g.moveTo(x, y); g.lineTo(e.x, e.y); g.strokeStyle = s.color; g.lineWidth = s.width; g.stroke(); g.restore(); continue; }
     const end = Math.max(2, Math.ceil(s.pts.length * p));
     g.beginPath();
     for (let i = 0; i < end && i < s.pts.length; i++) { const [x, y, jump] = s.pts[i]; if (jump) g.moveTo(x, y); else g.lineTo(x, y); }
     g.strokeStyle = s.color; g.lineWidth = s.width;
     if (s.glow) { g.shadowColor = s.color; g.shadowBlur = 10; }
     g.stroke(); g.restore();
-    if (p < 1) tip = s.pts[Math.min(end, s.pts.length) - 1];
+    if (p < 1) { tip = s.pts[Math.min(end, s.pts.length) - 1]; if (s.m !== undefined) tip = apply(mo.at, apply(pose(s.m).m, apply(toPicture, tip))); }
   }
   const kx = scene.ink.width / scene.w, ky = scene.ink.height / scene.h;
   for (const s of scene.inks) {
     const p = part(s), w = s.w * p, x = Math.max(0, s.x), y = Math.max(0, s.y), h = Math.min(s.h, scene.h - y);
     if (w < 0.5 || h <= 0) continue;
-    g.drawImage(scene.ink, x * kx, y * ky, w * kx, h * ky, x, y, w, h);
+    const e = s.tip !== undefined && gone(s), was = g.globalAlpha;
+    if (e) g.globalAlpha = was * e.a;
+    g.drawImage(scene.ink, x * kx, y * ky, w * kx, h * ky, x + (e ? e.dx : 0), y + (e ? e.dy : 0), w, h);
+    g.globalAlpha = was;
     if (p < 1) tip = [s.x + w, s.y + s.h * 0.75];
   }
   return tip;
@@ -191,9 +209,13 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
     last = s.block; scenes.push(s);
   }
   // A step without a picture keeps the one before it on screen.
-  for (const [i, s] of scenes.entries()) if (!s.base && i) { const p = scenes[i - 1]; Object.assign(s, { base: p.base, ink: p.ink, w: p.w, h: p.h, view: p.view, same: true, strokes: p.strokes.map(x => ({ ...x, for: 0, glow: false })), inks: p.inks.map(x => ({ ...x, for: 0 })) }); }
+  for (const [i, s] of scenes.entries()) if (!s.base && i) { const p = scenes[i - 1]; Object.assign(s, { base: p.base, ink: p.ink, w: p.w, h: p.h, view: p.view, same: true, motion: p.motion && { ...p.motion }, strokes: p.strokes.map(x => ({ ...x, for: 0, glow: false })), inks: p.inks.map(x => ({ ...x, for: 0 })) }); }
   let total = 0.3;
-  for (const s of scenes) { s.start = total; total += s.clip.duration + 0.8; }
+  for (const [i, s] of scenes.entries()) {
+    s.start = total; total += s.clip.duration + 0.8;
+    const p = scenes[i - 1]; // the same picture goes on moving without a jump
+    if (s.same && s.motion && p?.motion) Object.assign(s.motion, { since: p.motion.since, before: (p.motion.before ?? 0) + s.start - p.start });
+  }
   total += 0.8;
 
   const mix = new OfflineAudioContext(1, Math.ceil(total * RATE), RATE);
@@ -245,7 +267,7 @@ export async function saveVideo(items, { name, title, tall, speech, onProgress, 
       if (!cam || (local < 1 / FPS && !s.same)) cam = { x: 0, y: 0, z: 1 };
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
       const fade = s.same || !prev ? 1 : Math.min(1, Math.max(0, local) / 0.35);
-      if (fade < 1) put(prev, prev.clip.duration, 1 - fade);
+      if (fade < 1) put(prev, t - prev.start, 1 - fade);
       put(s, local, fade);
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (tall) { g.fillStyle = gold; g.font = '700 52px Kalam, cursive'; const r = rows(g, title, W - 120).slice(0, 2); r.forEach((x, i) => g.fillText(x, W / 2, 130 + i * 62 - (r.length - 1) * 20)); }
