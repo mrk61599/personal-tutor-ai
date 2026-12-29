@@ -4,7 +4,7 @@ import '/vendor/katex/contrib/mhchem.mjs'; // chemical equations
 import { carryOn } from './art.js';
 import { MATHS, sides, unbold } from './parse.js';
 import { curve, evaluate, jumps, pretty, ticks } from './expr.js';
-import { apply, carries, ease, motion, spacing } from './motion.js';
+import { apply, beside, boxOf, carries, ease, measure, motion, spacing, travels } from './motion.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['yellow', 'blue', 'pink', 'green'];
@@ -289,28 +289,45 @@ const group = (...kids) => { const g = svg('g', { 'data-part': '' }); g.append(.
 const inPart = (s, fn) => { const g = group(); fn(g); s.append(g); return g; };
 const near = (x, W) => (x > W * 0.8 ? 'end' : x < W * 0.2 ? 'start' : 'middle');
 
+// Names that travel beside their part, and where: movement -> box. All parts are looked at, named yet or not, so a name has the same place in every step.
+const NAME = 16;
+function riders(b, moves) {
+  const all = (b.still ?? b.parts).map(p => ({ p, at: p.label ?? p.spot, text: p.name || p.called || p.was })).filter(({ at, text }) => text && carries(moves.list[at?.m])), out = new Map(), list = [];
+  for (const { p, at, text } of all) {
+    const own = p.strokes.filter(k => moves.chain(k.m).includes(moves.list[at.m])), box = own.length ? boxOf(own.map(k => k.d)) : [at.tx - 6, at.ty - 6, at.tx + 6, at.ty + 6], lines = wrap(text, 13);
+    if (!list.some(o => o.m === at.m) && travels(moves, at.m, [at.tx, at.ty], box)) list.push({ m: at.m, at: [at.tx, at.ty], box, w: Math.max(...lines.map(l => width(l, NAME))) + 2, h: lines.length * (NAME + 1) });
+  }
+  if (!list.length) return out;
+  const fixed = (b.still ?? b.parts).filter(p => p.strokes.some(k => k.solid) && !p.strokes.some(k => k.m !== undefined)).map(p => boxOf(p.strokes.map(k => k.d))).filter(([x0, y0, x1, y1]) => (x1 - x0) * (y1 - y0) < 12_000);
+  list.sort((p, q) => p.m - q.m);
+  beside(moves, list, fixed).forEach((box, i) => out.set(list[i].m, box));
+  return out;
+}
+
 function drawing(b) {
   const s = canvas(600, 400, `Drawing: ${b.subject}. ${b.parts.map(p => p.name).filter(Boolean).join(', ')}`);
   if (!b.parts.some(p => p.strokes.length)) { // no picture came back: the names still help
     const u = el('ul'); b.parts.forEach(p => { const li = rich(p.name, el('li')); li.dataset.part = ''; u.append(li); }); return u;
   }
+  const moves = b.moves ? motion(b.moves) : null, does = i => moves?.list[i], rides = moves ? riders(b, moves) : new Map();
   // Labels sit in the side strips, in the order of the things they point at, so that no two overlap and few lines cross.
   const spots = new Map(), leads = svg('g'), tall = p => wrap(p.name, 13).length * 17 + 9;
   for (const left of [true, false]) {
-    const list = [...(b.still ?? []), ...b.parts].filter(p => p.label && p.name && (p.label.x < 300) === left).sort((p, q) => p.label.ty - q.label.ty);
+    const list = [...(b.still ?? []), ...b.parts].filter(p => p.label && p.name && !rides.has(p.label.m) && (p.label.x < 300) === left).sort((p, q) => p.label.ty - q.label.ty);
     let y = 4;
     for (const p of list) { const h = tall(p), at = Math.max(y + h / 2, p.label.y); spots.set(p, at); y = at + h / 2; }
     let low = 396;
     for (const p of list.reverse()) { const h = tall(p), at = Math.min(low - h / 2, spots.get(p)); spots.set(p, at); low = at - h / 2; }
   }
-  const moves = b.moves ? motion(b.moves) : null, does = i => moves?.list[i];
+  let dots = 3000; // in the whole picture
   const place = (whole, p, again, part) => {
     let g = whole, now;
     for (const k of p.strokes) {
       if (k.m !== now) { g = whole; now = k.m; if (does(now)) { g = svg('g', { 'data-move': now }); whole.append(g); } } // lines that move together share a group
       if (does(k.m)?.do === 'flow') { // dots that run along the line
-        const o = does(k.m), gap = spacing(o, k.d), line = svg('path', { d: k.d, class: `ink flow c-${k.color || 'chalk'}`, 'data-gap': gap });
+        const o = does(k.m), gap = spacing(o, k.d, Math.min(400, dots)), line = svg('path', { d: k.d, class: `ink flow c-${k.color || 'chalk'}`, 'data-gap': gap });
         line.style.strokeWidth = k.w ?? 5; line.style.strokeDasharray = `${o.long} ${gap - o.long}`;
+        dots -= measure(k.d).length / gap;
         g.append(line);
         continue;
       }
@@ -328,6 +345,15 @@ function drawing(b) {
     // Labels lie on top of the whole picture, or a layer in front would hide the end of the line.
     const lead = svg('g', part === undefined ? { class: 'done' } : { 'data-with': part });
     leads.append(lead);
+    const [x0, y0, x1, y1] = rides.get(p.label.m) ?? [];
+    if (x0 !== undefined) { // it travels with its part
+      Object.assign(lead.dataset, { goes: moves.name(p.label.m, [p.label.tx, p.label.ty], [x0, y0, x1, y1]), tx: p.label.tx, ty: p.label.ty });
+      const name = svg('g', { class: 'ink name' });
+      name.append(...multiline((x0 + x1) / 2, (y0 + y1) / 2, wrap(p.name, 13), { color: 'yellow', size: NAME }, NAME + 1));
+      for (const t of name.children) t.setAttribute('class', 'f-yellow halo');
+      lead.append(name);
+      return;
+    }
     if (carries(does(p.label.m))) Object.assign(lead.dataset, { goes: p.label.m, tx: p.label.tx, ty: p.label.ty });
     const line = svg('g');
     line.append(stroke('path', { d: `M${sx} ${y}L${p.label.tx} ${p.label.ty}` }, 'dim'), svg('circle', { cx: p.label.tx, cy: p.label.ty, r: 3, class: 'ink dot' }));
@@ -883,7 +909,7 @@ export function animate(block, type, plan, total) {
 const MOVING = new WeakMap(); // picture -> its movements
 export const movement = block => { const s = block?.querySelector('svg.drawing'); return MOVING.get(s) ?? null; };
 const attr = (e, k, v) => { if (e.getAttribute(k) !== v) e.setAttribute(k, v); };
-const pointTo = (lead, x, y, a = 1) => { const [line, dot] = lead.firstChild.children; lead.firstChild.style.opacity = a < 1 ? a.toFixed(3) : ''; attr(line, 'd', line.getAttribute('d').replace(/L.*/, `L${x.toFixed(1)} ${y.toFixed(1)}`)); attr(dot, 'cx', x.toFixed(1)); attr(dot, 'cy', y.toFixed(1)); };
+const pointTo = (lead, x, y, a = 1) => { if (lead.firstChild.matches('.name')) { attr(lead, 'transform', `translate(${(x - lead.dataset.tx).toFixed(2)} ${(y - lead.dataset.ty).toFixed(2)})`); lead.style.opacity = a < 1 ? a.toFixed(3) : ''; return; } const [line, dot] = lead.firstChild.children; lead.firstChild.style.opacity = a < 1 ? a.toFixed(3) : ''; attr(line, 'd', line.getAttribute('d').replace(/L.*/, `L${x.toFixed(1)} ${y.toFixed(1)}`)); attr(dot, 'cx', x.toFixed(1)); attr(dot, 'cy', y.toFixed(1)); };
 function pose(block, moves, clock) {
   const seen = new Map(), at = i => { if (!seen.has(i)) seen.set(i, moves.pose(i, clock)); return seen.get(i); };
   for (const g of block.querySelectorAll('[data-move]')) {
@@ -911,48 +937,68 @@ export function drawnAt(block, moves) {
   return ends;
 }
 
-// Only the newest picture on the board moves, and only while it is in sight and the lesson is not paused.
+// One picture moves at a time, the newest, and only while it is in sight and the lesson is not paused. In a lesson that is opened again,
+// it is the newest one in sight. Nothing runs in between: what stops the movement also says when it may go on.
 const quiet = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 const HISTORY = new WeakMap(); // picture -> how long it has been moving, and since when each set does. The next step on the same picture goes on from there.
-let going = null; // { block, moves, state, waits, seen }
-const sight = globalThis.IntersectionObserver && new IntersectionObserver(list => { for (const e of list) if (going?.block === e.target) going.seen = e.intersectionRatio > 0.3; }, { threshold: [0, 0.3, 0.31, 1] });
+const MOST = 180; // seconds: a board left open does not keep the computer busy
+let going = null; // the one that moves: { block, moves, state, waits, seen, spent, slow }
+let known = []; // the pictures that may move, from old to new
+let timer = 0, before = 0, printing = false;
 const clockOf = state => set => (state.since.has(set) ? ease(state.clock - state.since.get(set)) : 0);
+const sight = globalThis.IntersectionObserver && new IntersectionObserver(list => {
+  for (const e of list) { const k = known.find(k => k.block === e.target), seen = e.intersectionRatio > 0.3 || e.intersectionRect.height > 250; if (k && k.seen !== seen) { k.seen = seen; k.spent = 0; } }
+  if (known.some(k => !k.block.isConnected)) watch(known.filter(k => k.block.isConnected));
+  going = known.findLast(k => k.seen) ?? null;
+  wake();
+}, { threshold: [0, 0.15, 0.3, 0.31, 0.5, 1] });
+const pausing = globalThis.MutationObserver && new MutationObserver(() => wake());
+function watch(list) {
+  for (const k of known) if (!list.includes(k)) sight?.unobserve(k.block);
+  for (const k of list) if (!known.includes(k)) sight?.observe(k.block);
+  known = list; pausing?.disconnect();
+  const board = list[0]?.block.closest('#board');
+  if (board) pausing?.observe(board, { attributeFilter: ['class'] });
+  if (!list.includes(going)) going = null;
+}
+const entry = (block, waits) => ({ block, moves: movement(block), state: HISTORY.get(block) ?? HISTORY.set(block, { clock: 0, since: new Map() }).get(block), waits, seen: false, spent: 0, slow: 0 });
 function setGoing(block) {
   const moves = movement(block);
   if (!moves && !block.querySelector('svg, img')) return; // a line of writing below the picture does not stop it
-  if (going) sight?.unobserve(going.block);
-  going = moves && !quiet?.matches ? { block, moves, state: HISTORY.get(block) ?? { clock: 0, since: new Map() }, waits: drawnAt(block, moves), seen: false, spent: 0 } : null;
-  round++; // the loop of the picture before ends
-  if (!going) return;
-  HISTORY.set(block, going.state);
-  for (const s of going.state.since.keys()) going.waits.delete(s);
-  if (going.state.clock) pose(block, moves, clockOf(going.state)); // no jump when a picture is continued
-  sight?.observe(block);
-  step(round);
+  if (!moves) return watch([]);
+  const k = entry(block, drawnAt(block, moves));
+  for (const s of k.state.since.keys()) k.waits.delete(s);
+  if (k.state.clock && !quiet?.matches) pose(block, moves, clockOf(k.state)); // no jump when a picture is continued
+  watch([k]);
 }
-const MOST = 180; // seconds: a board left open does not keep the computer busy
-let before = 0, round = 0;
-function step(my) {
-  if (!going || my !== round) return;
-  const { block, moves, state, waits } = going;
-  if (!block.isConnected || quiet?.matches) { rest(block); going = null; return; }
-  const run = going.seen && going.spent < MOST && !document.hidden && !block.closest('.paused');
-  if (run) {
-    for (const [set, { at, by }] of waits) { // has the chalk finished it?
-      const a = by?.getAnimations()[0];
-      if (!a || Number(a.currentTime) / 1000 >= at - 0.01) { state.since.set(set, state.clock); waits.delete(set); }
-    }
+// The pictures of a lesson that is opened again are drawn already.
+export function wakeUp(board) {
+  watch([...board.querySelectorAll('.block')].filter(movement).map(block => { const k = entry(block, new Map()); for (const o of k.moves.list) if (o && !k.state.since.has(o.set)) k.state.since.set(o.set, k.state.clock); return k; }));
+}
+const may = () => !!going?.seen && going.spent < MOST && !document.hidden && !printing && !quiet?.matches && going.block.isConnected && !going.block.closest('.paused');
+function wake() { if (!timer && may()) { before = performance.now(); timer = setTimeout(step); } }
+function step() {
+  timer = 0;
+  if (quiet?.matches) known.forEach(k => rest(k.block)); // Chrome may leave out the change event when the value has just been read
+  if (!may()) return;
+  const { block, moves, state, waits } = going, t = performance.now(), d = Math.min(0.1, (t - before) / 1000);
+  going.spent += Math.min(1, (t - before) / 1000); before = t;
+  for (const [set, { at, by }] of waits) { // has the chalk finished it?
+    const a = by?.getAnimations()[0];
+    if (!a || Number(a.currentTime) / 1000 >= at - 0.01) { state.since.set(set, state.clock); waits.delete(set); }
   }
   // Once the step is over and everything is drawn, the lines need no animation any more. Plain lines cost far less to repaint.
   if (!waits.size && block.classList.contains('writing') && block.querySelector('.stroke[data-at]')?.getAnimations()[0]?.playState === 'finished') block.classList.remove('writing');
-  const t = performance.now();
-  if (run && state.since.size) { const d = Math.min(0.1, (t - before) / 1000); state.clock += d; going.spent += d; pose(block, moves, clockOf(state)); }
-  before = t;
-  // About 20 pictures a second are enough for slow movement. When nothing moves, it only looks now and then.
-  if (run && state.since.size) setTimeout(() => requestAnimationFrame(() => step(my)), 34); else setTimeout(step, 200, my);
+  if (!state.since.size) { timer = setTimeout(step, 200); return; } // nothing to move yet
+  state.clock += d; pose(block, moves, clockOf(state));
+  // About 20 pictures a second are enough for slow movement, and a picture that takes long to paint gets fewer.
+  const mine = going;
+  timer = setTimeout(() => { const asked = performance.now(); timer = 1; requestAnimationFrame(() => { mine.slow = mine.slow * 0.8 + (performance.now() - asked) * 0.2; step(); }); }, Math.min(400, Math.max(34, mine.slow * 2)));
 }
-globalThis.addEventListener?.('beforeprint', () => { document.querySelectorAll('#board .block').forEach(rest); });
-globalThis.addEventListener?.('afterprint', () => { if (going?.state.clock) pose(going.block, going.moves, clockOf(going.state)); });
+globalThis.document?.addEventListener('visibilitychange', wake);
+quiet?.addEventListener('change', () => { if (quiet.matches) known.forEach(k => rest(k.block)); else wake(); });
+globalThis.addEventListener?.('beforeprint', () => { printing = true; document.querySelectorAll('#board .block').forEach(rest); });
+globalThis.addEventListener?.('afterprint', () => { printing = false; for (const k of known) if (k.state.clock && !quiet?.matches) pose(k.block, k.moves, clockOf(k.state)); wake(); });
 
 // The same for a detailed picture: it stays as it is, and the big lines of the new parts are traced over it.
 function traceOver(board, before) {
@@ -961,7 +1007,7 @@ function traceOver(board, before) {
   const line = k => k.color || k.solid || k.wash, bright = c => (['grey', 'brown', 'dark'].includes(c) ? 'yellow' : c);
   // Running dots are not traced, unless the part has nothing else: then the chalk goes along their way.
   const runs = k => board.moves?.[k.m]?.do === 'flow', own = p => [p.strokes.filter(k => k.color && !runs(k)), p.strokes.filter(k => !runs(k)), p.strokes].find(x => x.length) ?? [];
-  return { ...board, still: board.parts.map(p => ({ ...p, name: before.get(p.was) ?? (p.name || p.was || ''), label: !p.name && before.has(p.was) ? p.label : null })).sort((p, q) => p.z - q.z),
+  return { ...board, still: board.parts.map(p => ({ ...p, name: before.get(p.was) ?? (p.name || p.was || ''), label: !p.name && before.has(p.was) ? p.label : null, spot: p.label, called: p.name || p.was })).sort((p, q) => p.z - q.z),
     parts: now.map(p => ({ ...p, strokes: own(p).toSorted((a, b) => b.d.length - a.d.length).slice(0, 7).map(k => ({ d: k.d, color: bright(line(k)), fill: false, ...(k.m !== undefined && !runs(k) && { m: k.m }) })) })) };
 }
 

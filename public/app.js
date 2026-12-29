@@ -1,5 +1,5 @@
 import { findPicture } from './pictures.js';
-import { animate, chalkAt, follow, parts, render, rich, inLanguage } from './board.js';
+import { animate, chalkAt, follow, parts, render, rich, inLanguage, wakeUp } from './board.js';
 import { captions, schedule, unmark } from './timing.js';
 import { cleanLesson } from './parse.js';
 import { progress } from './plan.js';
@@ -399,6 +399,7 @@ async function showStill() {
   }
   $('#caption').textContent = last;
   $('#board').scrollTop = $('#board').scrollHeight;
+  wakeUp($('#board'));
 }
 
 /* ---------- lesson screen ---------- */
