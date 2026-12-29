@@ -29,7 +29,7 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
 
 - **Explain it, Homework, Exam, Course.** Explain it is a full lecture that keeps going until the subject or your material is covered; cut in whenever you like. Homework mode gives hints and is told to hold back the answer. Course plans a series of lessons.
 - **Draws in time with the voice.** The speech is the clock: each part of a picture appears as it is mentioned, and the tutor goes back to a picture to trace and label more of it.
-- **Works the problem out.** The tutor writes itself a worked solution, the usual mistakes and a teaching order. Homework and exams wait for it; other lessons start at once and use it from the second turn.
+- **Works the problem out.** The tutor writes itself a worked solution, the usual mistakes and a teaching order. Homework waits for it, while the problem is read aloud; other lessons start at once and use it from the second turn.
 - **Uses your material:** photos, PDFs, `.pptx`, `.docx`, text files and web links. Photos need a model that can see images.
 - **Draws by subject:**
 
