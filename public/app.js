@@ -214,9 +214,18 @@ async function playStep(item, my, onShow) {
   moves.forEach(m => m.finish());
 }
 
-// The points of the lesson and which of them are taught, for whoever rests the pointer on the title.
+// The points of the lesson and which of them are taught.
 function showPlan(l) {
-  if (l === lesson) $('#lesson-title').title = progress(l.plan, l.history, l.mode)?.points.map(p => `${p.taught ? '✓' : '○'} ${p.point}`).join('\n') ?? '';
+  if (l !== lesson) return;
+  const points = progress(l.plan, l.history, l.mode)?.points ?? [], now = points.findIndex(p => !p.taught);
+  $('#plan').hidden = !points.length;
+  $('#plan summary').textContent = `Plan: ${points.filter(p => p.taught).length} of ${points.length}`;
+  $('#plan ol').replaceChildren(...points.map((p, i) => {
+    const e = make('li', p.point, p.taught ? 'taught' : '');
+    if (i === now) e.setAttribute('aria-current', 'step');
+    if (p.taught) e.append(make('span', ' (taught)', 'unseen'));
+    return e;
+  }));
 }
 
 async function* readSteps(res) {
@@ -535,10 +544,10 @@ function drawRecap({ notes, quiz, cards }) {
 /* ---------- save and share ---------- */
 let job = null;
 $('#job button').addEventListener('click', () => job?.abort());
-$('.menu').addEventListener('click', async e => {
+$('#save').addEventListener('click', async e => {
   const kind = e.target.dataset.save;
   if (!kind) return;
-  $('.menu').open = false;
+  $('#save').open = false;
   const l = lesson, video = kind === 'video' || kind === 'tall', steps = l.history.flatMap(h => h.steps ?? []);
   if (!steps.length) return notice('There is nothing on the board yet.');
   if (video && job) return notice('One video is being made already.');
