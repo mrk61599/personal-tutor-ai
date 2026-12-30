@@ -29,6 +29,9 @@ Larger models teach noticeably better. Small ones keep to the format but sometim
 
 - **Explain it, Homework, Exam, Course.** Explain it is a full lecture that keeps going until the subject or your material is covered; cut in whenever you like. Homework mode gives hints and is told to hold back the answer. Course plans a series of lessons.
 - **Draws in time with the voice.** The speech is the clock: each part of a picture appears as it is mentioned, and the tutor goes back to a picture to trace and label more of it.
+- **Pictures that move.** 15 of the drawings show how a thing works: a beating heart, an engine's four strokes, the planets, the water cycle, an electric motor. They move in saved videos too.
+- **Follows a plan.** The tutor lists what you asked for, and "Plan: 1 of 4" shows how far it has come. Steps are checked before you get them: repeats, sums that do not match the board, and homework answers told too early are taken out where the app can tell.
+- **Fits a phone.** The home page has 22 subjects to browse and four lessons to watch without a key.
 - **Works the problem out.** The tutor writes itself a worked solution, the usual mistakes and a teaching order. Homework waits for it, while the problem is read aloud; other lessons start at once and use it from the second turn.
 - **Uses your material:** photos, PDFs, `.pptx`, `.docx`, text files and web links. Photos need a model that can see images.
 - **Draws by subject:**
